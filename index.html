@@ -477,6 +477,7 @@ textarea.input{resize:vertical;min-height:64px;line-height:1.5;}
 .fl-mobile{display:none;}
 
 .fl-tabs{display:flex;gap:6px;}
+.gp-wrap[hidden],.ob-wrap[hidden]{display:none;}
 .fl-mail{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--white);}
 .fl-mail-hd{padding:12px 16px;border-bottom:1px solid var(--border2);background:var(--bg);font-size:12px;color:var(--muted);display:grid;grid-template-columns:56px 1fr;row-gap:3px;}
 .fl-mail-hd b{color:var(--text);font-family:var(--font);font-weight:400;}
@@ -805,9 +806,6 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
     <button class="nav-btn" data-page="oflow" onclick="showPage('oflow')">
       <svg viewBox="0 0 16 16"><circle cx="3" cy="8" r="1.8"/><circle cx="8" cy="8" r="1.8"/><path d="M4.8 8h1.4M9.8 8h4.2M12 5.8L14.2 8 12 10.2"/></svg>Outbound Flow
     </button>
-    <button class="nav-btn" data-page="outbound" onclick="showPage('outbound')">
-      <svg viewBox="0 0 16 16"><rect x="2.5" y="1.5" width="11" height="13" rx="1.5"/><path d="M5 4.5h6M5 8h1.5M9.5 8H11M5 11h1.5M9.5 11H11"/></svg>Outbound Math
-    </button>
     <div class="nav-section">Pipeline</div>
     <button class="nav-btn" data-page="inbound" onclick="showPage('inbound')">
       <svg viewBox="0 0 16 16"><path d="M1.5 9.5h3.5l1 2h4l1-2h3.5"/><path d="M1.5 9.5L3.5 3h9l2 6.5v4a1 1 0 01-1 1h-11a1 1 0 01-1-1z"/></svg>Inbound Leads<span class="nav-badge" id="nb-inbound">–</span>
@@ -819,7 +817,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
       <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="5"/><path d="M10.7 10.7L14.5 14.5"/></svg>Future Prospects<span class="nav-badge" id="nb-prospects">–</span>
     </button>
     <button class="nav-btn" data-page="audit" onclick="showPage('audit')">
-      <svg viewBox="0 0 16 16"><path d="M4 1.5h5.5L13 5v9.5H4z"/><path d="M9.5 1.5V5H13M6.5 8.5h4M6.5 11h4"/></svg>Audit Builder
+      <svg viewBox="0 0 16 16"><path d="M4 1.5h5.5L13 5v9.5H4z"/><path d="M9.5 1.5V5H13M6.5 8.5h4M6.5 11h4"/></svg>Analysis Builder
     </button>
   </nav>
   <div class="sb-foot">
@@ -902,10 +900,11 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
     <div class="page-hd">
       <div>
         <div class="page-title">Growth Plan</div>
-        <div class="page-sub">Where brand acquisition stands today, where it could be, and the path for each channel to get there. Click any foundation or channel for the how and the what.</div>
+        <div class="page-sub" id="gp-sub">Where brand acquisition stands today, where it could be, and the path for each channel to get there. Click any foundation or channel for the how and the what.</div>
       </div>
+      <div class="seg fl-tabs" id="gp-tabs"></div>
     </div>
-    <div class="gp-wrap">
+    <div class="gp-wrap" id="gp-over-wrap">
       <div class="gp-card" id="gp-vs"></div>
       <div class="gp-card" id="gp-funnel"></div>
       <div class="gp-card" id="gp-roll"></div>
@@ -913,6 +912,19 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
       <div class="gp-card" id="gp-chans"></div>
       <div class="gp-card" id="gp-next"></div>
       <div class="gp-card" id="gp-open"></div>
+    </div>
+      <div class="ob-wrap" id="gp-out-wrap" hidden>
+      <div class="ob-top">
+        <div class="gp-card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><div class="gp-eyebrow">The inputs</div><div class="gp-h">Goal and conversion rates</div></div><button class="btn btn-ghost" onclick="obReset()">Reset to defaults</button></div>
+          <div class="gp-lead">Rates start from 2026 cold email benchmarks, set for a small, researched list where every email leads with a real finding. We replace them with our own numbers once HubSpot has 90 days of sends.</div>
+          <div class="ob-in" id="ob-in"></div></div>
+        <div class="gp-card" id="ob-out"></div>
+      </div>
+      <div class="gp-card" id="ob-back"></div>
+      <div class="gp-card" id="ob-ramp"></div>
+      <div class="gp-card" id="ob-grid"></div>
+      <div class="gp-card" id="ob-week"></div>
+      <div class="gp-card" id="ob-lev"></div>
     </div>
   </section>
 
@@ -942,34 +954,11 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
       </div>
       <div class="seg fl-tabs" id="of-tabs"></div>
     </div>
+    <div class="fl-wrap" id="of-cases-wrap" hidden><div class="fl-card" id="of-cases"></div></div>
     <div class="fl-wrap" id="of-all-wrap" hidden><div class="fl-card"><div class="fl-key" id="of-key"></div><div class="fl-all" id="of-all"></div></div></div>
     <div class="fl-wrap" id="of-map-wrap">
       <div class="fl-map" id="of-map"></div>
       <div class="fl-detail"><div class="fl-card" id="of-step"></div><div class="fl-card" id="of-open"></div></div>
-    </div>
-  </section>
-
-  <!-- ══ OUTBOUND (planning math) ══ -->
-  <section class="page" id="page-outbound">
-    <div class="page-hd">
-      <div>
-        <div class="page-title">Outbound Math</div>
-        <div class="page-sub">The goal is 2 new brands a month across every channel: outbound, inbound, ads and organic together. This page works out outbound’s share of it, backwards from the goal. Change any number and everything below updates.</div>
-      </div>
-      <button class="btn btn-ghost" onclick="obReset()">Reset to defaults</button>
-    </div>
-    <div class="ob-wrap">
-      <div class="ob-top">
-        <div class="gp-card"><div class="gp-eyebrow">The inputs</div><div class="gp-h">Goal and conversion rates</div>
-          <div class="gp-lead">Rates start from 2026 cold email benchmarks, set for a small, researched list where every email leads with a real finding. We replace them with our own numbers once HubSpot has 90 days of sends.</div>
-          <div class="ob-in" id="ob-in"></div></div>
-        <div class="gp-card" id="ob-out"></div>
-      </div>
-      <div class="gp-card" id="ob-back"></div>
-      <div class="gp-card" id="ob-ramp"></div>
-      <div class="gp-card" id="ob-grid"></div>
-      <div class="gp-card" id="ob-week"></div>
-      <div class="gp-card" id="ob-lev"></div>
     </div>
   </section>
 
@@ -1008,8 +997,8 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
   <section class="page" id="page-audit">
     <div class="page-hd">
       <div>
-        <div class="page-title">Audit Builder</div>
-        <div class="page-sub">Run a scan, check every data point that goes in the PDF, pick the findings, and export the two-page gap audit.</div>
+        <div class="page-title">Analysis Builder</div>
+        <div class="page-sub">Run a scan, check every data point that goes in the PDF, pick the findings, and export the two-page growth and gap analysis.</div>
       </div>
     </div>
     <div class="aud-top">
@@ -1137,7 +1126,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
 const KEY_STORE = 'medaltus_portfolio_key';
 let DATA = null;
 const UI = { currentRows: [], retiredRows: [], stage: '', az: '', shown: 60, open: null, productCache: {}, missingOnly: {}, currentSort: 'sign_date' };
-const PAGE_TITLES = { plan: 'Growth Plan', current: 'Current Brands', retired: 'Retired Brands', inbound: 'Inbound Leads', flow: 'Inbound Flow', outbound: 'Outbound Math', oflow: 'Outbound Flow', oleads: 'Outbound Leads', prospects: 'Future Prospects', audit: 'Audit Builder' };
+const PAGE_TITLES = { plan: 'Growth Plan', current: 'Current Brands', retired: 'Retired Brands', inbound: 'Inbound Leads', flow: 'Inbound Flow', oflow: 'Outbound Flow', oleads: 'Outbound Leads', prospects: 'Future Prospects', audit: 'Analysis Builder' };
 
 // rank = order for "Sort: best fit" (best prospects first)
 const AZ = [
@@ -1229,13 +1218,13 @@ function renderAll() { if ($('page-plan').classList.contains('active')) renderGr
 
 /* ───────────── Navigation ───────────── */
 function showPage(page) {
+  if (page === 'outbound') { GP.view = 'outbound'; page = 'plan'; }   // old Outbound Math links
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
   $('topbar-title').textContent = PAGE_TITLES[page];
   history.replaceState(null, '', '#' + page);
   if (page === 'flow') renderFlow();
   if (page === 'plan') renderGrowth();
-  if (page === 'outbound') renderOutbound();
   if (page === 'oflow') renderOFlow();
   if (page === 'oleads') renderOLeads();
   document.querySelector('.main').scrollTop = 0;
@@ -1275,7 +1264,7 @@ const GP_ENGINE = {
   today: 'The scanner and Audit Builder are built: Amazon API, Helium 10 Cerebro, web research and a 2-page PDF. No live analyses sent yet.',
   could: 'Every inbound lead, outbound prospect and event brand gets a growth and gap analysis, so the first conversation starts with their own numbers.',
   feeds: ['Inbound', 'Outbound', 'Ads targeting', 'LinkedIn teardowns'],
-  built: [['y', 'Brand Scanner and Future Prospects'], ['y', 'Audit Builder and PDF export'], ['y', 'Rank Snapshots for follow-up re-scans'], ['n', 'First live analyses']],
+  built: [['y', 'Brand Scanner and Future Prospects'], ['y', 'Analysis Builder and PDF export'], ['y', 'Rank Snapshots for follow-up re-scans'], ['n', 'First live analyses']],
   q: 'How many analyses can we send each week as inbound scales up? Since it runs from a template, could more than one person build them so volume can grow?',
 };
 const GP_CH = [
@@ -1366,7 +1355,11 @@ const GP_OPEN = [
   ['Capacity', 'Can onboarding and account management absorb 2 new brands a month, especially fully managed ones?'],
   ['Referrals: build on them or grow past them?', 'Referrals built Medaltus. Do we create a formal program around what has worked, or focus on the new channels to reduce our dependence on referrals, since we’ve already capitalized on them?'],
 ];
-const GP = { f: null, c: 'inb', e: false };
+const GP = { f: null, c: 'inb', e: false, view: 'overview' };
+const GP_SUBS = {
+  overview: 'Where brand acquisition stands today, where it could be, and the path for each channel to get there. Click any foundation or channel for the how and the what.',
+  outbound: 'The goal is 2 new brands a month across every channel: outbound, inbound, ads and organic together. This tab works out outbound’s share of it, backwards from the goal: volume, drop-off at each stage, the ramp, and what each person sends. Change any number and everything below updates.' };
+function setGrowthView(v) { GP.view = v; renderGrowth(); }
 
 function gpLive() {
   const cur = DATA?.current || [], pros = DATA?.prospects || [];
@@ -1384,6 +1377,12 @@ const gpSt = s => `<span class="gp-st s${s}">${GP_STATUS[s]}</span>`;
 const gpBuilt = b => `<div class="gp-built">${b.map(([k, t]) => `<span><em class="${k}">${k === 'y' ? 'Built' : k === 'p' ? 'In progress' : 'Not started'}</em>${esc(t)}</span>`).join('')}</div>`;
 
 function renderGrowth() {
+  GP.view = GP.view || 'overview';
+  $('gp-tabs').innerHTML = [['overview', 'Overview'], ['outbound', 'Outbound']].map(([v, l]) => `<button class="${GP.view === v ? 'active' : ''}" onclick="setGrowthView('${v}')">${l}</button>`).join('');
+  $('gp-sub').textContent = GP_SUBS[GP.view];
+  $('gp-over-wrap').hidden = GP.view !== 'overview';
+  $('gp-out-wrap').hidden = GP.view !== 'outbound';
+  if (GP.view === 'outbound') { renderOutbound(); return; }
   const L = gpLive(), has = !!DATA;
   const pace = L.pace >= 1 ? L.pace.toFixed(1) : L.pace.toFixed(2).replace(/^0/, '');
   $('gp-vs').innerHTML = `<div class="gp-vs">
@@ -1865,9 +1864,9 @@ ${link}
 If anything here sounds familiar for ${brand}, I’m always happy to talk it through.` };
 }
 
-function renderCaseLibrary() {
+function renderCaseLibrary(target = 'fl-cases', when = 'Used by the day 7 email') {
   const list = caseList();
-  $('fl-cases').innerHTML = `<div class="when">Used by the day 7 email</div><h2>Case study library</h2>
+  $(target).innerHTML = `<div class="when">${esc(when)}</div><h2>Case study library</h2>
     <p class="small muted" style="margin:6px 0 16px;max-width:760px">These live on the <b>Case Studies</b> tab of the Medaltus Outbound sheet. Add a row to add a case study; only rows marked <b>Ready</b> are offered. Each lead gets the one whose topics best match their audit findings, and you can change it from Inbound Leads with the Case study button. Topics to tag with: ${esc(Object.keys(TOPIC_PHRASE).join(', '))}.</p>
     ${list.length ? `<div class="cs-lib">${list.map(c => `<div class="cs-card">
       <div style="display:flex;justify-content:space-between;gap:8px"><span class="cs-meta">${esc(c.category)}${c.channels ? ` · ${esc(c.channels)}` : ''}</span><span class="fl-st ${/^ready$/i.test(c.status) ? 'built' : 'planned'}">${esc(c.status || 'Draft')}</span></div>
@@ -2478,7 +2477,7 @@ function scorecardHtml(d) {
 
   return `<div class="sc-hd"><div><div class="small muted">Scanned ${esc(fmtDate(d.brand.scan_completed_at) || '')}</div><h2>${esc(brand)} at a glance</h2></div>
       <div class="sc-hd-r"><span class="st st-ok">${verified} verified</span><span class="st st-warn">${rows.length - verified - missing} to check</span>${missing ? `<span class="st st-bad">${missing} need Helium 10</span>` : ''}
-      <button class="btn btn-primary btn-sm" onclick="closeModal('sc-modal');buildAudit('${esc(d.brand.brand_id)}')">Open in Audit Builder</button>${close}</div></div>
+      <button class="btn btn-primary btn-sm" onclick="closeModal('sc-modal');buildAudit('${esc(d.brand.brand_id)}')">Open in Analysis Builder</button>${close}</div></div>
     <div class="sc-card"><h3>Where they sell</h3><div class="sc-tiles">${tiles}</div></div>
     <div class="sc-card"><h3>Amazon listings and who sells them</h3>
       ${listings ? `<div class="table-wrap"><table class="sc-tbl"><thead><tr><th>Listing</th><th>Sellers</th><th>Buy Box</th><th>Price range</th><th>Fulfillment</th><th></th></tr></thead><tbody>${listings}</tbody></table></div>` : '<div class="small muted">No active listings.</div>'}
@@ -2987,6 +2986,18 @@ function competitorList() {
   return [1, 2, 3].map(i => ({ i, name: audRow(`competitor.${i}.name`)?.value || '', channels: audRow(`competitor.${i}.channels`)?.value || '',
     revenue: audRow(`competitor.${i}.est_monthly_revenue`)?.value || '' })).filter(c => c.name);
 }
+// Channels the competitor sells on where the brand doesn't run its own store.
+const CALLOUT_CH = { amazon: 'Amazon', walmart: 'Walmart', tiktok_shop: 'TikTok Shop', target_plus: 'Target+' };
+function calloutGap(comp) {
+  if (!comp) return [];
+  const theirs = comp.channels.split(/[,|]/).map(x => x.trim().toLowerCase()).filter(Boolean);
+  return Object.entries(CALLOUT_CH).filter(([k, label]) => theirs.some(t => t.replace(/\s/g, '') === label.toLowerCase().replace(/\s/g, '')
+    || (k === 'target_plus' && /^target/.test(t)))
+    && !/brand-run/i.test(audRow(`channel.${k}.status`)?.value || '')).map(([, label]) => label);
+}
+const andList = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+// Medaltus materials never name the tools behind the numbers.
+const TOOL_NAMES = /helium\s*10|cerebro|x-ray|black\s*box|jungle\s*scout|keepa|data\s*dive/i;
 function calloutRefs() {
   const i = AUD.sel.callout.competitor; if (!i) return [];
   const c = competitorList().find(x => String(x.i) === String(i)); if (!c) return [];
@@ -3096,14 +3107,14 @@ function renderBuildTab() {
         `<label class="chk" style="margin:0 16px 8px 0"><input type="checkbox" ${s.include[k] ? 'checked' : ''} onchange="AUD.sel.include.${k}=this.checked;renderBuildTab();scheduleSave()"> ${l}</label>`).join('')}
     </div>
     ${s.include.callout ? `<div class="panel">
-      <h3>Competitor callout</h3><div class="hint">Shows a dollar figure only if you’ve added that competitor’s Helium 10 sales estimate in the data tab.</div>
+      <h3>Competitor callout</h3><div class="hint">Names the channels this competitor sells on where the brand doesn’t run its own store. Shows a dollar figure instead if you’ve added the competitor’s sales estimate in the data tab.</div>
       <div class="form-grid" style="grid-template-columns:1fr">
         <label>Competitor<select class="input" onchange="AUD.sel.callout.competitor=this.value;scheduleSave();renderBuildTab()">
           <option value="">Choose…</option>${comps.map(c => `<option value="${c.i}"${String(c.i) === String(s.callout.competitor) ? ' selected' : ''}>${esc(c.name)}${c.revenue ? ' · $' + Number(c.revenue).toLocaleString('en-US') + '/mo' : ''}</option>`).join('')}</select></label>
-        <label>Supporting sentence<input class="input" value="${esc(s.callout.sub)}" placeholder="A similar catalog, on three channels to your one." oninput="AUD.sel.callout.sub=this.value;scheduleSave()"></label>
+        <label>Supporting sentence<input class="input" value="${esc(s.callout.sub)}" placeholder="Leave blank for: Shoppers looking for products like yours there find them instead." oninput="AUD.sel.callout.sub=this.value;scheduleSave()"></label>
       </div></div>` : ''}
     ${s.include.opportunity ? `<div class="panel">
-      <h3>Opportunity, per month</h3><div class="hint">Labeled as estimates in the PDF. The basis is printed in the footer, so say where the numbers come from.</div>
+      <h3>Opportunity, per month</h3><div class="hint">Labeled as estimates in the PDF, with the basis printed under the bars. Describe the source without naming tools.</div>
       ${s.opportunity.rows.map((r, i) => `<div class="opp-row">
         <select class="input" onchange="setOpp(${i},'channel',this.value)">${['Amazon', 'TikTok Shop', 'Walmart', 'Target+'].map(c => `<option${c === r.channel ? ' selected' : ''}>${c}</option>`).join('')}</select>
         <input class="input" type="number" min="0" step="1000" placeholder="Low $" value="${esc(r.low)}" oninput="setOpp(${i},'low',this.value)">
@@ -3111,7 +3122,7 @@ function renderBuildTab() {
         <button class="btn-link" onclick="AUD.sel.opportunity.rows.splice(${i},1);renderBuildTab();scheduleSave()" aria-label="Remove row">✕</button></div>`).join('')}
       ${s.opportunity.rows.length < 4 ? `<button class="btn-link" onclick="AUD.sel.opportunity.rows.push({channel:'TikTok Shop',low:'',high:''});renderBuildTab();scheduleSave()">Add a channel</button>` : ''}
       <label style="display:flex;flex-direction:column;gap:3px;font-size:10.5px;color:var(--muted);margin-top:10px">Basis for the estimates
-        <input class="input" value="${esc(s.opportunity.basis)}" placeholder="Helium 10 estimates for 3 competitors with similar catalogs" oninput="AUD.sel.opportunity.basis=this.value;scheduleSave()"></label>
+        <input class="input" value="${esc(s.opportunity.basis)}" placeholder="sales of similar brands on each channel" oninput="AUD.sel.opportunity.basis=this.value;scheduleSave()"></label>
     </div>` : ''}
     ${s.include.partnership ? `<div class="panel">
       <h3>Recommended partnership</h3><div class="hint">Suggested: Model ${esc(s.suggested?.model || AUD.sel.model)}, based on who sells their Amazon listings today.</div>
@@ -3200,17 +3211,31 @@ function auditBlockers() {
     if (!r) out.push({ msg: `${label} status is missing. Add it on the Review data tab.` });
     else if (r.value === 'Unknown') out.push({ msg: `${label} status is Unknown. Edit it to the real status.`, field: r.field });
     else if (r.verified !== 'Y') out.push({ msg: `Verify ${label} channel status`, field: r.field });
+    if (r && det && det.value.trim()) {
+      const t = det.value;
+      if (t.length > 220) out.push({ msg: `${label} detail is ${t.length} characters. Keep it under 220 (about two lines) so page 1 fits.`, field: det.field });
+      if (r.value === 'Absent' && /\b(sells?|selling|sold|seller|listed|listing)\b/i.test(t) && !/\bno\b[^.]*\b(listing|seller|product page)/i.test(t))
+        out.push({ msg: `${label} says Absent, but the detail describes a listing or seller. Should it be Sold by others?`, field: r.field });
+      if (r.value === 'Brand-run' && /\b(no|not)\b[^.]*\bbrand-run\b|\bnot confirmed\b|wasn.t confirmed|was not confirmed/i.test(t))
+        out.push({ msg: `${label} says Brand-run, but the detail says it wasn’t confirmed. Change the status or the detail.`, field: r.field });
+    }
   });
   if (s.include.callout) {
     if (!s.callout.competitor) out.push({ msg: 'Choose a competitor for the callout, or turn it off.' });
-    else calloutRefs().forEach(f => need(f, 'Competitor callout'));
+    else {
+      calloutRefs().forEach(f => need(f, 'Competitor callout'));
+      const comp = competitorList().find(c => String(c.i) === String(s.callout.competitor));
+      if (comp && !comp.revenue && !calloutGap(comp).length) out.push({ msg: `${comp.name} isn’t on any channel the brand is missing, so the callout has no gap to point to. Pick another competitor or turn it off.` });
+    }
   }
   if (s.include.opportunity) {
     const rows = s.opportunity.rows;
     if (!rows.length) out.push({ msg: 'Add at least one opportunity estimate, or turn the section off.' });
     rows.forEach(r => { if (!(Number(r.low) > 0) || !(Number(r.high) >= Number(r.low))) out.push({ msg: `${r.channel} estimate needs a low and a high (high ≥ low).` }); });
     if (!String(s.opportunity.basis || '').trim()) out.push({ msg: 'Say what the opportunity estimates are based on.' });
+    else if (TOOL_NAMES.test(s.opportunity.basis)) out.push({ msg: 'The estimate basis names a tool. Describe the source instead, for example “sales of similar brands on each channel.”' });
   }
+  if (s.include.callout && TOOL_NAMES.test(s.callout.sub || '')) out.push({ msg: 'The callout’s supporting sentence names a tool. Reword it without the tool name.' });
   return out;
 }
 function auditModel() {
@@ -3224,8 +3249,8 @@ function auditModel() {
   const date = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   const sitePlatform = DATA?.prospects.find(p => p.brand_id === b.brand_id)?.platform;
   const notes = [];
-  if (s.include.opportunity) notes.push(`Sales figures are estimates based on ${String(s.opportunity.basis).replace(/\.$/, '')}.`);
-  if (s.include.callout && comp?.revenue) notes.push('Competitor sales are Helium 10 estimates.');
+  if (s.include.callout && comp?.revenue) notes.push('Competitor sales are third-party estimates.');
+  const gap = calloutGap(comp);
   return {
     assetBase: location.origin, brandName: b.brand_name, preparedFor: s.prepared_for || b.brand_name, dateLabel: date,
     logoSrc: s.logo_mode === 'upload' ? AUD.logoData : s.logo_mode === 'site' ? safeUrl(b.logo_url) : '',
@@ -3237,10 +3262,10 @@ function auditModel() {
     cards: s.cards.map(copyOf).filter(Boolean).map(c => ({ category: c.category, big: c.big, claim: c.claim, detail: c.detail, fix: c.fix })),
     callout: s.include.callout && comp ? {
       name: comp.name, amount: Number(comp.revenue) || null,
-      title: `${comp.name} sells on ${compCount === 1 ? 'one channel' : (words[compCount] || compCount) + ' channels'} to your ${words[myChannels] || myChannels}.`,
-      sub: s.callout.sub || (comp.revenue ? `On ${words[compCount] || compCount} channel${compCount === 1 ? '' : 's'} to your ${words[myChannels] || myChannels}.` : ''),
+      title: gap.length ? `${comp.name} sells on ${andList(gap)}, where you aren’t yet.` : `${comp.name} sells on ${compCount === 1 ? 'one channel' : (words[compCount] || compCount) + ' channels'} to your ${words[myChannels] || myChannels}.`,
+      sub: s.callout.sub || (gap.length ? `Shoppers looking for products like yours there find ${comp.name} instead.` : comp.revenue ? `On ${words[compCount] || compCount} channel${compCount === 1 ? '' : 's'} to your ${words[myChannels] || myChannels}.` : ''),
     } : null,
-    opportunity: s.include.opportunity ? { rows: s.opportunity.rows.filter(r => Number(r.high) > 0) } : null,
+    opportunity: s.include.opportunity ? { rows: s.opportunity.rows.filter(r => Number(r.high) > 0), basis: `Estimates based on ${String(s.opportunity.basis || '').trim().replace(/\.$/, '').replace(/^(estimates? )?(based on )?/i, '')}.` } : null,
     partnership: s.include.partnership ? { line: model.line, italic: model.italic, sub: s.model_sub || model.sub } : null,
     steps: s.include.steps ? s.steps.filter(x => String(x || '').trim()).slice(0, 3) : [],
     cta: { text: 'Let’s walk through it together.', button: 'Book a 20-minute walkthrough', url: s.cta_url },
@@ -3286,8 +3311,9 @@ async function exportAuditPdf() {
   f.onload = async () => {
     try { await f.contentDocument.fonts.ready; } catch { /* fonts optional */ }
     await Promise.all([...f.contentDocument.images].map(img => img.complete ? 0 : new Promise(r => { img.onload = img.onerror = r; })));
+    try { f.contentWindow.fitPages?.(); } catch { /* template without auto-fit */ }
     const prevTitle = document.title;
-    document.title = `${m.brandName} - Medaltus Gap Audit`;
+    document.title = `${m.brandName} - Medaltus Growth & Gap Analysis`;
     f.contentWindow.focus(); f.contentWindow.print();
     document.title = prevTitle;
     try {
@@ -3563,10 +3589,10 @@ const OFLOW_EXITS = ['They reply → you answer within a day', 'They say yes →
 const OFLOW_OPEN = [
   ['Who sends', 'You and one teammate to start. Each person sends from their own inbox with their own name and signature, and owns their own list so no brand hears from both of you.'],
   ['HubSpot sequences', 'Sequences send emails 2 through 4 from your own inbox and stop on a reply. They need a paid Sales seat for each sender, so confirm which HubSpot plan includes them before setup.'],
-  ['Sending setup', 'Outbound Math shows emails a day per person and sending inboxes needed at the current channel mix. Decide whether that runs on medaltus.com or a second domain that protects the main one.'],
+  ['Sending setup', 'Growth Plan › Outbound shows emails a day per person and sending inboxes needed at the current channel mix. Decide whether that runs on medaltus.com or a second domain that protects the main one.'],
   ['Lead findings', 'Which findings email 1 may lead with. Starting set: pricing and other sellers, not on Amazon yet, search visibility, a missing channel. Each needs a number you can stand behind.'],
   ['Compliance', 'Every email carries the Medaltus mailing address and a way to opt out. HubSpot adds both to sequence emails.'],
-  ['Analysis capacity', 'Outbound yeses share the same analysis queue as inbound. See Outbound Math for the weekly count at the current channel mix.'],
+  ['Analysis capacity', 'Outbound yeses share the same analysis queue as inbound. See Growth Plan › Outbound for the weekly count at the current channel mix.'],
   ['Day spacing', 'Day 0, 1, 3, 7, 10 and 14, then a 90-day nurture. Does that spacing feel right?'],
 ];
 const OF = { sel: 'e1', view: 'map' };
@@ -3735,10 +3761,12 @@ function renderOFlowBody() {
 const ofCost = c => c.map(x => x === 'hunter' ? '<i>Email lookup</i>' : flowCost([x])).join('');
 
 function renderOFlow() {
-  $('of-tabs').innerHTML = [['map', 'Flow map'], ['emails', 'Read the emails']].map(([v, l]) => `<button class="${OF.view === v ? 'active' : ''}" onclick="setOFlowView('${v}')">${l}</button>`).join('');
+  $('of-tabs').innerHTML = [['map', 'Flow map'], ['emails', 'Read the emails'], ['cases', 'Case studies']].map(([v, l]) => `<button class="${OF.view === v ? 'active' : ''}" onclick="setOFlowView('${v}')">${l}</button>`).join('');
   $('of-map-wrap').hidden = OF.view !== 'map';
   $('of-all-wrap').hidden = OF.view !== 'emails';
+  $('of-cases-wrap').hidden = OF.view !== 'cases';
   if (OF.view === 'emails') { renderOFlowBody(); return; }
+  if (OF.view === 'cases') { renderCaseLibrary('of-cases', 'Used by email 3 on day 7'); return; }
   const cols = OFLOW.map(s => `<div class="fl-tick ${s.cls || ''}"><b>${esc(s.tick)}</b><span>${esc(s.sub)}</span>${ofTag(s.id)}</div>`).join('');
   let grid = `<div class="fl-grid" style="--n:${OFLOW.length}"><div></div><div class="fl-axis">${cols}</div>`;
   for (const [lane, name, sub] of FLOW_LANES) {
@@ -3894,7 +3922,7 @@ function renderOLeads() {
   let target = 0; try { target = Math.ceil(obCalc().perWeek); } catch (e) {}
   const needs = all.filter(r => oxStatus(r) === 'replied').length;
   $('ox-kpis').innerHTML = `
-    <div class="kpi-card"><div class="kpi-label">New brands this week</div><div class="kpi-value">${newWk}</div><div class="kpi-sub">Target ${target} a week (Outbound Math)</div></div>
+    <div class="kpi-card"><div class="kpi-label">New brands this week</div><div class="kpi-value">${newWk}</div><div class="kpi-sub">Target ${target} a week (Growth Plan › Outbound)</div></div>
     <div class="kpi-card"><div class="kpi-label">Reply rate</div><div class="kpi-value">${started.length ? Math.round(replied.length / started.length * 100) : 0}%</div><div class="kpi-sub">${replied.length} of ${started.length} brands replied</div></div>
     <div class="kpi-card"><div class="kpi-label">Said yes</div><div class="kpi-value">${yes.length}</div><div class="kpi-sub">${replied.length ? Math.round(yes.length / replied.length * 100) : 0}% of replies want the analysis</div></div>
     <div class="kpi-card"><div class="kpi-label">Needs you</div><div class="kpi-value"${needs ? ' style="color:var(--warn)"' : ''}>${needs}</div><div class="kpi-sub">Replies waiting on an answer</div></div>
@@ -4213,7 +4241,7 @@ function renderOutbound(keepInputs) {
 $('topbar-date').textContent = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-bg.open').forEach(m => m.classList.remove('open')); });
 const startPage = location.hash.slice(1);
-if (PAGE_TITLES[startPage]) showPage(startPage);
+if (PAGE_TITLES[startPage] || startPage === 'outbound') showPage(startPage);
 load();
 </script>
 </body>
