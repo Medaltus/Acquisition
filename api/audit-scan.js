@@ -270,8 +270,15 @@ Find, for this brand in the United States:
 3. TikTok Shop: does the brand have its own TikTok Shop? Do creators post about its products?
 4. Current follower counts for its TikTok and Instagram accounts.
 
+How to set each status (the brand sees it on page 1, so it must match the detail):
+- "brand-run": you found a listing or shop the brand itself sells through, with a seller or shop name that is the brand.
+- "sold by others": the brand's products are listed there, but the seller is a third party (name it in the detail if you found it).
+- "absent": you searched and found no listing for the brand's products.
+- "unknown": anything else, including a search page, a keyword page or a creator post with no confirmed listing or seller.
+Each detail is one sentence of 25 words or fewer, written for the brand owner. Lead with the most important fact.
+
 JSON shape:
-{"walmart":{"status":"brand-run"|"sold by others"|"absent"|"unknown","detail":"one short sentence","url":""},
+{"walmart":{"status":"brand-run"|"sold by others"|"absent"|"unknown","detail":"one sentence, 25 words or fewer","url":""},
  "target_plus":{"status":"brand-run"|"sold by others"|"absent"|"unknown","detail":"","url":""},
  "tiktok_shop":{"status":"brand-run"|"sold by others"|"absent"|"unknown","detail":"","url":""},
  "tiktok_followers":{"value":number|null,"url":""},
