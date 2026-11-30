@@ -53,7 +53,7 @@ function readFields(fields = {}) {
   for (const [rawKey, rawVal] of Object.entries(fields)) {
     const k = rawKey.toLowerCase(), v = clip(rawVal, 2000).trim();
     if (!v) continue;
-    if (!out.email && (/e-?mail/.test(k) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))) out.email = v.toLowerCase();
+    if (!out.email && (/e-?mail/.test(k) || /@/.test(v))) out.email = v.toLowerCase();
     else if (/first/.test(k) && /name/.test(k)) first = v;
     else if (/last/.test(k) && /name/.test(k)) last = v;
     else if (!out.company && /company|brand|business|organi[sz]ation/.test(k)) out.company = v;
@@ -87,6 +87,7 @@ export function scoreLead(lead, s, recentLeads) {
     if (repeats) hit(s.weight_repeat_ip_24h, `${repeats + 1} submissions from one IP in 24h`);
   }
   if (looksGibberish(lead.name, lead.company, lead.message)) hit(s.weight_gibberish_text, 'Gibberish text');
+  if (lead.email && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(lead.email)) hit(s.weight_gibberish_text, 'Invalid email address');
   const domain = (lead.email.split('@')[1] || '').toLowerCase();
   if (domain && s.throwaway.includes(domain)) hit(s.weight_throwaway_email, `Throwaway email (${domain})`);
   if (lead.country && s.allowed.length && !s.allowed.includes(lead.country)) hit(s.weight_outside_market, `Outside market (${lead.country})`);
