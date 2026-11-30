@@ -763,6 +763,59 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
 .gp-crow .gp-detail{margin:0 18px 18px 72px;}
 @media(max-width:1100px){.gp-crow-hd{grid-template-columns:44px 1fr 120px;}.gp-crow-hd .gp-cell,.gp-crow-hd .gp-carrow{display:none;}.gp-crow .gp-detail{margin-left:18px;}.gp-engine{grid-template-columns:1fr;}}
 
+
+/* ── Website page ── */
+.ws-kpi .kpi-value{font-size:30px}
+.ws-up{color:var(--green-ink);font-weight:600}.ws-down{color:var(--danger);font-weight:600}
+.ws-pace{height:6px;background:var(--bg2);border-radius:3px;margin-top:10px;position:relative;overflow:hidden}
+.ws-pace i{position:absolute;left:0;top:0;bottom:0;background:var(--green);border-radius:3px}
+.ws-pace b{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(90deg,rgba(36,233,163,.45) 0 4px,transparent 4px 7px)}
+.ws-ratio{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:12px;background:var(--bg2)}
+.ws-card{margin-bottom:18px}
+.ws-hd{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 20px 0}
+.ws-title{font-family:var(--font-header);font-size:14px}
+.ws-sub{font-size:11.5px;color:var(--muted)}
+.ws-bd{padding:14px 20px 20px}
+.ws-note{font-size:11px;color:var(--muted);padding:10px 20px 16px;border-top:1px solid var(--border2)}
+.ws-grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+.ws-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+.ws-legend span{display:inline-flex;align-items:center;gap:6px}
+.ws-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.ws-chart{position:relative}
+.ws-chart svg text{font-family:var(--font);fill:var(--muted);font-size:10.5px}
+.ws-tip{position:absolute;pointer-events:none;background:var(--navy);color:#fff;border-radius:8px;padding:8px 10px;font-size:11px;line-height:1.5;white-space:nowrap;display:none;z-index:5}
+.ws-tip b{font-family:var(--font-header);font-weight:500}
+.ws-src{display:inline-block;font-size:10px;font-weight:700;padding:3px 9px;border-radius:10px;white-space:nowrap}
+.ws-src.ads{background:rgba(61,107,255,.12);color:#3D6BFF}
+.ws-src.org{background:var(--green-dim);color:var(--green-ink)}
+.ws-src.ai{background:rgba(155,107,255,.13);color:#7442e0}
+.ws-src.li{background:rgba(10,102,194,.12);color:#0A66C2}
+.ws-src.dir{background:var(--bg2);color:var(--muted)}
+.ws-src.spam{background:rgba(219,55,45,.1);color:var(--danger)}
+.ws-src.rev{background:rgba(200,125,47,.14);color:var(--warn)}
+.ws-rank{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:22px;border-radius:6px;font-weight:700;font-size:11.5px}
+.ws-rank.r1{background:var(--green-dim);color:var(--green-ink)}.ws-rank.r2{background:var(--navy-dim)}.ws-rank.r3{background:rgba(200,125,47,.12);color:var(--warn)}
+.ws-minibar{height:6px;background:var(--bg2);border-radius:3px;width:140px;flex-shrink:0}
+.ws-minibar i{display:block;height:100%;background:var(--navy);border-radius:3px}
+.ws-paths{list-style:none}
+.ws-paths li{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--border2);flex-wrap:wrap}
+.ws-step{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:3px 8px;font-size:11.5px;white-space:nowrap}
+.ws-step.form{background:var(--green-dim);border-color:rgba(36,233,163,.5);color:var(--green-ink);font-weight:600}
+.ws-arrow{color:var(--silver)}
+.ws-count{margin-left:auto;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.ws-lead{display:grid;grid-template-columns:130px 1.4fr 1fr 120px 80px 18px;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--border2);font-size:12px;cursor:pointer}
+.ws-lead.hd{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding-top:0;cursor:default}
+.ws-tl{background:var(--bg);border-radius:8px;padding:12px 16px;margin:4px 0 10px}
+.ws-tl div{display:flex;gap:12px;font-size:12px;padding:4px 0}
+.ws-tl .t{width:120px;color:var(--muted);flex-shrink:0}
+.ws-tl .d{width:9px;height:9px;border-radius:50%;background:var(--navy);margin-top:5px;flex-shrink:0}
+.ws-tl .form .d{background:var(--green)}
+.ws-empty{padding:34px 20px;text-align:center;color:var(--muted);font-size:12px}
+.ws-empty strong{display:block;color:var(--navy);font-family:var(--font-subheader);font-size:16px;font-weight:400;margin-bottom:4px}
+#page-website th.r,#page-website td.r{text-align:right}
+.ws-tabpane{display:none}.ws-tabpane.on{display:block}
+#ws-tabs{padding:0 20px;margin:12px 0 0}
+@media (max-width:1100px){.ws-grid2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -818,6 +871,10 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
     </button>
     <button class="nav-btn" data-page="audit" onclick="showPage('audit')">
       <svg viewBox="0 0 16 16"><path d="M4 1.5h5.5L13 5v9.5H4z"/><path d="M9.5 1.5V5H13M6.5 8.5h4M6.5 11h4"/></svg>Analysis Builder
+    </button>
+    <div class="nav-section">Marketing</div>
+    <button class="nav-btn" data-page="website" onclick="showPage('website')">
+      <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c1.8 1.8 2.7 4 2.7 6.5S9.8 12.7 8 14.5C6.2 12.7 5.3 10.5 5.3 8S6.2 3.3 8 1.5z"/></svg>Website<span class="nav-badge" id="nb-website">–</span>
     </button>
   </nav>
   <div class="sb-foot">
@@ -1009,6 +1066,21 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
     <div class="aud-steps" id="aud-steps" hidden></div>
     <div id="aud-body"><div class="card"><div class="empty"><strong>Choose a brand to start</strong>Pick a prospect above, or open one from Future Prospects and click Build audit.</div></div></div>
   </section>
+
+  <!-- ══ WEBSITE ══ -->
+  <section class="page" id="page-website">
+    <div class="page-hd">
+      <div>
+        <div class="page-title">medaltus.com</div>
+        <div class="page-sub">Traffic, leads and search rankings for the site. Traffic, ads and rankings update every morning from Google Analytics, Google Ads and Search Console. Leads update live.</div>
+      </div>
+      <div class="seg" id="ws-range">
+        <button data-days="7" onclick="wsRange(7)">7 days</button><button data-days="30" class="active" onclick="wsRange(30)">30 days</button><button data-days="90" onclick="wsRange(90)">90 days</button>
+      </div>
+    </div>
+    <div id="ws-body"><div class="ws-empty"><strong>Loading…</strong></div></div>
+  </section>
+
 </main>
 </div>
 
@@ -1126,7 +1198,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
 const KEY_STORE = 'medaltus_portfolio_key';
 let DATA = null;
 const UI = { currentRows: [], retiredRows: [], stage: '', az: '', shown: 60, open: null, productCache: {}, missingOnly: {}, currentSort: 'sign_date' };
-const PAGE_TITLES = { plan: 'Growth Plan', current: 'Current Brands', retired: 'Retired Brands', inbound: 'Inbound Leads', flow: 'Inbound Flow', oflow: 'Outbound Flow', oleads: 'Outbound Leads', prospects: 'Future Prospects', audit: 'Analysis Builder' };
+const PAGE_TITLES = { plan: 'Growth Plan', current: 'Current Brands', retired: 'Retired Brands', inbound: 'Inbound Leads', flow: 'Inbound Flow', oflow: 'Outbound Flow', oleads: 'Outbound Leads', prospects: 'Future Prospects', audit: 'Analysis Builder', website: 'Website' };
 
 // rank = order for "Sort: best fit" (best prospects first)
 const AZ = [
@@ -1207,6 +1279,7 @@ async function load(manual = false) {
     buildProspectFilters();
     renderAll();
     populateAuditBrands();
+    if ($('page-website').classList.contains('active')) renderWebsite(true); else wsLoad(30, !manual).catch(() => {});
     if (manual) toast('Refreshed');
   } catch (e) {
     if (e.message !== 'unauthorized') {
@@ -1227,6 +1300,7 @@ function showPage(page) {
   if (page === 'plan') renderGrowth();
   if (page === 'oflow') renderOFlow();
   if (page === 'oleads') renderOLeads();
+  if (page === 'website') renderWebsite();
   document.querySelector('.main').scrollTop = 0;
 }
 
@@ -4240,6 +4314,228 @@ function renderOutbound(keepInputs) {
 /* ───────────── Init ───────────── */
 $('topbar-date').textContent = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-bg.open').forEach(m => m.classList.remove('open')); });
+/* ───────────── Website (medaltus.com traffic, leads and rankings) ───────────── */
+const WS = { days: 30, cache: {}, tab: 'flow', srcFilter: 'all', open: null };
+const WS_COLORS = { all: '#001F60', 'Google organic': '#24E9A3', 'Google Ads': '#3D6BFF', 'AI assistant': '#9B6BFF', LinkedIn: '#0A66C2' };
+const WS_SRC = { 'Google Ads': 'ads', 'Google organic': 'org', 'AI assistant': 'ai', 'AI assistants': 'ai', LinkedIn: 'li' };
+const wsSrcPill = g => `<span class="ws-src ${WS_SRC[g] || 'dir'}">${esc(g || 'Direct')}</span>`;
+const wsNum = n => Number(n || 0).toLocaleString('en-US');
+const wsPct = (a, b) => (b ? (a / b * 100).toFixed(1) + '%' : '–');
+function wsChange(now, prev) {
+  if (!prev) return now ? '<span class="ws-up">new</span>' : '';
+  const c = Math.round((now - prev) / prev * 100);
+  return c === 0 ? '<span class="muted">no change</span>' : c > 0 ? `<span class="ws-up">▲ ${c}%</span>` : `<span class="ws-down">▼ ${Math.abs(c)}%</span>`;
+}
+const wsShort = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const wsWhen = iso => new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+async function wsLoad(days, quiet = false) {
+  if (WS.cache[days] && quiet) return WS.cache[days];
+  const data = await api('/api/website-data?days=' + days);
+  WS.cache[days] = data;
+  if (days === 30) $('nb-website').textContent = data.kpi.leads;
+  return data;
+}
+function wsRange(days) {
+  WS.days = days;
+  document.querySelectorAll('#ws-range button').forEach(b => b.classList.toggle('active', Number(b.dataset.days) === days));
+  renderWebsite();
+}
+async function renderWebsite(force = false) {
+  const body = $('ws-body');
+  if (force) WS.cache = {};
+  if (!WS.cache[WS.days]) body.innerHTML = '<div class="ws-empty"><strong>Loading…</strong>Reading the tracking sheets</div>';
+  try {
+    const d = WS.cache[WS.days] || await wsLoad(WS.days);
+    if (!$('page-website').classList.contains('active') && !force) return;
+    body.innerHTML = wsKpis(d) + wsTrafficCard(d) +
+      `<div class="ws-grid2">${wsSourcesCard(d)}${wsKeywordsCard(d)}</div>` + wsJourneyCard(d) + wsPagesCard(d);
+    wsDrawTraffic(d); wsDrawDonut(d); wsDrawJourney(d); wsDrawPages(d);
+  } catch (e) {
+    if (e.message !== 'unauthorized') body.innerHTML = `<div class="ws-empty"><strong>Couldn’t load the website data</strong>${esc(e.message)}</div>`;
+  }
+}
+
+function wsKpis(d) {
+  const k = d.kpi, m = k.month, tot = d.sources.reduce((a, s) => a + s.leads, 0);
+  const segs = d.sources.map(s => [s.leads, { 'Google Ads': '#3D6BFF', 'Google organic': '#24E9A3', 'AI assistants': '#9B6BFF', LinkedIn: '#0A66C2' }[s.source] || '#CCD3D5']);
+  const ratio = k.adLeads && k.organicLeads ? `1 : ${(k.organicLeads / k.adLeads).toFixed(1)}` : k.adLeads ? 'All Ads' : k.organicLeads ? 'All organic' : '–';
+  return `<div class="kpi-row ws-kpi">
+    <div class="kpi-card"><div class="kpi-label">Form submissions · last ${d.days} days</div><div class="kpi-value">${wsNum(k.leads)}</div>
+      <div class="kpi-sub">${wsChange(k.leads, k.leadsPrior)} vs prior ${d.days} days${k.spam ? ` · ${k.spam} spam not counted` : ''}</div></div>
+    <div class="kpi-card"><div class="kpi-label">${esc(m.label)} projection</div><div class="kpi-value">${wsNum(m.projection)}</div>
+      <div class="kpi-sub">${m.soFar} so far on day ${m.day} of ${m.daysInMonth}</div>
+      <div class="ws-pace"><i style="width:${m.day / m.daysInMonth * 100}%"></i><b style="left:${m.day / m.daysInMonth * 100}%;width:${100 - m.day / m.daysInMonth * 100}%"></b></div></div>
+    <div class="kpi-card"><div class="kpi-label">Visits · last ${d.days} days</div><div class="kpi-value">${wsNum(k.visits)}</div>
+      <div class="kpi-sub">${wsChange(k.visits, k.visitsPrior)} · ${wsPct(k.leads, k.visits)} of visits become leads</div></div>
+    <div class="kpi-card"><div class="kpi-label">Leads: Ads vs organic</div><div class="kpi-value">${ratio}</div>
+      <div class="kpi-sub">${k.adLeads} from Google Ads · ${k.organicLeads} organic (Google, AI, LinkedIn)</div>
+      <div class="ws-ratio">${tot ? segs.map(([v, c]) => `<i style="width:${v / tot * 100}%;background:${c}"></i>`).join('') : ''}</div></div>
+  </div>`;
+}
+
+function wsTrafficCard() {
+  const leg = Object.entries({ all: 'All visits', 'Google organic': 'Google organic', 'Google Ads': 'Google Ads', 'AI assistant': 'AI assistants', LinkedIn: 'LinkedIn' })
+    .map(([k, l]) => `<span><i style="background:${WS_COLORS[k]}"></i>${l}</span>`).join('');
+  return `<div class="card ws-card"><div class="ws-hd"><div><div class="ws-title">Traffic</div><div class="ws-sub">Daily visits by where they came from</div></div><div class="ws-legend">${leg}</div></div>
+    <div class="ws-bd ws-chart" id="ws-traffic-wrap"><svg id="ws-traffic" viewBox="0 0 1000 260" width="100%" height="260" preserveAspectRatio="none" role="img" aria-label="Daily visits"></svg><div class="ws-tip" id="ws-tip"></div></div>
+    <div class="ws-note">Hover for a day’s numbers. Green dots mark days with a form submission.</div></div>`;
+}
+function wsDrawTraffic(d) {
+  const s = $('ws-traffic'), rows = d.traffic, N = rows.length;
+  if (!N) { s.outerHTML = '<div class="ws-empty"><strong>No traffic yet</strong>Run the GA4 job to fill the Traffic sheets.</div>'; return; }
+  const W = 1000, H = 260, L = 40, R = 12, T = 10, B = 28;
+  const max = Math.max(10, Math.ceil(Math.max(...rows.map(r => r.all)) / 10) * 10);
+  const x = i => L + (W - L - R) * (N === 1 ? 0.5 : i / (N - 1)), y = v => T + (H - T - B) * (1 - v / max);
+  let g = '';
+  for (let k = 0; k <= 4; k++) { const v = max * k / 4; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(0,31,96,.08)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${Math.round(v)}</text>`; }
+  const step = Math.max(1, Math.round(N / 6));
+  rows.forEach((r, i) => { if (i % step === 0) g += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${wsShort(r.date)}</text>`; });
+  g += `<path d="M${x(0)},${y(0)} ${rows.map((r, i) => `L${x(i)},${y(r.all)}`).join(' ')} L${x(N - 1)},${y(0)}Z" fill="rgba(0,31,96,.05)"/>`;
+  ['LinkedIn', 'AI assistant', 'Google Ads', 'Google organic', 'all'].forEach(k => {
+    g += `<polyline fill="none" stroke="${WS_COLORS[k]}" stroke-width="${k === 'all' ? 2.4 : 1.9}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${rows.map((r, i) => `${x(i)},${y(r[k])}`).join(' ')}"/>`;
+  });
+  rows.forEach((r, i) => { if (r.leads) g += `<circle cx="${x(i)}" cy="${y(0) - 5}" r="3.4" fill="#24E9A3" stroke="#fff" stroke-width="1"/>`; });
+  g += `<line id="ws-hover" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="rgba(0,31,96,.25)" stroke-dasharray="3 3" visibility="hidden"/>`;
+  s.innerHTML = g;
+  const wrap = $('ws-traffic-wrap'), tip = $('ws-tip'), hv = $('ws-hover');
+  s.onmousemove = e => {
+    const box = s.getBoundingClientRect(), px = (e.clientX - box.left) / box.width * W;
+    const i = Math.max(0, Math.min(N - 1, Math.round((px - L) / (W - L - R) * (N - 1)))), r = rows[i];
+    hv.setAttribute('x1', x(i)); hv.setAttribute('x2', x(i)); hv.setAttribute('visibility', 'visible');
+    tip.innerHTML = `<b>${wsShort(r.date)}</b><br>All visits: ${r.all}<br>Google organic: ${r['Google organic']}<br>Google Ads: ${r['Google Ads']}<br>AI assistants: ${r['AI assistant']}<br>LinkedIn: ${r.LinkedIn}${r.leads ? `<br>Form submissions: ${r.leads}` : ''}`;
+    tip.style.display = 'block';
+    const left = (x(i) / W) * box.width + 20, wb = wrap.getBoundingClientRect().width;
+    tip.style.left = Math.min(left, wb - tip.offsetWidth - 10) + 'px'; tip.style.top = '20px';
+  };
+  s.onmouseleave = () => { tip.style.display = 'none'; hv.setAttribute('visibility', 'hidden'); };
+}
+
+function wsSourcesCard(d) {
+  const rows = d.sources.map(s => `<tr><td>${wsSrcPill(s.source)}</td><td class="r">${wsNum(s.visits)}</td><td class="r">${s.leads}</td><td class="r">${wsPct(s.leads, s.visits)}</td><td class="r">${s.source === 'Google Ads' && d.ads.costPerLead != null ? '$' + wsNum(d.ads.costPerLead) : '<span class="muted">–</span>'}</td></tr>`).join('');
+  return `<div class="card ws-card"><div class="ws-hd"><div><div class="ws-title">Lead sources</div><div class="ws-sub">Where the last ${d.days} days of submissions came from</div></div></div>
+    <div class="ws-bd" style="display:flex;gap:22px;align-items:center;flex-wrap:wrap">
+      <svg viewBox="0 0 160 160" width="150" height="150" id="ws-donut" role="img" aria-label="Lead source split"></svg>
+      <div class="table-wrap" style="flex:1;min-width:260px"><table class="data-table plain"><thead><tr><th>Source</th><th class="r">Visits</th><th class="r">Leads</th><th class="r">Lead rate</th><th class="r">Ad cost / lead</th></tr></thead><tbody>${rows}</tbody></table></div>
+    </div>
+    <div class="ws-note">Ad spend, last ${d.days} days: $${Number(d.ads.spend || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · ${wsNum(d.ads.clicks)} clicks${d.ads.clicks ? ` · avg $${(d.ads.spend / d.ads.clicks).toFixed(2)} a click` : ''}.</div></div>`;
+}
+function wsDrawDonut(d) {
+  const cols = { 'Google Ads': '#3D6BFF', 'Google organic': '#24E9A3', 'AI assistants': '#9B6BFF', LinkedIn: '#0A66C2' };
+  const parts = d.sources.filter(s => s.leads).map(s => [s.leads, cols[s.source] || '#CCD3D5']), tot = parts.reduce((a, p) => a + p[0], 0);
+  const cx = 80, cy = 80, R = 62; let a = -Math.PI / 2, g = '';
+  if (!tot) g = `<circle cx="80" cy="80" r="62" fill="none" stroke="#ECEEF4" stroke-width="20"/>`;
+  else if (parts.length === 1) g = `<circle cx="80" cy="80" r="62" fill="none" stroke="${parts[0][1]}" stroke-width="20"/>`;
+  else parts.forEach(([v, c]) => { const e = a + 2 * Math.PI * v / tot, lg = e - a > Math.PI ? 1 : 0; g += `<path d="M${cx + R * Math.cos(a)},${cy + R * Math.sin(a)} A${R},${R} 0 ${lg} 1 ${cx + R * Math.cos(e)},${cy + R * Math.sin(e)}" stroke="${c}" stroke-width="20" fill="none"/>`; a = e; });
+  g += `<text x="80" y="80" text-anchor="middle" style="font-size:26px;fill:#001F60;font-family:var(--font-subheader)">${tot}</text><text x="80" y="98" text-anchor="middle" style="font-size:10.5px;fill:#6B7BA2">leads</text>`;
+  $('ws-donut').innerHTML = g;
+}
+
+function wsKeywordsCard(d) {
+  const kw = d.keywords;
+  const body = !kw.length ? '<div class="ws-empty"><strong>No rankings yet</strong>Search Console is still processing medaltus.com. Rankings appear here a few days after the property was added.</div>'
+    : `<div class="table-wrap"><table class="data-table plain"><thead><tr><th>Search</th><th class="r">Position</th><th class="r">Change</th><th class="r">Clicks</th><th class="r">Shown</th></tr></thead><tbody>${kw.slice(0, 12).map(k => {
+      const cls = k.position <= 3 ? 'r1' : k.position <= 10 ? 'r2' : 'r3';
+      const ch = k.change == null ? '<span class="muted">new</span>' : k.change > 0 ? `<span class="ws-up">▲ ${k.change}</span>` : k.change < 0 ? `<span class="ws-down">▼ ${Math.abs(k.change)}</span>` : '<span class="muted">–</span>';
+      return `<tr title="${esc(k.page)}"><td>${esc(k.query)}</td><td class="r"><span class="ws-rank ${cls}">${k.position}</span></td><td class="r">${ch}</td><td class="r">${wsNum(k.clicks)}</td><td class="r">${wsNum(k.impressions)}</td></tr>`;
+    }).join('')}</tbody></table></div>`;
+  const wk = d.keywordWeek ? ` · week of ${wsShort(d.keywordWeek.from)}–${wsShort(d.keywordWeek.to)}` : '';
+  return `<div class="card ws-card"><div class="ws-hd"><div><div class="ws-title">Keyword rankings</div><div class="ws-sub">Google position for the searches that show medaltus.com${wk}</div></div></div>
+    <div class="ws-bd" style="padding-top:12px">${body}</div>
+    <div class="ws-note">Change compares this week’s average position with last week’s. Lower is better; green is moving up. Hover a search to see the page that ranks.</div></div>`;
+}
+
+function wsJourneyCard(d) {
+  return `<div class="card ws-card"><div class="ws-hd"><div><div class="ws-title">Page journey</div><div class="ws-sub">The paths people take before they fill in a form${d.trackerSince ? ` · tracked since ${wsShort(d.trackerSince)}` : ''}</div></div></div>
+    <div class="tabs" id="ws-tabs">${[['flow', 'Flow'], ['paths', 'Top paths'], ['leads', 'Each lead']].map(([k, l]) => `<button class="${WS.tab === k ? 'active' : ''}" onclick="wsTab('${k}')">${l}${k === 'leads' ? `<span class="tcount">${d.leads.length}</span>` : ''}</button>`).join('')}</div>
+    <div class="ws-tabpane ${WS.tab === 'flow' ? 'on' : ''}" id="ws-t-flow"><div class="ws-bd" id="ws-flow"></div><div class="ws-note">Read left to right: the page people land on, the page they go to next, and how many end in a form. Thicker bands mean more visitors.</div></div>
+    <div class="ws-tabpane ${WS.tab === 'paths' ? 'on' : ''}" id="ws-t-paths"><div class="ws-bd" id="ws-paths"></div></div>
+    <div class="ws-tabpane ${WS.tab === 'leads' ? 'on' : ''}" id="ws-t-leads"><div class="ws-bd" id="ws-leads"></div></div></div>`;
+}
+function wsTab(t) {
+  WS.tab = t;
+  document.querySelectorAll('#ws-tabs button').forEach((b, i) => b.classList.toggle('active', ['flow', 'paths', 'leads'][i] === t));
+  document.querySelectorAll('#page-website .ws-tabpane').forEach(p => p.classList.toggle('on', p.id === 'ws-t-' + t));
+}
+function wsDrawJourney(d) {
+  const none = '<div class="ws-empty"><strong>No tracked visits yet</strong>The page tracker fills this in once medaltus.com is published with it.</div>';
+  // Flow
+  const l2n = d.flow.l2n, n2o = d.flow.n2o;
+  if (!l2n.length) $('ws-flow').innerHTML = none;
+  else {
+    const col = (links, side) => { const o = {}; links.forEach(l => { o[l[side]] = (o[l[side]] || 0) + l.value; }); return o; };
+    const c0 = col(l2n, 'from'), c1 = col(l2n, 'to'), c2 = col(n2o, 'to');
+    const order = o => Object.entries(o).sort((a, b) => (a[0] === 'Left the site') - (b[0] === 'Left the site') || (a[0] === 'Other pages') - (b[0] === 'Other pages') || b[1] - a[1]);
+    const cols = [order(c0), order(c1), order(c2).sort((a, b) => (a[0] === 'Form submitted' ? -1 : b[0] === 'Form submitted' ? 1 : 0))];
+    const W = 1100, H = 300, colX = [0, 450, 900], bw = 200, gap = 10, pos = [{}, {}, {}];
+    let g = '';
+    cols.forEach((c, ci) => {
+      const total = c.reduce((a, x) => a + x[1], 0), avail = H - gap * (c.length - 1); let yy = 0;
+      c.forEach(([name, v]) => {
+        const isForm = name === 'Form submitted', isLeft = name === 'Left the site';
+        const h = Math.max(isForm ? 22 : 8, avail * v / total);
+        const label = name === '(same page)' ? 'Stayed on the landing page' : name;
+        g += `<rect x="${colX[ci]}" y="${yy}" width="${bw}" height="${h}" rx="4" fill="${isForm ? '#24E9A3' : isLeft ? '#ECEEF4' : '#001F60'}"><title>${esc(label)}: ${v}</title></rect>`;
+        if (h >= 14) g += `<text x="${colX[ci] + 8}" y="${yy + Math.min(h / 2 + 4, 15)}" style="fill:${isForm ? '#0b5c40' : isLeft ? '#6B7BA2' : '#fff'};font-size:10.5px">${esc(label.length > 26 ? label.slice(0, 25) + '…' : label)} · ${wsNum(v)}</text>`;
+        pos[ci][name] = { y: yy, h, v, out: 0, inn: 0 }; yy += h + gap;
+      });
+    });
+    const band = (a, b, x1, x2, v, green) => {
+      const h1 = a.h * v / a.v, h2 = Math.max(1, b.h * v / b.v), y1 = a.y + a.out, y2 = b.y + b.inn; a.out += h1; b.inn += h2;
+      const mx = (x1 + x2) / 2;
+      return `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2} L${x2},${y2 + h2} C${mx},${y2 + h2} ${mx},${y1 + h1} ${x1},${y1 + h1}Z" fill="${green ? 'rgba(36,233,163,.55)' : 'rgba(0,31,96,.08)'}"/>`;
+    };
+    let bands = '';
+    [...l2n].sort((a, b) => b.value - a.value).forEach(l => { bands += band(pos[0][l.from], pos[1][l.to], colX[0] + bw, colX[1], l.value, false); });
+    [...n2o].sort((a, b) => (a.to === 'Form submitted' ? -1 : 1)).forEach(l => { if (pos[1][l.from] && pos[2][l.to]) bands += band(pos[1][l.from], pos[2][l.to], colX[1] + bw, colX[2], l.value, l.to === 'Form submitted'); });
+    $('ws-flow').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Landing page to next page to form">${bands}${g}</svg>`;
+  }
+  // Top paths
+  $('ws-paths').innerHTML = !d.topPaths.length ? (l2n.length ? '<div class="ws-empty"><strong>No tracked leads yet</strong>Paths appear after the first form submission from a tracked visit.</div>' : none)
+    : `<ul class="ws-paths">${d.topPaths.map(p => `<li>${p.steps.map((s, i) => `<span class="ws-step">${esc(s)}</span>`).join('<span class="ws-arrow">→</span>')}<span class="ws-arrow">→</span><span class="ws-step form">Form</span><span class="ws-count">${p.leads} lead${p.leads === 1 ? '' : 's'} · ${wsPct(p.leads, p.sessions)} of people on this path</span></li>`).join('')}</ul>`;
+  // Each lead
+  const L = d.leads;
+  $('ws-leads').innerHTML = !L.length ? '<div class="ws-empty"><strong>No form submissions in this range</strong></div>'
+    : `<div class="ws-lead hd"><div>Submitted</div><div>Name</div><div>Source</div><div>Pages viewed</div><div>Status</div><div></div></div>` + L.map((l, i) => {
+      const status = l.status === 'Spam' ? 'spam' : l.status === 'Review' ? 'rev' : 'org';
+      const mins = l.time_on_site_sec ? ` · ${Math.max(1, Math.round(l.time_on_site_sec / 60))} min` : '';
+      const who = [l.name, l.company].filter(Boolean).join(' · ') || l.email || 'No name';
+      const open = WS.open === i;
+      const steps = l.page_history ? l.page_history.split(' → ').map(s => { const m = s.match(/^(\S+ \S+) (.*)$/); return m ? [m[1], m[2]] : ['', s]; }) : [];
+      const tl = `<div class="ws-tl">${steps.map(([t, p], j) => `<div class="${j === steps.length - 1 ? 'form' : ''}"><span class="d"></span><span class="t">${t ? wsWhen(t.replace(' ', 'T') + ':00Z') : ''}</span><span>${esc(p)}${j === 0 && l.source ? ` · from ${esc(l.source)}${l.campaign ? ` (campaign “${esc(l.campaign)}”)` : ''}` : ''}${j === steps.length - 1 ? ' · <strong>form submitted</strong>' : ''}</span></div>`).join('') || `<div><span class="d"></span><span class="t">${wsWhen(l.submitted_at)}</span><span>${esc(l.page || '')} · <strong>form submitted</strong> (no tracked page views)</span></div>`}
+        ${l.email ? `<div><span class="d" style="background:transparent"></span><span class="t">Contact</span><span>${esc(l.email)}${l.country ? ` · ${esc(l.country)}` : ''}</span></div>` : ''}
+        ${l.spam_reasons ? `<div><span class="d" style="background:var(--danger)"></span><span class="t">Spam signals</span><span>${esc(l.spam_reasons)}</span></div>` : ''}</div>`;
+      return `<div class="ws-lead" onclick="wsOpen(${i})"><div class="mono small">${wsWhen(l.submitted_at)}</div><div>${esc(who)}</div><div>${wsSrcPill(l.source_group)}</div><div>${l.pages_viewed} page${l.pages_viewed === 1 ? '' : 's'}${mins}</div><div><span class="ws-src ${status}">${esc(l.status || 'Lead')}</span></div><div class="muted">${open ? '▾' : '▸'}</div></div>${open ? tl : ''}`;
+    }).join('');
+}
+function wsOpen(i) { WS.open = WS.open === i ? null : i; wsDrawJourney(WS.cache[WS.days]); }
+
+function wsPagesCard() {
+  const f = [['all', 'All sources'], ['Google Ads', 'Google Ads'], ['organic', 'Organic'], ['AI assistant', 'AI']];
+  return `<div class="card ws-card"><div class="ws-hd"><div><div class="ws-title">Traffic by page</div><div class="ws-sub">Visits by the page people landed on, with the leads each page started</div></div>
+    <div class="seg" id="ws-pfilter">${f.map(([k, l]) => `<button class="${WS.srcFilter === k ? 'active' : ''}" onclick="wsFilter('${k}')">${l}</button>`).join('')}</div></div>
+    <div class="ws-bd" style="padding-top:12px" id="ws-pages"></div></div>`;
+}
+function wsFilter(k) { WS.srcFilter = k; document.querySelectorAll('#ws-pfilter button').forEach((b, i) => b.classList.toggle('active', ['all', 'Google Ads', 'organic', 'AI assistant'][i] === k)); wsDrawPages(WS.cache[WS.days]); }
+function wsDrawPages(d) {
+  const keep = r => WS.srcFilter === 'all' || (WS.srcFilter === 'organic' ? ['Google organic', 'Other search'].includes(r.group) : r.group === WS.srcFilter);
+  const agg = {};
+  d.pages.filter(keep).forEach(r => {
+    const a = agg[r.page] = agg[r.page] || { page: r.page, visits: 0, engaged: 0, leads: 0, by: {} };
+    a.visits += r.visits; a.engaged += r.engaged; a.by[r.group] = (a.by[r.group] || 0) + r.visits;
+  });
+  (d.pageLeads || []).filter(keep).forEach(r => {
+    const a = agg[r.page] = agg[r.page] || { page: r.page, visits: 0, engaged: 0, leads: 0, by: {} };
+    a.leads += r.leads;
+  });
+  const rows = Object.values(agg).sort((a, b) => b.visits - a.visits).slice(0, 25), max = rows[0]?.visits || 1;
+  $('ws-pages').innerHTML = !rows.length ? '<div class="ws-empty"><strong>No visits for this filter</strong></div>'
+    : `<div class="table-wrap"><table class="data-table plain"><thead><tr><th>Page</th><th>Visits</th><th class="r">Engaged</th><th class="r">Leads</th><th class="r">Lead rate</th><th>Top source</th></tr></thead><tbody>${rows.map(r => {
+      const top = Object.entries(r.by).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+      return `<tr><td class="mono small">${esc(r.page)}</td><td><div style="display:flex;align-items:center;gap:10px"><div class="ws-minibar"><i style="width:${r.visits / max * 100}%"></i></div><span>${wsNum(r.visits)}</span></div></td><td class="r">${wsPct(r.engaged, r.visits)}</td><td class="r">${r.leads}</td><td class="r">${wsPct(r.leads, r.visits)}</td><td>${wsSrcPill(top)}</td></tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+
 const startPage = location.hash.slice(1);
 if (PAGE_TITLES[startPage] || startPage === 'outbound') showPage(startPage);
 load();
