@@ -32,10 +32,13 @@ export default async function handler(req, res) {
 
     /* ---- Leads (spam and test rows left out of the counts) ---- */
     const allLeads = leadsF.rows.filter(l => l.submitted_at && !isTest(l)).map(l => ({ ...l, day: dayOf(l.submitted_at) }));
-    const real = allLeads.filter(l => l.status !== 'Spam');
+    // A submission counts as a lead unless it was flagged (Spam or Review) and not cleared on the Spam review page
+    const flagged = l => l.status === 'Spam' || l.status === 'Review';
+    const counted = l => l.review === 'not_spam' || (!flagged(l) && l.review !== 'spam');
+    const real = allLeads.filter(counted);
     const leadsIn = real.filter(l => inRange(l.day, start, today));
     const leadsPrior = real.filter(l => inRange(l.day, pStart, shift(start, -1)));
-    const spamIn = allLeads.filter(l => l.status === 'Spam' && inRange(l.day, start, today)).length;
+    const spamIn = allLeads.filter(l => !counted(l) && inRange(l.day, start, today)).length;
 
     // This month so far and the projection (Eastern time)
     const [y, m, d] = today.split('-').map(Number);
@@ -107,7 +110,7 @@ export default async function handler(req, res) {
       s.views.push(v);
     });
     const leadByVisitor = {};
-    allLeads.filter(l => l.status !== 'Spam').forEach(l => { (leadByVisitor[l.visitor_id] = leadByVisitor[l.visitor_id] || []).push(Date.parse(l.submitted_at)); });
+    real.forEach(l => { (leadByVisitor[l.visitor_id] = leadByVisitor[l.visitor_id] || []).push(Date.parse(l.submitted_at)); });
     const flowCount = { landing: {}, next: {}, l2n: {}, n2o: {} }, paths = {};
     let trackedSessions = 0;
     Object.values(sessions).forEach(s => {
@@ -145,8 +148,51 @@ export default async function handler(req, res) {
         submitted_at: l.submitted_at, name: l.name, company: l.company, email: l.email, form: l.form_name,
         source_group: l.source_group, source: l.source, campaign: l.campaign, pages_viewed: num(l.pages_viewed),
         time_on_site_sec: num(l.time_on_site_sec), page_history: String(l.page_history || ''), page: l.page_path,
-        status: l.status, spam_reasons: l.spam_reasons, country: l.country,
+        status: l.review === 'spam' ? 'Spam' : l.review === 'not_spam' ? 'Lead' : l.status, spam_reasons: l.spam_reasons, country: l.country,
       }));
+
+    /* ---- Spam review (all time) and spam sources (last 90 days) ---- */
+    const campName = {};
+    ads.rows.forEach(r => { if (r.campaign_id) campName[String(r.campaign_id)] = r.campaign; });
+    const reviewItem = l => ({
+      lead_id: String(l.lead_id), submitted_at: l.submitted_at, name: l.name, company: l.company, email: l.email, form: l.form_name,
+      page: l.page_path, landing_page: l.landing_page, source_group: l.source_group, campaign: l.campaign ? (campName[String(l.campaign)] || `Campaign ${l.campaign}`) : '',
+      referrer: l.referrer || '', country: l.country, score: num(l.spam_score), reasons: String(l.spam_reasons || '').replace(/;?\s*Backfilled from Webflow \+ HubSpot/, ''),
+      status: l.status, review: l.review || '', reviewed_at: l.reviewed_at || '',
+    });
+    const newest = (a, b) => String(b.submitted_at).localeCompare(String(a.submitted_at));
+    const flaggedAll = allLeads.filter(l => flagged(l) || l.review === 'spam').sort(newest);
+    const review = {
+      pending: flaggedAll.filter(l => !l.review).map(reviewItem),
+      spam: flaggedAll.filter(l => l.review === 'spam').slice(0, 300).map(reviewItem),
+      notSpam: flaggedAll.filter(l => l.review === 'not_spam').slice(0, 300).map(reviewItem),
+    };
+    const since90 = shift(today, -89);
+    const spam90 = allLeads.filter(l => l.day >= since90 && !counted(l));
+    const all90 = allLeads.filter(l => l.day >= since90);
+    const host = r => String(r || '').replace(/^www\./, '');
+    const siteAction = h => /googlesyndication|doubleclick/.test(h) ? 'Google display network: set the campaign to Search only, or exclude display'
+      : /syndicatedsearch\.goog/.test(h) ? 'Google search partners: turn off search partners in campaign settings'
+      : /youtube\.com/.test(h) ? 'YouTube: exclude YouTube placements'
+      : /^google\./.test(h) ? 'Google search: add negative keywords from the search terms report'
+      : /chatgpt|perplexity|gemini|copilot|claude/.test(h) ? 'AI assistant: no ad setting to change; watch it'
+      : 'Exclude this site as a placement in Google Ads';
+    const group = (keyFn, actionFn) => {
+      const m = {};
+      all90.forEach(l => { const k = keyFn(l); if (!k) return; m[k] = m[k] || { key: k, spam: 0, total: 0 }; m[k].total++; if (!counted(l)) m[k].spam++; });
+      return Object.values(m).filter(g => g.spam).sort((a, b) => b.spam - a.spam).slice(0, 8).map(g => ({ ...g, action: actionFn(g.key) }));
+    };
+    const spamSources = {
+      total90: all90.length, spam90: spam90.length,
+      campaigns: group(l => l.source_group === 'Google Ads' ? `Ads: ${l.campaign ? (campName[String(l.campaign)] || `campaign ${l.campaign}`) : 'no campaign'}` : (l.source_group || 'Unknown'),
+        k => k.startsWith('Ads: ') ? 'Limit locations to US and Canada (people in, not interested in) and check where the ads show'
+          : k === 'No tracker visit' ? 'Bots posting straight to the form: add a honeypot field or captcha'
+          : 'Not ad traffic: the spam rules catch these'),
+      sites: group(l => host(l.referrer), siteAction),
+      countries: group(l => l.country, k => `Exclude ${k} in campaign locations if any spam here came from ads`),
+      pages: group(l => cleanPath(l.landing_page || l.page_path), () => 'Check which ads point here'),
+      weekly: (() => { const w = []; for (let i = 11; i >= 0; i--) { const end = shift(today, -7 * i), startW = shift(end, -6); w.push({ week: startW, spam: allLeads.filter(l => !counted(l) && l.day >= startW && l.day <= end).length, leads: allLeads.filter(l => counted(l) && l.day >= startW && l.day <= end).length }); } return w; })(),
+    };
 
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json({
@@ -159,7 +205,7 @@ export default async function handler(req, res) {
       traffic: Object.values(byDate),
       sources: Object.values(srcTable), ads: { spend: adSpend, clicks: adClicks, costPerLead: adLeads ? Math.round(adSpend / adLeads) : null },
       keywords, keywordWeek: last ? { from: wkA, to: last } : null,
-      flow, topPaths, trackedSessions, leads: leadList, pages, pageLeads: pageLeadRows,
+      flow, topPaths, trackedSessions, leads: leadList, pages, pageLeads: pageLeadRows, review, spamSources,
       trackerSince: visitsF.rows.length ? String(visitsF.rows.map(v => v.timestamp).sort()[0]).slice(0, 10) : null,
     });
   } catch (e) {
