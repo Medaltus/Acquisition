@@ -816,6 +816,21 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
 .ws-tabpane{display:none}.ws-tabpane.on{display:block}
 #ws-tabs{padding:0 20px;margin:12px 0 0}
 @media (max-width:1100px){.ws-grid2{grid-template-columns:1fr}}
+
+/* ── Spam review page ── */
+.nav-badge.nav-alert{background:var(--danger);color:#fff}
+.sp-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border2)}
+.sp-name{font-family:var(--font-header);font-size:13px}
+.sp-meta{font-size:11.5px;color:var(--muted);margin-top:2px}
+.sp-chip{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:10px;background:rgba(219,55,45,.1);color:var(--danger);margin:5px 5px 0 0}
+.sp-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sp-ok{background:rgba(219,55,45,.1);color:var(--danger);border-color:rgba(219,55,45,.25)}
+.sp-ok:hover{background:rgba(219,55,45,.18)}
+.sp-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 20px 0}
+.sp-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:0 20px 20px}
+.sp-grid h4{font-family:var(--font-header);font-size:12.5px;font-weight:500;margin:6px 0 8px}
+.sp-act{font-size:11px;color:var(--muted)}
+@media (max-width:1100px){.sp-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -875,6 +890,9 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
     <div class="nav-section">Marketing</div>
     <button class="nav-btn" data-page="website" onclick="showPage('website')">
       <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c1.8 1.8 2.7 4 2.7 6.5S9.8 12.7 8 14.5C6.2 12.7 5.3 10.5 5.3 8S6.2 3.3 8 1.5z"/></svg>Website<span class="nav-badge" id="nb-website">–</span>
+    </button>
+    <button class="nav-btn" data-page="spam" onclick="showPage('spam')">
+      <svg viewBox="0 0 16 16"><path d="M8 1.5l5.5 2v4c0 3.3-2.3 6-5.5 7-3.2-1-5.5-3.7-5.5-7v-4z"/><path d="M6 6l4 4M10 6l-4 4"/></svg>Spam review<span class="nav-badge nav-alert" id="nb-spam" hidden></span>
     </button>
   </nav>
   <div class="sb-foot">
@@ -1081,6 +1099,18 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
     <div id="ws-body"><div class="ws-empty"><strong>Loading…</strong></div></div>
   </section>
 
+
+  <!-- ══ SPAM REVIEW ══ -->
+  <section class="page" id="page-spam">
+    <div class="page-hd">
+      <div>
+        <div class="page-title">Spam review</div>
+        <div class="page-sub">Form submissions the spam rules flagged. Confirm each one as spam, or mark it not spam to count it as a lead. Until you decide, flagged submissions stay out of the lead counts. Below, see where spam comes from and what to change to stop it.</div>
+      </div>
+    </div>
+    <div id="sp-body"><div class="ws-empty"><strong>Loading…</strong></div></div>
+  </section>
+
 </main>
 </div>
 
@@ -1198,7 +1228,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
 const KEY_STORE = 'medaltus_portfolio_key';
 let DATA = null;
 const UI = { currentRows: [], retiredRows: [], stage: '', az: '', shown: 60, open: null, productCache: {}, missingOnly: {}, currentSort: 'sign_date' };
-const PAGE_TITLES = { plan: 'Growth Plan', current: 'Current Brands', retired: 'Retired Brands', inbound: 'Inbound Leads', flow: 'Inbound Flow', oflow: 'Outbound Flow', oleads: 'Outbound Leads', prospects: 'Future Prospects', audit: 'Analysis Builder', website: 'Website' };
+const PAGE_TITLES = { plan: 'Growth Plan', current: 'Current Brands', retired: 'Retired Brands', inbound: 'Inbound Leads', flow: 'Inbound Flow', oflow: 'Outbound Flow', oleads: 'Outbound Leads', prospects: 'Future Prospects', audit: 'Analysis Builder', website: 'Website', spam: 'Spam review' };
 
 // rank = order for "Sort: best fit" (best prospects first)
 const AZ = [
@@ -1279,7 +1309,7 @@ async function load(manual = false) {
     buildProspectFilters();
     renderAll();
     populateAuditBrands();
-    if ($('page-website').classList.contains('active')) renderWebsite(true); else wsLoad(30, !manual).catch(() => {});
+    if ($('page-website').classList.contains('active')) renderWebsite(true); else wsLoad(30, !manual).then(() => { if ($('page-spam').classList.contains('active')) renderSpam(); }).catch(() => {});
     if (manual) toast('Refreshed');
   } catch (e) {
     if (e.message !== 'unauthorized') {
@@ -1301,6 +1331,7 @@ function showPage(page) {
   if (page === 'oflow') renderOFlow();
   if (page === 'oleads') renderOLeads();
   if (page === 'website') renderWebsite();
+  if (page === 'spam') renderSpam();
   document.querySelector('.main').scrollTop = 0;
 }
 
@@ -4333,6 +4364,7 @@ async function wsLoad(days, quiet = false) {
   if (WS.cache[days] && quiet) return WS.cache[days];
   const data = await api('/api/website-data?days=' + days);
   WS.cache[days] = data;
+  WS.rev = data.review; WS.src = data.spamSources; spBadge();
   if (days === 30) $('nb-website').textContent = data.kpi.leads;
   return data;
 }
@@ -4534,6 +4566,113 @@ function wsDrawPages(d) {
       const top = Object.entries(r.by).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
       return `<tr><td class="mono small">${esc(r.page)}</td><td><div style="display:flex;align-items:center;gap:10px"><div class="ws-minibar"><i style="width:${r.visits / max * 100}%"></i></div><span>${wsNum(r.visits)}</span></div></td><td class="r">${wsPct(r.engaged, r.visits)}</td><td class="r">${r.leads}</td><td class="r">${wsPct(r.leads, r.visits)}</td><td>${wsSrcPill(top)}</td></tr>`;
     }).join('')}</tbody></table></div>`;
+}
+
+/* ───────────── Spam review ───────────── */
+const SP = { tab: 'pending', busy: false };
+function spBadge() {
+  const n = WS.rev ? WS.rev.pending.length : 0, b = $('nb-spam');
+  if (!b) return;
+  b.textContent = n; b.hidden = !n;
+}
+async function renderSpam() {
+  const body = $('sp-body');
+  try {
+    if (!WS.rev) await wsLoad(30);
+    if (!$('page-spam').classList.contains('active')) return;
+    body.innerHTML = spKpis() + spListCard() + spSourcesCard();
+    spDrawList(); spDrawWeekly();
+  } catch (e) {
+    if (e.message !== 'unauthorized') body.innerHTML = `<div class="ws-empty"><strong>Couldn’t load spam review</strong>${esc(e.message)}</div>`;
+  }
+}
+function spKpis() {
+  const r = WS.rev, s = WS.src, w = s.weekly, thisW = w[w.length - 1] || { spam: 0 }, lastW = w[w.length - 2] || { spam: 0 };
+  const top = (s.campaigns[0] || s.sites[0] || {}).key || '–';
+  return `<div class="kpi-row">
+    <div class="kpi-card"><div class="kpi-label">Waiting for review</div><div class="kpi-value" style="${r.pending.length ? 'color:var(--danger)' : ''}">${r.pending.length}</div><div class="kpi-sub">${r.pending.length ? 'Kept out of lead counts until you decide' : 'All caught up'}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Flagged · last 90 days</div><div class="kpi-value">${s.spam90}</div><div class="kpi-sub">${wsPct(s.spam90, s.total90)} of ${s.total90} form submissions</div></div>
+    <div class="kpi-card"><div class="kpi-label">Spam this week</div><div class="kpi-value">${thisW.spam}</div><div class="kpi-sub">${thisW.spam > lastW.spam ? '<span class="ws-down">▲ up</span>' : thisW.spam < lastW.spam ? '<span class="ws-up">▼ down</span>' : '<span class="muted">same</span>'} vs last week (${lastW.spam})</div></div>
+    <div class="kpi-card"><div class="kpi-label">Top spam source</div><div class="kpi-value" style="font-size:18px;line-height:1.25;letter-spacing:0">${esc(top)}</div><div class="kpi-sub">Last 90 days</div></div>
+  </div>`;
+}
+function spListCard() {
+  const r = WS.rev, tabs = [['pending', 'To review', r.pending.length], ['spam', 'Confirmed spam', r.spam.length], ['notSpam', 'Not spam', r.notSpam.length]];
+  return `<div class="card ws-card">
+    <div class="tabs" style="padding:0 20px;margin:10px 0 0">${tabs.map(([k, l, n]) => `<button class="${SP.tab === k ? 'active' : ''}" onclick="spTab('${k}')">${l}<span class="tcount">${n}</span></button>`).join('')}</div>
+    <div class="sp-bar" id="sp-bulk"></div>
+    <div class="ws-bd" id="sp-list" style="padding-top:4px"></div></div>`;
+}
+function spTab(k) { SP.tab = k; renderSpam(); }
+function spDrawList() {
+  const items = WS.rev[SP.tab];
+  $('sp-bulk').innerHTML = SP.tab === 'pending' && items.length > 1
+    ? `<span class="small muted">${items.length} waiting. Check each one, or confirm them all at once.</span><button class="btn btn-ghost btn-sm" onclick="spAll()">Confirm all ${items.length} as spam</button>` : '';
+  if (!items.length) {
+    $('sp-list').innerHTML = `<div class="ws-empty"><strong>${SP.tab === 'pending' ? 'All caught up' : 'Nothing here yet'}</strong>${SP.tab === 'pending' ? 'New flagged submissions show up here, and the menu shows a red count.' : ''}</div>`;
+    return;
+  }
+  $('sp-list').innerHTML = items.map(l => {
+    const who = [l.name, l.company].filter(Boolean).join(' · ') || l.email || 'No name';
+    const where = [l.campaign || l.source_group, l.referrer && `via ${l.referrer}`, l.country].filter(Boolean).join(' · ');
+    const chips = String(l.reasons || '').split(';').map(x => x.trim()).filter(Boolean).map(x => `<span class="sp-chip">${esc(x)}</span>`).join('');
+    const acts = SP.tab === 'pending'
+      ? `<button class="btn btn-sm sp-ok" onclick="spDecide(['${esc(l.lead_id)}'],'spam')">✓ Spam</button><button class="btn btn-ghost btn-sm" onclick="spDecide(['${esc(l.lead_id)}'],'not_spam')">Not spam</button>`
+      : `<span class="small muted">${l.reviewed_at ? wsWhen(l.reviewed_at) : ''}</span><button class="btn btn-ghost btn-sm" onclick="spDecide(['${esc(l.lead_id)}'],'')">Undo</button>`;
+    return `<div class="sp-row"><div><div class="sp-name">${esc(who)}</div>
+      <div class="sp-meta">${wsWhen(l.submitted_at)} · ${esc(l.email || 'no email')} · ${esc(l.form || '')} on ${esc(l.page || '')}${where ? ' · ' + esc(where) : ''} · score ${l.score}</div>
+      <div>${chips}</div></div><div class="sp-acts">${acts}</div></div>`;
+  }).join('');
+}
+async function spDecide(ids, decision) {
+  if (SP.busy) return;
+  SP.busy = true;
+  const r = WS.rev, lists = ['pending', 'spam', 'notSpam'], target = decision === 'spam' ? 'spam' : decision === 'not_spam' ? 'notSpam' : 'pending';
+  const moved = [];
+  lists.forEach(k => { r[k] = r[k].filter(l => { if (ids.includes(l.lead_id)) { moved.push(l); return false; } return true; }); });
+  const stamp = decision ? new Date().toISOString() : '';
+  moved.forEach(l => { l.review = decision; l.reviewed_at = stamp; });
+  r[target] = [...moved, ...r[target]].sort((a, b) => String(b.submitted_at).localeCompare(String(a.submitted_at)));
+  spBadge(); renderSpam();
+  try {
+    await api('/api/website-review', { method: 'POST', body: JSON.stringify({ lead_ids: ids, decision }) });
+    Object.keys(WS.cache).forEach(k => { WS.cache[k] = null; });
+    toast(decision === 'spam' ? `Confirmed as spam${ids.length > 1 ? ` (${ids.length})` : ''}` : decision === 'not_spam' ? 'Marked not spam. It now counts as a lead.' : 'Moved back to review');
+  } catch (e) {
+    if (e.message !== 'unauthorized') { toast('Couldn’t save that. Refresh and try again.', true); }
+  } finally { SP.busy = false; }
+}
+function spAll() {
+  const ids = WS.rev.pending.map(l => l.lead_id);
+  if (ids.length && confirm(`Confirm all ${ids.length} submissions as spam? You can undo any of them from the Confirmed spam tab.`)) spDecide(ids, 'spam');
+}
+function spSourcesCard() {
+  const s = WS.src;
+  const table = (title, rows, label) => `<div><h4>${title}</h4>${!rows.length ? '<div class="small muted">No spam from this angle in the last 90 days.</div>'
+    : `<div class="table-wrap"><table class="data-table plain"><thead><tr><th>${label}</th><th class="r">Spam</th><th class="r">Of all</th><th>What to do</th></tr></thead><tbody>${rows.map(g =>
+      `<tr><td>${esc(g.key)}</td><td class="r">${g.spam}</td><td class="r">${wsPct(g.spam, g.total)}</td><td class="sp-act">${esc(g.action)}</td></tr>`).join('')}</tbody></table></div>`}</div>`;
+  return `<div class="card ws-card"><div class="ws-hd"><div><div class="ws-title">Spam sources</div><div class="ws-sub">Where flagged submissions came from in the last 90 days, and the change that would stop each one</div></div>
+      <div class="ws-legend"><span><i style="background:#db372d"></i>Spam</span><span><i style="background:#24E9A3"></i>Leads</span></div></div>
+    <div class="ws-bd"><svg id="sp-weekly" viewBox="0 0 1000 150" width="100%" height="150" preserveAspectRatio="none" role="img" aria-label="Spam and leads by week"></svg></div>
+    <div class="sp-grid">
+      ${table('By ad campaign or source', s.campaigns, 'Source')}
+      ${table('By website the visitor came from', s.sites, 'Website')}
+      ${table('By country', s.countries, 'Country')}
+      ${table('By landing page', s.pages, 'Page')}
+    </div>
+    <div class="ws-note">“Of all” is the share of that source’s form submissions that were spam. Sources at or near 100% are worth shutting off at the source.</div></div>`;
+}
+function spDrawWeekly() {
+  const w = WS.src.weekly, svg = $('sp-weekly');
+  const max = Math.max(1, ...w.map(x => x.spam + x.leads)), W = 1000, H = 150, B = 22, bw = (W / w.length) * 0.6;
+  let g = '';
+  w.forEach((x, i) => {
+    const cx = (i + 0.5) * W / w.length, hs = (H - B - 8) * x.spam / max, hl = (H - B - 8) * x.leads / max;
+    g += `<rect x="${cx - bw / 2}" y="${H - B - hs}" width="${bw}" height="${hs}" fill="#db372d" opacity=".85"><title>${wsShort(x.week)}: ${x.spam} spam</title></rect>`;
+    g += `<rect x="${cx - bw / 2}" y="${H - B - hs - hl}" width="${bw}" height="${hl}" fill="#24E9A3"><title>${wsShort(x.week)}: ${x.leads} leads</title></rect>`;
+    if (i % 2 === 0) g += `<text x="${cx}" y="${H - 6}" text-anchor="middle" style="font-size:10.5px;fill:#6B7BA2">${wsShort(x.week)}</text>`;
+  });
+  svg.innerHTML = g;
 }
 
 const startPage = location.hash.slice(1);
