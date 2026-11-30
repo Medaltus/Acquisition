@@ -71,6 +71,9 @@
     },
     "api/website-ads.js": {
       "maxDuration": 300
+    },
+    "api/website-data.js": {
+      "maxDuration": 60
     }
   },
   "crons": [
