@@ -56,6 +56,18 @@
     },
     "api/inbound-test-cleanup.js": {
       "maxDuration": 120
+    },
+    "api/website-ga4.js": {
+      "maxDuration": 300
+    },
+    "api/website-seo.js": {
+      "maxDuration": 300
+    },
+    "api/website-cleanup.js": {
+      "maxDuration": 300
+    },
+    "api/website-track.js": {
+      "maxDuration": 30
     }
   },
   "crons": [
@@ -90,6 +102,18 @@
     {
       "path": "/api/inbound-pipeline",
       "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/website-ga4",
+      "schedule": "0 9 * * *"
+    },
+    {
+      "path": "/api/website-seo",
+      "schedule": "15 9 * * *"
+    },
+    {
+      "path": "/api/website-cleanup",
+      "schedule": "30 9 * * *"
     }
   ]
 }
