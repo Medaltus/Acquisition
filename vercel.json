@@ -68,6 +68,9 @@
     },
     "api/website-track.js": {
       "maxDuration": 30
+    },
+    "api/website-ads.js": {
+      "maxDuration": 300
     }
   },
   "crons": [
@@ -114,6 +117,10 @@
     {
       "path": "/api/website-cleanup",
       "schedule": "30 9 * * *"
+    },
+    {
+      "path": "/api/website-ads",
+      "schedule": "45 9 * * *"
     }
   ]
-} 
+}
