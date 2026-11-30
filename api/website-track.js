@@ -1,0 +1,165 @@
+/**
+ * api/website-track.js
+ *
+ * Public collector for the medaltus.com page tracker (site footer code). Two kinds of message:
+ *   view - one page view, added to Visits
+ *   lead - a form submission: joined to the visitor's page history, scored for spam, added to Leads
+ * Only accepts calls from medaltus.com. Drops bots. Honors the cookie bar: nothing is sent after
+ * "Reject", and visitors in the consent-first countries are only stored after "Accept all".
+ * It never touches the form itself; Webflow still sends every submission to HubSpot and email.
+ */
+import crypto from 'node:crypto';
+import {
+  FILES, CONSENT_FIRST, readFile, readHeaders, appendFile, loadSettings, sourceGroup, visitSource,
+} from './_lib/website.js';
+
+const BOT = /bot|crawl|spider|slurp|headless|lighthouse|pingdom|uptime|monitor|preview|facebookexternalhit|python|curl|wget|axios|node-fetch/i;
+const clip = (v, n = 300) => String(v ?? '').slice(0, n);
+
+function cors(req, res) {
+  const origin = req.headers.origin || '';
+  if (/^https:\/\/([a-z0-9-]+\.)?medaltus\.com$/.test(origin)) res.setHeader('Access-Control-Allow-Origin', origin);
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+}
+
+function fromSite(req) {
+  const src = req.headers.origin || req.headers.referer || '';
+  return /^https:\/\/([a-z0-9-]+\.)?medaltus\.com(\/|$)/.test(src);
+}
+
+function device(ua) {
+  if (/ipad|tablet|kindle|silk/i.test(ua)) return 'tablet';
+  if (/mobi|iphone|android/i.test(ua)) return 'mobile';
+  return 'desktop';
+}
+
+function ipHash(req) {
+  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.headers['x-real-ip'] || '';
+  if (!ip) return '';
+  return crypto.createHash('sha256').update(`${ip}|${process.env.GOOGLE_CLIENT_EMAIL || 'medaltus'}`).digest('hex').slice(0, 16);
+}
+
+/** Picks name, email, company and message out of whatever fields the form has. */
+function readFields(fields = {}) {
+  const out = { name: '', email: '', company: '', message: '' };
+  let first = '', last = '';
+  const texts = [];
+  for (const [rawKey, rawVal] of Object.entries(fields)) {
+    const k = rawKey.toLowerCase(), v = clip(rawVal, 2000).trim();
+    if (!v) continue;
+    if (!out.email && (/e-?mail/.test(k) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))) out.email = v.toLowerCase();
+    else if (/first/.test(k) && /name/.test(k)) first = v;
+    else if (/last/.test(k) && /name/.test(k)) last = v;
+    else if (!out.company && /company|brand|business|organi[sz]ation/.test(k)) out.company = v;
+    else if (!out.name && /name/.test(k)) out.name = v;
+    else if (!out.message && /message|comment|note|help|detail|question|tell|describe/.test(k)) out.message = v;
+    else texts.push(v);
+  }
+  if (!out.name) out.name = [first, last].filter(Boolean).join(' ');
+  if (!out.message && texts.length) out.message = texts.sort((a, b) => b.length - a.length)[0];
+  return out;
+}
+
+/** Random keyboard text, e.g. "xkqzvbn", "aSdKjHqWeR", "hjsdfkjhsdfk". */
+function looksGibberish(...parts) {
+  const words = parts.join(' ').split(/\s+/).filter(w => /^[a-z]{5,}$/i.test(w));
+  return words.some(w =>
+    !/[aeiouy]/i.test(w) ||
+    /[bcdfghjklmnpqrstvwxz]{5,}/i.test(w) ||
+    (w.length >= 8 && (w.match(/[a-z][A-Z]|[A-Z][a-z]/g) || []).length >= 5));
+}
+
+/** Score a lead. Returns { score, reasons, status }. */
+export function scoreLead(lead, s, recentLeads) {
+  let score = 0; const reasons = [];
+  const hit = (weight, why) => { score += Number(weight) || 0; reasons.push(why); };
+  if (lead.pages_viewed === 0 || (lead.pages_viewed <= 1 && lead.time_on_site_sec < 15)) hit(s.weight_no_prior_pages, 'No pages viewed before the form');
+  if (lead.fill_sec !== '' && lead.fill_sec !== null && Number(lead.fill_sec) < Number(s.fast_fill_seconds)) hit(s.weight_fast_fill_under_sec, `Form filled in ${lead.fill_sec}s`);
+  if (lead.ip_hash) {
+    const dayAgo = Date.now() - 864e5;
+    const repeats = recentLeads.filter(r => r.ip_hash === lead.ip_hash && Date.parse(r.submitted_at) > dayAgo).length;
+    if (repeats) hit(s.weight_repeat_ip_24h, `${repeats + 1} submissions from one IP in 24h`);
+  }
+  if (looksGibberish(lead.name, lead.company, lead.message)) hit(s.weight_gibberish_text, 'Gibberish text');
+  const domain = (lead.email.split('@')[1] || '').toLowerCase();
+  if (domain && s.throwaway.includes(domain)) hit(s.weight_throwaway_email, `Throwaway email (${domain})`);
+  if (lead.country && s.allowed.length && !s.allowed.includes(lead.country)) hit(s.weight_outside_market, `Outside market (${lead.country})`);
+  const status = score >= s.spam_threshold ? 'Spam' : score >= s.review_threshold ? 'Review' : 'Lead';
+  return { score, reasons, status };
+}
+
+/** Joins a lead to its page history from Visits. */
+export function buildHistory(visits, visitorId, sessionId, submittedAt) {
+  const mine = visits.filter(v => v.visitor_id === visitorId && Date.parse(v.timestamp) <= Date.parse(submittedAt) + 5000)
+    .sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp)));
+  const session = mine.filter(v => v.session_id === sessionId);
+  const entry = session[0] || mine[0] || null;
+  const history = mine.slice(-60).map(v => `${String(v.timestamp).slice(0, 16).replace('T', ' ')} ${v.page_path}`).join(' → ');
+  const first = mine[0] ? Date.parse(mine[0].timestamp) : Date.parse(submittedAt);
+  const sessionStart = session[0] ? Date.parse(session[0].timestamp) : first;
+  return { mine, entry, history, timeOnSite: Math.max(0, Math.round((Date.parse(submittedAt) - sessionStart) / 1000)) };
+}
+
+export default async function handler(req, res) {
+  cors(req, res);
+  if (req.method === 'OPTIONS') return res.status(204).end();
+  if (req.method !== 'POST') return res.status(200).json({ ok: true, note: 'Tracker endpoint is live.' });
+  if (!fromSite(req)) return res.status(403).json({ ok: false });
+
+  const ua = String(req.headers['user-agent'] || '');
+  if (BOT.test(ua)) return res.status(200).json({ ok: true, stored: false });
+
+  let b = req.body;
+  try { if (typeof b === 'string') b = JSON.parse(b || '{}'); } catch { return res.status(400).json({ ok: false }); }
+  b = b || {};
+
+  const country = String(req.headers['x-vercel-ip-country'] || '').toUpperCase();
+  const consent = b.consent === 'accepted' ? 'accepted' : 'none';
+  if (b.consent === 'rejected') return res.status(200).json({ ok: true, stored: false });
+  if (consent !== 'accepted' && CONSENT_FIRST.includes(country)) return res.status(200).json({ ok: true, stored: false, drop: true });
+
+  const vid = clip(b.vid, 40), sid = clip(b.sid, 40);
+  if (!/^[a-z0-9-]{8,40}$/i.test(vid) || !/^[a-z0-9-]{8,40}$/i.test(sid)) return res.status(400).json({ ok: false });
+  const now = new Date().toISOString();
+
+  try {
+    if (b.t === 'view') {
+      const headers = await readHeaders(FILES.VISITS);
+      await appendFile(FILES.VISITS, headers, [{
+        timestamp: now, visitor_id: vid, session_id: sid, page_path: clip(b.path, 300) || '/',
+        referrer: clip(b.ref, 300), utm_source: clip(b.us, 100), utm_medium: clip(b.um, 100), utm_campaign: clip(b.uc, 150),
+        has_gclid: b.gclid ? 'yes' : '', country, device: device(ua), consent,
+      }]);
+      return res.status(200).json({ ok: true, stored: true });
+    }
+
+    if (b.t === 'lead') {
+      const [visits, leads, settings] = await Promise.all([readFile(FILES.VISITS), readFile(FILES.LEADS), loadSettings()]);
+      const f = readFields(b.fields);
+      const { mine, entry, history, timeOnSite } = buildHistory(visits.rows, vid, sid, now);
+      const src = entry ? visitSource(entry.referrer, entry.utm_source, entry.utm_medium) : visitSource(b.ref, b.us, b.um);
+      const gclid = entry ? entry.has_gclid === 'yes' : Boolean(b.gclid);
+      const lead = {
+        submitted_at: now,
+        lead_id: `L${Date.now().toString(36)}${crypto.randomBytes(2).toString('hex')}`,
+        visitor_id: vid, form_name: clip(b.form, 120) || 'Website form', page_path: clip(b.path, 300) || '/',
+        name: clip(f.name, 150), email: clip(f.email, 200), company: clip(f.company, 200), message: clip(f.message, 1000),
+        source_group: sourceGroup(src.source, src.medium, { gclid }), source: src.source, medium: src.medium,
+        campaign: entry ? entry.utm_campaign : clip(b.uc, 150), has_gclid: gclid ? 'yes' : '',
+        landing_page: entry ? entry.page_path : clip(b.path, 300),
+        pages_viewed: mine.length, page_history: history, time_on_site_sec: timeOnSite,
+        country, ip_hash: ipHash(req), fill_sec: b.fill_sec === undefined ? '' : Math.round(Number(b.fill_sec) || 0),
+      };
+      const sc = scoreLead(lead, settings, leads.rows);
+      lead.spam_score = sc.score; lead.spam_reasons = sc.reasons.join('; '); lead.status = sc.status;
+      await appendFile(FILES.LEADS, leads.headers, [lead]);
+      return res.status(200).json({ ok: true, stored: true, status: sc.status });
+    }
+
+    return res.status(400).json({ ok: false });
+  } catch (e) {
+    console.error('website-track failed:', e.message);
+    return res.status(500).json({ ok: false });
+  }
+}
