@@ -1,9 +1,9 @@
 /**
  * audit_template.js
  *
- * Two-page Marketplace Gap Audit template (preview + PDF export).
+ * Two-page Growth & Gap Analysis template (preview + PDF export).
  */
-/* Medaltus Marketplace Gap Audit: two-page letter-size template.
+/* Medaltus Growth & Gap Analysis: two-page letter-size template.
    renderAuditHtml(model) returns a complete HTML document. The dashboard shows it in an iframe for preview
    and prints the same document to PDF, so what you approve is exactly what gets exported. */
 (function (root) {
@@ -70,7 +70,18 @@ h1 .serif{font-size:1.04em;letter-spacing:-.5px;}
 .pill-run{background:#DDF8EE;color:#127A55;}
 .pill-others{background:#F4DFD0;color:#8A4B1F;}
 .pill-absent{background:#fff;color:#001F60;border:1px solid #001F60;padding:3px 11px;}
-.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#4F5F86;padding-top:16px;}
+.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;font-size:11px;line-height:1.45;color:#4F5F86;padding-top:16px;}
+.foot > div:first-child{flex:1;min-width:0;max-width:5.2in;}
+.foot > div:last-child{white-space:nowrap;flex-shrink:0;}
+/* Auto-fit: fitPages() adds these one at a time until the page fits, so nothing runs off the bottom. */
+.fit1 .prep{margin-top:.4in;} .fit1 h1{font-size:46px;} .fit1 .lede{margin-top:14px;font-size:14.5px;}
+.fit1 .headline{margin-top:.3in;min-height:1.75in;padding:26px 34px;} .fit1 .fp-hd{margin-top:.3in;}
+.fit1 .fp-row{padding:11px 22px;} .fit1 .fp-row .det{font-size:12.5px;line-height:1.36;}
+.fit2 .prep{margin-top:.3in;} .fit2 h1{font-size:40px;} .fit2 .lede{font-size:13.5px;margin-top:10px;}
+.fit2 .headline{min-height:1.45in;padding:20px 30px;} .fit2 .headline .line{font-size:21px;} .fit2 .headline .sub{font-size:13px;margin-top:8px;}
+.fit2 .fp-hd{margin-top:.22in;} .fit2 .fp-row{padding:8px 20px;} .fit2 .fp-row .det{font-size:11.5px;line-height:1.32;}
+.fit3 .fp-row{grid-template-columns:1.25in 1.35in 1fr;font-size:12px;} .fit3 .fp-row .ch{font-size:13px;} .fit3 .fp-row .det{font-size:10.8px;}
+.fit3 .cards .det{font-size:12px;} .fit3 .card{padding:16px 16px 14px;} .fit3 .partner{padding:18px 26px;}
 .foot .rule{display:inline-block;width:34px;height:2px;background:#24E9A3;vertical-align:middle;margin-right:12px;}
 .foot .serif{font-size:13px;color:#001F60;}
 h2.p2{font-weight:500;font-size:40px;letter-spacing:-1px;margin-top:.3in;}
@@ -92,6 +103,8 @@ h2.p2 .serif{font-size:1.06em;letter-spacing:-.3px;}
 .opp{background:#fff;border:1px solid #EDE5DD;border-radius:16px;padding:20px 24px;}
 .opp-hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
 .opp-hd .est{font-size:11px;color:#4F5F86;}
+.opp .basis{font-size:11.5px;line-height:1.45;color:#4F5F86;margin-top:10px;}
+.row2 > *{display:flex;flex-direction:column;}
 .bar{display:grid;grid-template-columns:1.05in 1fr .95in;align-items:center;gap:12px;padding:6px 0;font-size:13px;}
 .bar .n{font-weight:500;}
 .bar .track{height:8px;background:#EEF0F5;border-radius:4px;position:relative;}
@@ -120,7 +133,7 @@ h2.p2 .serif{font-size:1.06em;letter-spacing:-.3px;}
 
     const page1 = `
 <section class="page">
-  <div class="hd"><div class="logo">medalt<span>us.</span></div><div class="eyebrow">Marketplace gap audit &middot; ${esc(m.dateLabel)}</div></div>
+  <div class="hd"><div class="logo">medalt<span>us.</span></div><div class="eyebrow">Growth &amp; gap analysis &middot; ${esc(m.dateLabel)}</div></div>
   <div class="prep">
     <div>
       <div class="eyebrow">Prepared for ${esc(m.preparedFor)}</div>
@@ -161,7 +174,7 @@ h2.p2 .serif{font-size:1.06em;letter-spacing:-.3px;}
         const lo = Number(r.low) || 0, hi = Number(r.high) || 0;
         const left = Math.max(0, Math.min(94, lo / maxHigh * 100)), width = Math.max(6, (hi - lo) / maxHigh * 100);
         return `<div class="bar"><div class="n">${esc(r.channel)}</div><div class="track"><div class="fill" style="left:${left}%;width:${Math.min(width, 100 - left)}%;background:${BAR_COLORS[r.channel] || '#C88A5E'}"></div></div><div class="v">${money(lo)}–${money(hi)}</div></div>`;
-      }).join('')}</div>` : '';
+      }).join('')}${opp.basis ? `<div class="basis">${esc(opp.basis)}</div>` : ''}</div>` : '';
 
     const calloutHtml = m.callout ? `<div class="callout"><div class="eyebrow">Competitor callout</div>
       <div class="t">${m.callout.amount ? `${esc(m.callout.name)} sells an estimated <span class="serif">${esc(money(m.callout.amount))} a month</span> on Amazon.` : esc(m.callout.title)}</div>
@@ -178,7 +191,7 @@ h2.p2 .serif{font-size:1.06em;letter-spacing:-.3px;}
 
     const page2 = `
 <section class="page">
-  <div class="hd"><div class="logo">medalt<span>us.</span></div><div class="eyebrow">${esc(m.brandName)} &middot; Gap audit</div></div>
+  <div class="hd"><div class="logo">medalt<span>us.</span></div><div class="eyebrow">${esc(m.brandName)} &middot; Growth &amp; gap analysis</div></div>
   <h2 class="p2">${NUMS[cards.length - 1] || 'Three'} thing${cards.length === 1 ? '' : 's'} <span class="serif">worth fixing.</span></h2>
   <div class="cards" style="grid-template-columns:repeat(${Math.max(cards.length, 1)},minmax(0,1fr))">${cardHtml}</div>
   ${row2.length ? `<div class="row2" style="grid-template-columns:${row2.length === 2 ? '1fr 1fr' : '1fr'}">${row2.join('')}</div>` : ''}
@@ -187,8 +200,19 @@ h2.p2 .serif{font-size:1.06em;letter-spacing:-.3px;}
   <div class="foot"><div>${esc(m.footnote || '')}</div><div>${esc(m.contactEmail || 'hello@medaltus.com')} &middot; 2 / 2</div></div>
 </section>`;
 
-    return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>${esc(m.brandName)} · Medaltus Gap Audit</title>
-<style>${css(base)}</style></head><body>${page1}${page2}</body></html>`;
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>${esc(m.brandName)} · Medaltus Growth &amp; Gap Analysis</title>
+<style>${css(base)}</style></head><body>${page1}${page2}<script>
+window.fitPages = function () {
+  document.querySelectorAll('.page').forEach(p => {
+    p.classList.remove('fit1', 'fit2', 'fit3');
+    for (const c of ['fit1', 'fit2', 'fit3']) { if (p.scrollHeight <= p.clientHeight + 1) break; p.classList.add(c); }
+    p.dataset.overflow = p.scrollHeight > p.clientHeight + 1 ? '1' : '';
+  });
+};
+fitPages();
+if (document.fonts) document.fonts.ready.then(fitPages);
+window.addEventListener('load', fitPages);
+<\/script></body></html>`;
   }
 
   root.renderAuditHtml = renderAuditHtml;
