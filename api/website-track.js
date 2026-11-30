@@ -40,6 +40,11 @@ function ipHash(req) {
   return crypto.createHash('sha256').update(`${ip}|${process.env.GOOGLE_CLIENT_EMAIL || 'medaltus'}`).digest('hex').slice(0, 16);
 }
 
+/** Referring website as a bare host ("google.com"); blank for direct visits and our own pages. */
+function refHost(url) {
+  try { const h = new URL(url).hostname.replace(/^www\./, ''); return /medaltus\.com$/.test(h) ? '' : h; } catch { return ''; }
+}
+
 /** Picks name, email, company and message out of whatever fields the form has. */
 function readFields(fields = {}) {
   const out = { name: '', email: '', company: '', message: '' };
@@ -150,6 +155,7 @@ export default async function handler(req, res) {
         landing_page: entry ? entry.page_path : clip(b.path, 300),
         pages_viewed: mine.length, page_history: history, time_on_site_sec: timeOnSite,
         country, ip_hash: ipHash(req), fill_sec: b.fill_sec === undefined ? '' : Math.round(Number(b.fill_sec) || 0),
+        referrer: refHost(entry ? entry.referrer : b.ref),
       };
       const sc = scoreLead(lead, settings, leads.rows);
       lead.spam_score = sc.score; lead.spam_reasons = sc.reasons.join('; '); lead.status = sc.status;
