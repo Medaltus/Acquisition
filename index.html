@@ -144,6 +144,21 @@ table.data-table tbody td{padding:11px 12px;font-size:12px;color:var(--navy);ver
 
 /* Filter bar */
 .filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px;}
+.gr{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:3px 9px 3px 3px;border-radius:999px;white-space:nowrap;}
+.gr b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font-size:11px;}
+.gr .sc{font-weight:600;opacity:.7}
+.gr-A{background:var(--green-dim);color:var(--green-ink);} .gr-A b{background:var(--green-ink);}
+.gr-B{background:rgba(60,110,200,.12);color:#2f5fae;} .gr-B b{background:#2f5fae;}
+.gr-C{background:rgba(200,125,47,.14);color:var(--warn);} .gr-C b{background:var(--warn);}
+.gr-D{background:var(--bg2);color:var(--muted);} .gr-D b{background:var(--muted);}
+.gr-none{background:var(--bg2);color:var(--muted);padding:3px 9px;font-weight:600;}
+.grade-box{border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin:0 0 16px;display:grid;grid-template-columns:1.1fr 1.3fr .8fr;gap:18px;background:var(--white)}
+.grade-box ul{list-style:none;margin:6px 0 0;padding:0;font-size:12px}
+.grade-box li{display:flex;gap:8px;padding:2px 0}
+.grade-box li .pt{min-width:28px;text-align:right;font-weight:700;color:var(--navy)}
+.grade-box li.zero .pt{color:var(--muted)} .grade-box li.stop{color:var(--danger)}
+.grade-box .addr{font-size:12.5px;line-height:1.5}
+@media (max-width:900px){.grade-box{grid-template-columns:1fr}}
 .seg{display:flex;flex-wrap:wrap;gap:2px;background:var(--white);border:1px solid var(--border);border-radius:999px;padding:4px;}
 .seg button{padding:6px 13px;border:none;background:none;border-radius:999px;font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;}
 .seg button:hover{background:var(--bg2);color:var(--navy);}
@@ -476,8 +491,107 @@ textarea.input{resize:vertical;min-height:64px;line-height:1.5;}
 .fl-q li.done{opacity:.6;}
 .fl-mobile{display:none;}
 
+/* ── Once they reply (Inbound Flow) ── */
+.rp{margin-top:22px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px 24px;}
+.rp-hd{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap;}
+.rp-hd h2{font-family:var(--font-header);font-size:22px;font-weight:500;margin:2px 0 4px;}
+.rp-hd .when{font-family:var(--font-subheader);font-style:italic;color:var(--slate);font-size:15px;}
+.rp-hd p{max-width:640px;color:var(--muted);font-size:13px;}
+.rp-trig{display:flex;flex-direction:column;gap:6px;font-size:12px;min-width:240px;}
+.rp-trig span{padding:6px 10px;border:1px dashed var(--border);border-radius:var(--radius-sm);background:var(--bg);}
+.rp-start{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0 14px;font-size:12px;color:var(--muted);}
+.rp-start .chip{font-size:11.5px;padding:4px 10px;background:rgba(60,110,200,.10);color:#2f5fae;}
+.rp-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;position:relative;}
+.rp-step{border:1px solid var(--border);border-radius:var(--radius);padding:14px 14px 16px;background:var(--white);position:relative;font-size:12.5px;}
+.rp-step:not(:last-child)::after{content:'→';position:absolute;right:-13px;top:22px;color:var(--slate);font-size:14px;}
+.rp-step .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-family:var(--font-bold);font-size:12px;}
+.rp-step h3{font-family:var(--font-header);font-size:15px;font-weight:500;margin:8px 0 2px;}
+.rp-step .t{font-size:11px;color:var(--muted);margin-bottom:8px;min-height:16px;}
+.rp-step dt{font-family:var(--font-bold);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--slate);margin-top:8px;}
+.rp-step dd{margin:2px 0 0;line-height:1.5;}
+.rp-step.hi{border-color:var(--green-ink);background:var(--green-dim);}
+.rp-step.hi .n{background:var(--green-ink);}
+.rp-low{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;margin-top:16px;}
+.rp-box{border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;}
+.rp-box h4{font-family:var(--font-header);font-size:15px;font-weight:500;margin:0 0 2px;}
+.rp-box .sub{font-size:12px;color:var(--muted);margin-bottom:10px;}
+.rp-agenda{list-style:none;padding:0;margin:0;font-size:12.5px;}
+.rp-agenda li{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--border2);}
+.rp-agenda li .m{font-family:var(--mono);font-size:11px;color:var(--slate);padding-top:1px;}
+.rp-leave{margin-top:10px;padding:10px 12px;background:var(--bg);border-radius:var(--radius-sm);font-size:12.5px;}
+.rp-ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+.rp-rung{border-radius:var(--radius-sm);padding:12px;background:var(--green-dim);font-size:12px;line-height:1.5;}
+.rp-rung b.h{display:block;font-family:var(--font-header);font-weight:500;font-size:13.5px;margin-bottom:6px;}
+.rp-rung .k{font-family:var(--font-bold);}
+.rp-rung.opt{background:var(--bg);}
+.rp-rule{margin-top:10px;font-size:12px;color:var(--muted);}
+@media (max-width:1200px){.rp-steps{grid-template-columns:repeat(2,minmax(0,1fr));}.rp-step::after{display:none}.rp-low{grid-template-columns:1fr}.rp-ladder{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ── Grade popup ── */
+.gr[data-gid]{cursor:help;}
+#gr-pop{position:fixed;z-index:200;width:340px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 12px 32px rgba(0,31,96,.16);padding:14px 16px;font-size:12px;pointer-events:none;display:none;}
+#gr-pop h5{font-family:var(--font-header);font-size:14px;font-weight:500;margin:0 0 2px;}
+#gr-pop .mean{color:var(--muted);margin-bottom:8px;}
+#gr-pop ul{list-style:none;margin:0;padding:0;}
+#gr-pop li{display:flex;gap:8px;padding:2px 0;}
+#gr-pop li .pt{min-width:28px;text-align:right;font-family:var(--font-bold);}
+#gr-pop li.zero{color:var(--muted);} #gr-pop li.stop{color:var(--danger);}
+#gr-pop .scale{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border2);color:var(--muted);}
+#gr-pop .scale .gr{padding:1px 7px 1px 1px;font-size:10px}
+#gr-pop .scale .gr b{width:16px;height:16px;font-size:10px}
+
+/* ── Prospect side panel ── */
+:root{--dw:760px}
+.dw{position:fixed;top:0;right:0;bottom:0;width:min(var(--dw),100vw);background:var(--white);border-left:1px solid var(--border);box-shadow:-12px 0 32px rgba(0,31,96,.10);z-index:60;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .18s ease;}
+.dw.open{transform:none}
+body.dw-open .main{padding-right:var(--dw)}
+@media (max-width:1400px){body.dw-open .main{padding-right:0}}
+.dw-scroll{overflow-y:auto;flex:1;min-height:0}
+.dw-hd{padding:20px 24px 0;position:sticky;top:0;background:var(--white);z-index:2;border-bottom:1px solid var(--border)}
+.dw-top{display:flex;gap:14px;align-items:flex-start}
+.dw-top .brand-mark{width:48px;height:48px;font-size:18px;flex-shrink:0}
+.dw-name{font-family:var(--font-header);font-size:22px;font-weight:500;line-height:1.2;background:none;border:none;padding:0;color:var(--navy);cursor:default;text-align:left}
+button.dw-name{cursor:pointer}button.dw-name:hover{text-decoration:underline;text-underline-offset:3px}
+.dw-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--muted)}
+.dw-meta .chip{margin:0}
+.dw-x{margin-left:auto;border:1px solid var(--border);background:var(--white);border-radius:8px;width:30px;height:30px;font-size:16px;color:var(--muted);cursor:pointer;flex-shrink:0}
+.dw-act{display:flex;gap:8px;align-items:center;margin:14px 0 12px;flex-wrap:wrap}
+.dw-act .grow{flex:1}
+.dw-act .outreach-select{min-width:150px}
+.dw-hd .ps-bar{margin:0 0 12px}
+.dw-next{display:flex;gap:10px;align-items:center;background:var(--bg);border-radius:var(--radius);padding:9px 12px;margin-bottom:12px;font-size:12.5px}
+.dw-next .lbl{font-family:var(--font-bold);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--slate)}
+.dw-next .ox-dots{margin-left:auto}
+.dw-tabs{display:flex;gap:2px}
+.dw-tabs button{border:none;background:none;padding:10px 12px;font-size:12.5px;font-family:var(--font-header);color:var(--muted);border-bottom:2px solid transparent;cursor:pointer}
+.dw-tabs button.on{color:var(--navy);border-bottom-color:var(--navy)}
+.dw-tabs .n{font-size:10.5px;background:var(--bg2);border-radius:8px;padding:0 6px;margin-left:4px}
+.dw-body{padding:20px 24px 40px;display:flex;flex-direction:column;gap:16px}
+.dw-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dw-kpi{border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px}
+.dw-kpi .l{font-family:var(--font-bold);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--slate)}
+.dw-kpi .v{font-family:var(--font-header);font-size:22px;font-weight:500;margin:4px 0 2px}
+.dw-kpi .v small{font-size:13px;color:var(--muted)}
+.dw-kpi .s{font-size:11.5px;color:var(--muted)}
+.dw-card{border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.dw-card h3{font-family:var(--font-header);font-size:14px;font-weight:500;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.dw-card h3 .r{margin-left:auto;font-family:var(--font);font-size:11.5px;color:var(--muted)}
+.dw-ch{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.dw-chn{border-radius:var(--radius-sm);padding:10px;font-size:12px;border:1px solid var(--border2)}
+.dw-chn b{display:block;font-family:var(--font-header);font-weight:500;font-size:12.5px;margin-bottom:4px}
+.dw-chn.gap{background:var(--green-dim);border-color:transparent}
+.dw-chn span{font-size:11px;color:var(--muted)}
+.dw-why{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;font-size:12.5px}
+.dw-why div{display:flex;gap:8px}.dw-why .pt{min-width:28px;text-align:right;font-family:var(--font-bold)}
+.dw-why .zero{color:var(--muted)}.dw-why .stop{color:var(--danger)}
+.dw-two{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+.dw-card .kv{grid-template-columns:120px 1fr}
+.dw-card .products-box{margin:0}
+@media (max-width:760px){.dw-kpis,.dw-ch,.dw-two,.dw-why{grid-template-columns:1fr}.dw-hd,.dw-body{padding-left:16px;padding-right:16px}}
+tr.row.open td{background:var(--navy-dim)}
+.dw .products-box{overflow-x:auto}
+
 .fl-tabs{display:flex;gap:6px;}
-.gp-wrap[hidden],.ob-wrap[hidden]{display:none;}
+.gp-wrap[hidden],.ob-wrap[hidden],.rp[hidden]{display:none;}
 .fl-mail{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--white);}
 .fl-mail-hd{padding:12px 16px;border-bottom:1px solid var(--border2);background:var(--bg);font-size:12px;color:var(--muted);display:grid;grid-template-columns:56px 1fr;row-gap:3px;}
 .fl-mail-hd b{color:var(--text);font-family:var(--font);font-weight:400;}
@@ -1038,6 +1152,53 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
       <div class="fl-map" id="fl-map"></div>
       <div class="fl-detail"><div class="fl-card" id="fl-step"></div><div class="fl-card" id="fl-open"></div></div>
     </div>
+    <div class="rp" id="fl-reply-wrap">
+      <div class="rp-hd">
+        <div>
+          <div class="when">After the drip</div>
+          <h2>Once they reply</h2>
+          <p>Everything in the map above is the drip. The moment a brand replies, books a call, or steps out of the sequence another way, the drip stops and they move through these steps instead. We answer what they asked for first, then open the next channel.</p>
+        </div>
+        <div class="rp-trig"><b>What moves a brand here</b><span>They reply to any email, at any step</span><span>They book a call from a link</span><span>We reach them another way (call, LinkedIn, referral)</span></div>
+      </div>
+      <div class="rp-start">They asked for:
+        <span class="chip">3PL fulfillment</span><span class="chip">Amazon</span><span class="chip">Walmart</span><span class="chip">TikTok Shop</span><span class="chip">Target+</span><span class="chip">Shopify / DTC</span><span class="chip">Growth marketing / not sure</span>
+        <span>· their service drives steps 1–4; the ladder starts at the first channel they're missing.</span>
+      </div>
+      <div class="rp-steps">
+        <div class="rp-step"><span class="n">1</span><h3>Answer their ask</h3><div class="t">Day 0–1 after the reply</div><dl><dt>Send</dt><dd>A reply about the service they picked, with their growth and gap analysis.</dd><dt>Goal</dt><dd>Prove we listened; book a call.</dd></dl></div>
+        <div class="rp-step"><span class="n">2</span><h3>Discovery call</h3><div class="t">30 minutes · agenda below</div><dl><dt>Send</dt><dd>Pre-call email with the agenda.</dd><dt>Goal</dt><dd>Qualify them and learn what success means to them.</dd></dl></div>
+        <div class="rp-step"><span class="n">3</span><h3>Recap + proposal</h3><div class="t">Within 24 hours of the call</div><dl><dt>Send</dt><dd>Recap and a proposal for their first service, plus one line: “we noticed you're not on Amazon / Walmart.”</dd><dt>Goal</dt><dd>Win the first service; plant the gap.</dd></dl></div>
+        <div class="rp-step"><span class="n">4</span><h3>Onboard + first win</h3><div class="t">First 30–60 days</div><dl><dt>Send</dt><dd>Kickoff, setup checklist, early results report.</dd><dt>Goal</dt><dd>Deliver on what they asked for and earn trust.</dd></dl></div>
+        <div class="rp-step hi"><span class="n">5</span><h3>Open the next channel</h3><div class="t">Once the first service is working</div><dl><dt>Send</dt><dd>A growth and gap analysis for the next channel on the ladder.</dd><dt>Goal</dt><dd>Add one channel at a time, in order.</dd></dl></div>
+      </div>
+      <div class="rp-low">
+        <div class="rp-box">
+          <h4>Discovery call agenda</h4>
+          <div class="sub">Goal: confirm they're an ideal partner, learn what success looks like to them, and leave with a proposal date.</div>
+          <ol class="rp-agenda">
+            <li><span class="m">3 min</span><span><b>Intros + why they reached out.</b> Restate the service they asked about, in their words.</span></li>
+            <li><span class="m">7 min</span><span><b>Their brand today.</b> Best sellers, price points, channels, monthly volume, who runs ops and fulfillment now.</span></li>
+            <li><span class="m">5 min</span><span><b>Their goals.</b> 12-month revenue goal, what isn't working, what a win looks like.</span></li>
+            <li><span class="m">8 min</span><span><b>Their growth and gap analysis.</b> Their service first, then the channels they're missing.</span></li>
+            <li><span class="m">4 min</span><span><b>How we partner.</b> $0 retainer; we only earn when they sell.</span></li>
+            <li><span class="m">3 min</span><span><b>Next steps.</b> Data we need, who signs off, proposal date.</span></li>
+          </ol>
+          <div class="rp-leave"><b>Leave the call with:</b> a proposal date on the calendar, the decision maker named, and catalog + inventory data on the way.</div>
+        </div>
+        <div class="rp-box">
+          <h4>Expansion ladder (step 5)</h4>
+          <div class="sub">One channel at a time. Skip any they're already on.</div>
+          <div class="rp-ladder">
+            <div class="rp-rung"><b class="h">① Amazon first</b><span class="k">Why:</span> biggest audience; builds awareness and a customer base that also lifts DTC.<br><span class="k">Send:</span> search demand, top competitors' sales, who lists their products now.<br><span class="k">Goal:</span> launch on Amazon.</div>
+            <div class="rp-rung"><b class="h">② Walmart fit check</b><span class="k">Why:</span> Walmart.com is changing to compete with Amazon; less competition means more organic sales and cheaper ads.<br><span class="k">Send:</span> which top competitors already sell there. Luxury? Answer the brand-image worry with data.<br><span class="k">Goal:</span> a clear yes or no.</div>
+            <div class="rp-rung opt"><b class="h">③ Target+</b><span class="k">Why:</span> still close to invite-only, never auto-approved. We already sell there, so we can apply for them.<br><span class="k">Send:</span> fit summary and what the application needs. Never promise approval.<br><span class="k">Goal:</span> application in, if they want it.</div>
+            <div class="rp-rung opt"><b class="h">④ TikTok Shop</b><span class="k">Why:</span> creator-driven discovery for brands that want it.<br><span class="k">Send:</span> category demand on TikTok and a creator / content plan.<br><span class="k">Goal:</span> launch if it fits the brand.</div>
+          </div>
+          <div class="rp-rule">③ and ④ only if they want them, in either order. A “not now” at any step goes to the quarterly nurture.</div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- ══ OUTBOUND FLOW (planning map) ══ -->
@@ -1067,6 +1228,9 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
     </div>
     <div class="pipeline" id="pipeline"></div>
     <div class="filters">
+      <div class="seg" id="grade-seg"></div>
+    </div>
+    <div class="filters">
       <div class="seg" id="az-seg"></div>
     </div>
     <div class="filters">
@@ -1074,6 +1238,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
       <select class="field" id="f-category" onchange="onFilter()"><option value="">All categories</option></select>
       <select class="field" id="f-source" onchange="onFilter()"><option value="">All sources</option></select>
       <select class="field" id="f-sort" onchange="onFilter()">
+        <option value="grade">Sort: best grade</option>
         <option value="fit">Sort: best fit</option>
         <option value="retailers">Sort: most retailers</option>
         <option value="products">Sort: most products</option>
@@ -1251,7 +1416,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
 /* ───────────── State ───────────── */
 const KEY_STORE = 'medaltus_portfolio_key';
 let DATA = null;
-const UI = { currentRows: [], retiredRows: [], stage: '', az: '', shown: 60, open: null, productCache: {}, missingOnly: {}, currentSort: 'sign_date' };
+const UI = { currentRows: [], retiredRows: [], stage: '', az: '', grade: '', shown: 60, open: null, productCache: {}, missingOnly: {}, dtab: 'ov', currentSort: 'sign_date' };
 const PAGE_TITLES = { plan: 'Growth Plan', current: 'Current Brands', retired: 'Retired Brands', inbound: 'Inbound Leads', flow: 'Inbound Flow', oflow: 'Outbound Flow', oleads: 'Outbound Leads', prospects: 'Future Prospects', audit: 'Analysis Builder', website: 'Website', spam: 'Spam review' };
 
 // rank = order for "Sort: best fit" (best prospects first)
@@ -1347,6 +1512,7 @@ function renderAll() { if ($('page-plan').classList.contains('active')) renderGr
 function showPage(page) {
   if (page === 'outbound') { GP.view = 'outbound'; page = 'plan'; }   // old Outbound Math links
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
+  if (page !== 'prospects' && UI.open) { UI.open = null; document.body.classList.remove('dw-open'); $('dw')?.classList.remove('open'); }
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
   $('topbar-title').textContent = PAGE_TITLES[page];
   history.replaceState(null, '', '#' + page);
@@ -1896,6 +2062,7 @@ function renderFlow() {
   FL.view = FL.view || 'map';
   $('fl-tabs').innerHTML = [['map', 'Flow map'], ['emails', 'Read the emails'], ['cases', 'Case studies']].map(([v, l]) => `<button class="${FL.view === v ? 'active' : ''}" onclick="setFlowView('${v}')">${l}</button>`).join('');
   $('fl-map-wrap').hidden = FL.view !== 'map';
+  $('fl-reply-wrap').hidden = FL.view !== 'map';
   $('fl-all-wrap').hidden = FL.view !== 'emails';
   $('fl-cases-wrap').hidden = FL.view !== 'cases';
   if (FL.view === 'emails') { renderFlowEmails(); return; }
@@ -2242,11 +2409,51 @@ function renderPipeline() {
 }
 function setStage(s) { UI.stage = UI.stage === s ? '' : s; UI.shown = 60; renderPipeline(); renderAzSeg(); renderProspects(); }
 function renderAzSeg() {
+  renderGradeSeg();
   const list = stageFiltered(baseProspects());
   const n = k => list.filter(p => (p.amazon_status || '') === k).length;
   $('az-seg').innerHTML = `<button class="${UI.az === '' ? 'active' : ''}" onclick="setAz('')">All Amazon statuses<span class="n">${list.length}</span></button>` +
     AZ.map(a => `<button class="${UI.az === a.key + '#' ? 'active' : ''}" onclick="setAz('${a.key}#')">${esc(a.label)}<span class="n">${n(a.key)}</span></button>`).join('');
 }
+const GRADES = [['A', 'Ideal'], ['B', 'Strong'], ['C', 'Nurture'], ['D', 'Not a fit'], ['', 'Not graded yet']];
+const gradeOf = p => p.grade?.grade || '';
+function gradeChip(p) {
+  const g = p.grade || {};
+  if (!g.grade) return `<span class="gr gr-none" data-gid="${esc(p.brand_id)}">Not graded</span>`;
+  return `<span class="gr gr-${g.grade}" data-gid="${esc(p.brand_id)}"><b>${g.grade}</b>${esc(g.label)} <span class="sc">${g.score}</span></span>`;
+}
+const GRADE_MEANING = {
+  A: 'Ideal partner. In our $50K–$50M range, US-based, and several gaps we can fill. Start the manual review here.',
+  B: 'Strong fit. Worth a manual review; one or two things are missing or unknown.',
+  C: 'Nurture. Some fit, but not a priority to reach out to yet.',
+  D: 'Not a fit right now. Scored under 40, or hit a hard stop (outside $50K–$50M, outside the US, or marked not a fit).',
+};
+function gradePopHtml(p) {
+  const g = p.grade || {};
+  const scale = `<div class="scale">${['A', 'B', 'C', 'D'].map(k => `<span class="gr gr-${k}"><b>${k}</b>${{ A: 'Ideal', B: 'Strong', C: 'Nurture', D: 'Not a fit' }[k]}</span><span>${{ A: '80–100', B: '60–79', C: '40–59', D: 'under 40, or a hard stop' }[k]}</span>`).join('')}</div>`;
+  if (!g.grade) return `<h5>Not graded yet</h5><div class="mean">${p.amazon_checked_at ? 'In the queue. About 10 brands are researched each hour, inbound leads first.' : 'Grades after the Amazon check finishes.'} The grade scores revenue, location, category, channel gaps, Amazon problems and catalog, out of 100.</div>${scale}`;
+  const rows = (g.reasons || []).map(r => `<li class="${r.pts ? '' : 'zero'}"><span class="pt">+${r.pts}</span><span>${esc(r.text)}</span></li>`).join('')
+    + (g.stops || []).map(x => `<li class="stop"><span class="pt">D</span><span>${esc(x)}</span></li>`).join('');
+  return `<h5>${esc(p.brand_name)}: ${g.grade} · ${esc(g.label)}, ${g.score} of 100</h5><div class="mean">${esc(GRADE_MEANING[g.grade])}</div><ul>${rows}</ul>${scale}`;
+}
+document.addEventListener('mouseover', e => {
+  const el = e.target.closest?.('.gr[data-gid]'), pop = $('gr-pop');
+  if (!pop) return;
+  if (!el) { pop.style.display = 'none'; return; }
+  const p = DATA?.prospects.find(x => x.brand_id === el.dataset.gid); if (!p) return;
+  pop.innerHTML = gradePopHtml(p); pop.style.display = 'block';
+  const r = el.getBoundingClientRect(), h = pop.offsetHeight, w = pop.offsetWidth;
+  pop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left)) + 'px';
+  pop.style.top = (r.bottom + 8 + h > window.innerHeight ? Math.max(8, r.top - h - 8) : r.bottom + 8) + 'px';
+});
+window.addEventListener('scroll', () => { const pop = $('gr-pop'); if (pop) pop.style.display = 'none'; }, true);
+function renderGradeSeg() {
+  const list = stageFiltered(baseProspects());
+  const n = k => list.filter(p => gradeOf(p) === k).length;
+  $('grade-seg').innerHTML = `<button class="${UI.grade === '' ? 'active' : ''}" onclick="setGrade('')">All grades<span class="n">${list.length}</span></button>` +
+    GRADES.map(([k, l]) => `<button class="${UI.grade === k + '#' ? 'active' : ''}" onclick="setGrade('${k}#')">${k ? k + ' · ' : ''}${esc(l)}<span class="n">${n(k)}</span></button>`).join('');
+}
+function setGrade(k) { UI.grade = UI.grade === k ? '' : k; UI.shown = 60; renderAzSeg(); renderProspects(); }
 function setAz(k) { UI.az = UI.az === k ? '' : k; UI.shown = 60; renderAzSeg(); renderProspects(); }
 function stageFiltered(list) {
   if (!UI.stage) return list;
@@ -2258,6 +2465,7 @@ function onFilter() { UI.shown = 60; renderPipeline(); renderAzSeg(); renderPros
 function filteredProspects() {
   let list = stageFiltered(baseProspects());
   if (UI.az) list = list.filter(p => (p.amazon_status || '') + '#' === UI.az);
+  if (UI.grade) list = list.filter(p => gradeOf(p) + '#' === UI.grade);
   const q = $('f-search').value.trim().toLowerCase();
   if (q) list = list.filter(p => [p.brand_name, p.website_url, p.amazon_brand_name].some(v => String(v).toLowerCase().includes(q)));
   const cat = $('f-category').value; if (cat) list = list.filter(p => p.category === cat);
@@ -2267,6 +2475,7 @@ function filteredProspects() {
   const sort = $('f-sort').value;
   const num = v => Number(v) || 0;
   const cmp = {
+    grade: (a, b) => (b.grade?.score ?? -1) - (a.grade?.score ?? -1) || azInfo(a.amazon_status).rank - azInfo(b.amazon_status).rank,
     fit: (a, b) => azInfo(a.amazon_status).rank - azInfo(b.amazon_status).rank || num(b.source_count) - num(a.source_count) || (b.stats?.products || 0) - (a.stats?.products || 0),
     retailers: (a, b) => num(b.source_count) - num(a.source_count),
     products: (a, b) => (b.stats?.products || 0) - (a.stats?.products || 0),
@@ -2327,12 +2536,13 @@ function renderProspects() {
   }
   const page = list.slice(0, UI.shown);
   $('prospect-table').innerHTML = `<table class="data-table"><thead><tr>
-      <th>Brand</th><th>Category</th><th>Found at</th><th>Amazon</th><th>Products</th><th>Outreach</th><th>Outbound flow</th><th>Updated</th>
+      <th>Brand</th><th>Grade</th><th>Category</th><th>Found at</th><th>Amazon</th><th>Products</th><th>Outreach</th><th>Outbound flow</th><th>Updated</th>
     </tr></thead><tbody>${page.map(p => `
-    <tr class="row${UI.open === p.brand_id ? ' open' : ''}" onclick="toggleDetail('${esc(p.brand_id)}')" tabindex="0" onkeydown="if(event.key==='Enter')toggleDetail('${esc(p.brand_id)}')">
+    <tr class="row${UI.open === p.brand_id ? ' open' : ''}" onclick="openDrawer('${esc(p.brand_id)}')" tabindex="0" onkeydown="if(event.key==='Enter')openDrawer('${esc(p.brand_id)}')">
       <td><div class="brand-cell">${brandMark(p.brand_name, p.logo_url)}<div>${p.scan_completed_at
         ? `<button class="brand-name brand-btn" title="Open scorecard" onclick="event.stopPropagation();openScorecard('${esc(p.brand_id)}')">${esc(p.brand_name)}</button><span class="sc-chip">Scorecard</span>`
         : `<div class="brand-name">${esc(p.brand_name)}</div>`}${p.warm_intros ? `<span class="warm-chip" title="${esc(p.warm_intros)}">Warm intro</span>` : ''}${siteLink(p.website_url)}</div></div></td>
+      <td class="nowrap">${gradeChip(p)}</td>
       <td>${esc(p.category) ? `<span class="chip">${esc(p.category)}</span>` : '<span class="muted">—</span>'}</td>
       <td style="max-width:220px">${splitList(p.sources).map(s => `<span class="chip">${esc(s)}</span>`).join('')}</td>
       <td>${amazonCell(p)}</td>
@@ -2341,85 +2551,144 @@ function renderProspects() {
       <td class="nowrap">${oxCell(p)}</td>
       <td class="small muted nowrap">${esc(relTime(p.outreach_updated))}</td>
     </tr>
-    ${UI.open === p.brand_id ? `<tr class="detail"><td colspan="8">${detailHtml(p)}</td></tr>` : ''}`).join('')}
+`).join('')}
   </tbody></table>${list.length > UI.shown ? `<div class="more-row"><button class="btn btn-ghost" onclick="UI.shown+=60;renderProspects()">Show ${Math.min(60, list.length - UI.shown)} more</button></div>` : ''}`;
-  if (UI.open && page.some(p => p.brand_id === UI.open)) loadProducts(UI.open);
+  if (UI.open) renderDrawer();
 }
 
-function toggleDetail(id) { UI.open = UI.open === id ? null : id; renderProspects(); }
-
-function detailHtml(p) {
-  const signals = splitList(p.signals);
+function toggleDetail(id) { openDrawer(id); }
+function openDrawer(id) {
+  if (UI.open !== id) UI.dtab = 'ov';
+  UI.open = id; document.body.classList.add('dw-open'); $('dw').classList.add('open');
+  renderProspects();
+}
+function closeDrawer() { UI.open = null; document.body.classList.remove('dw-open'); $('dw').classList.remove('open'); renderProspects(); }
+function drawerTab(t) { UI.dtab = t; renderDrawer(); $('dw').querySelector('.dw-scroll').scrollTop = 0; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && UI.open && !document.querySelector('.modal-bg.open')) closeDrawer(); });
+const AZ_GAP = ['Not on Amazon', 'Listed, no active offers', 'Resellers only', ''];
+function renderDrawer() {
+  const p = UI.open && DATA?.prospects.find(x => x.brand_id === UI.open);
+  if (!p) { $('dw').classList.remove('open'); document.body.classList.remove('dw-open'); return; }
+  // Keep typing in a form from being wiped by a background refresh
+  const active = document.activeElement;
+  if (active && $('dw').contains(active) && /INPUT|TEXTAREA|SELECT/.test(active.tagName) && UI.dwRendered === p.brand_id + UI.dtab) return;
+  UI.dwRendered = p.brand_id + UI.dtab;
+  $('dw').innerHTML = drawerHtml(p);
+  if (UI.dtab === 'pr') loadProducts(p.brand_id);
+}
+function drawerHtml(p) {
+  const id = esc(p.brand_id), g = p.grade || {}, r = oxFor(p.brand_id), tab = UI.dtab || 'ov';
   const social = [
-    p.instagram_handle && `<a href="https://instagram.com/${esc(p.instagram_handle.replace(/^@/, ''))}" target="_blank" rel="noopener">${esc(p.instagram_handle)}</a> on Instagram`,
-    p.tiktok_handle && `<a href="https://www.tiktok.com/${esc(p.tiktok_handle.startsWith('@') ? p.tiktok_handle : '@' + p.tiktok_handle)}" target="_blank" rel="noopener">${esc(p.tiktok_handle)}</a> on TikTok`,
+    p.instagram_handle && `<a href="https://instagram.com/${esc(p.instagram_handle.replace(/^@/, ''))}" target="_blank" rel="noopener">Instagram</a>`,
+    p.tiktok_handle && `<a href="https://www.tiktok.com/${esc(p.tiktok_handle.startsWith('@') ? p.tiktok_handle : '@' + p.tiktok_handle)}" target="_blank" rel="noopener">TikTok</a>`,
   ].filter(Boolean);
-  const id = esc(p.brand_id);
-  return `<div class="detail-inner" onclick="event.stopPropagation()">
-    ${p.website_url ? psBarHtml(p) : ''}
-    <div class="detail-grid">
-      <div>
-        <div class="detail-hd">Brand</div>
-        <dl class="kv">
-          <dt>Website</dt><dd>${siteLink(p.website_url)}</dd>
-          <dt>Platform</dt><dd>${esc(p.platform) || '—'}</dd>
-          <dt>First found</dt><dd>${fmtDate(p.first_seen) || '—'}</dd>
-          <dt>Social</dt><dd>${social.join('<br>') || '—'}</dd>
-          <dt>Scan status</dt><dd>${esc(p.discovery_status) || '—'}</dd>
-        </dl>
-        ${signals.length ? `<div class="detail-hd" style="margin-top:16px">Signals</div><ul class="signals">${signals.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
-      </div>
-      <div>
-        <div class="detail-hd">Amazon</div>
-        <dl class="kv">
-          <dt>Status</dt><dd>${amazonCell(p)}</dd>
-          <dt>Listed as</dt><dd>${esc(p.amazon_brand_name) || esc(p.brand_name)}</dd>
-          <dt>Listings found</dt><dd>${esc(p.amazon_asin_count) || '—'}</dd>
-          <dt>UPC matches</dt><dd>${esc(p.amazon_upc_matches) || '—'}</dd>
-          <dt>Most sellers</dt><dd>${esc(p.amazon_max_sellers) || '—'}</dd>
-          <dt>Price vs site</dt><dd>${esc(p.amazon_price_gap) || '—'}</dd>
-          <dt>Checked</dt><dd>${fmtDate(p.amazon_checked_at) || (p.amazon_seller_id ? 'Re-checking within the hour' : 'Not yet')}</dd>
-          ${p.amazon_brand_buybox ? `<dt>Brand's Buy Box</dt><dd>${esc(p.amazon_brand_buybox)} listings</dd>` : ''}
-        </dl>
-        ${p.amazon_notes ? `<ul class="signals" style="margin-top:10px">${splitNotes(p.amazon_notes).map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
-        <form class="form-grid" style="margin-top:14px" onsubmit="saveSellerInfo(event,'${esc(p.brand_id)}')">
-          <label class="full">Brand's Amazon seller ID
-            <input class="input" name="amazon_seller_id" value="${esc(p.amazon_seller_id)}" placeholder="e.g. A2S14XZ2NR1V9Q" style="font-family:var(--mono)">
-          </label>
-          <label class="full">Brand name on Amazon
-            <input class="input" name="amazon_brand_name" value="${esc(p.amazon_brand_name)}" placeholder="${esc(p.brand_name)}">
-          </label>
-          <div class="full small muted">Every other seller on their listings is treated as a reseller. Separate several IDs with commas.</div>
-          <div class="full form-actions" style="margin-top:0"><button class="btn btn-ghost btn-sm" type="submit">Save seller info</button></div>
-        </form>
-      </div>
-      <form onsubmit="saveOutreach(event,'${id}')">
-        <div class="detail-hd">Outreach</div>
-        ${p.hubspot_company_id ? `<div class="hs-note">Synced from HubSpot${p.hubspot_stage ? ` (${esc(p.hubspot_stage)})` : ''}. Change the stage and contacts in HubSpot; they update here within the hour.${safeUrl(p.hubspot_url) ? ` <a href="${esc(safeUrl(p.hubspot_url))}" target="_blank" rel="noopener">Open in HubSpot</a>` : ''}</div>` : ''}
-        <fieldset class="form-grid" ${p.hubspot_company_id ? 'disabled' : ''}>
-          <label>Status<select class="input" name="outreach_status">${[...DATA.stages, ...DATA.closedStages].map(o => `<option${o === stageOf(p) ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label>
-          <label>Owner<input class="input" name="outreach_owner" value="${esc(p.outreach_owner)}"></label>
-          <label>Contact name<input class="input" name="contact_name" value="${esc(p.contact_name)}"></label>
-          <label>Contact title<input class="input" name="contact_title" value="${esc(p.contact_title)}"></label>
-          <label>Email<input class="input" type="email" name="contact_email" value="${esc(p.contact_email)}"></label>
-          <label>LinkedIn<input class="input" name="contact_linkedin" value="${esc(p.contact_linkedin)}"></label>
-          <label class="full">Next step<input class="input" name="next_step" value="${esc(p.next_step)}"></label>
-        </fieldset>
-        <div class="form-grid" style="margin-top:8px">
-          <label class="full">Notes${p.hubspot_company_id ? ' (dashboard only)' : ''}<textarea class="input" name="outreach_notes">${esc(p.outreach_notes)}</textarea></label>
-        </div>
-        <div class="form-actions"><span class="small muted">${p.outreach_updated ? 'Last updated ' + esc(relTime(p.outreach_updated)) : ''}</span>${p.website_url ? `<button class="btn btn-ghost btn-sm" type="button" onclick="buildAudit('${id}')">Build audit</button>` : ''}<button class="btn btn-primary btn-sm" type="submit">${p.hubspot_company_id ? 'Save notes' : 'Save outreach'}</button></div>
-      </form>
-    </div>
-    ${oxDetailBlock(p)}
-    ${contactsBlock(p)}
-    <div class="products-hd">
-      <div class="detail-hd" style="margin:0">Products on their website</div>
-      <label class="toggle"><input type="checkbox" ${UI.missingOnly[p.brand_id] ? 'checked' : ''} onchange="UI.missingOnly['${id}']=this.checked;renderProductTable('${id}')"> Only products missing on Amazon</label>
-    </div>
-    <div class="products-box" id="prod-${id}"><div class="loading" style="padding:24px">Loading products…</div></div>
-  </div>`;
+  const srcs = splitList(p.sources);
+  const meta = [siteLink(p.website_url), p.category && `<span class="chip">${esc(p.category)}</span>`, p.platform && `<span class="chip">${esc(p.platform)}</span>`,
+    p.first_seen && `found ${fmtDate(p.first_seen)}${srcs.length ? ' at ' + esc(srcs.slice(0, 3).join(', ')) + (srcs.length > 3 ? ` +${srcs.length - 3}` : '') : ''}`, ...social].filter(Boolean).join(' · ');
+  const next = r ? `<span class="lbl">Next</span><span>${esc(String(oxStepText(r)).replace(/^Next:\s*/i, ''))}</span>${oxDots(r)}`
+    : p.next_step ? `<span class="lbl">Next</span><span>${esc(p.next_step)}</span>` : `<span class="lbl">Next</span><span class="muted">No next step yet. Set one on the Outreach &amp; notes tab.</span>`;
+  const nProducts = p.stats?.products ?? (Number(p.product_count) || 0);
+  const tabs = [['ov', 'Overview'], ['ct', 'Contacts', (p.contacts || []).length], ['pr', 'Products', nProducts], ['ed', 'Outreach &amp; notes']]
+    .map(([k, l, n]) => `<button class="${tab === k ? 'on' : ''}" onclick="drawerTab('${k}')">${l}${n ? `<span class="n">${n}</span>` : ''}</button>`).join('');
+  const body = tab === 'ct' ? contactsBlock(p)
+    : tab === 'pr' ? `<div class="dw-card"><h3>Products on their website <span class="r"><label class="toggle"><input type="checkbox" ${UI.missingOnly[p.brand_id] ? 'checked' : ''} onchange="UI.missingOnly['${id}']=this.checked;renderProductTable('${id}')"> Only missing on Amazon</label></span></h3>
+        <div class="products-box" id="prod-${id}"><div class="loading" style="padding:24px">Loading products…</div></div></div>`
+    : tab === 'ed' ? drawerEdit(p) : drawerOverview(p);
+  return `<div class="dw-scroll"><div class="dw-hd">
+      <div class="dw-top">${brandMark(p.brand_name, p.logo_url)}
+        <div style="min-width:0">${p.scan_completed_at ? `<button class="dw-name" title="Open scorecard" onclick="openScorecard('${id}')">${esc(p.brand_name)}</button>` : `<div class="dw-name">${esc(p.brand_name)}</div>`}
+          <div class="dw-meta">${meta}</div></div>
+        <button class="dw-x" onclick="closeDrawer()" aria-label="Close">×</button></div>
+      <div class="dw-act">${gradeChip(p)} ${amazonPillOnly(p)}<span class="grow"></span>${outreachSelect(p)}${p.outreach_owner ? `<span class="small muted">Owner: ${esc(p.outreach_owner)}</span>` : ''}</div>
+      ${p.website_url ? psBarHtml(p) : ''}
+      <div class="dw-next">${next}</div>
+      <div class="dw-tabs">${tabs}</div>
+    </div><div class="dw-body">${body}</div></div>`;
 }
+function amazonPillOnly(p) { const a = azInfo(p.amazon_status); return `<span class="pill ${a.cls}">${esc(a.label)}</span>${priceTag(p.amazon_price_gap)}`; }
+function drawerOverview(p) {
+  const id = esc(p.brand_id), g = p.grade || {};
+  const s = p.stats, products = s?.products ?? (Number(p.product_count) || 0);
+  const azBig = p.amazon_upc_matches && p.amazon_upc_matches !== '0 of 0' ? esc(p.amazon_upc_matches) : p.amazon_asin_count ? `${esc(p.amazon_asin_count)}` : '—';
+  const kpis = `<div class="dw-kpis">
+    <div class="dw-kpi"><div class="l">Grade</div><div class="v">${g.grade ? `${g.score} <small>of 100</small>` : '—'}</div><div class="s">${g.grade ? esc(GRADE_MEANING[g.grade].split('.')[0]) + '.' : 'Not graded yet'}</div></div>
+    <div class="dw-kpi"><div class="l">Est. revenue</div><div class="v">${g.revenue ? fmtUsd(g.revenue.value) : '—'}</div><div class="s">${g.revenue ? 'a year · ' + esc(g.revenue.basis) : 'No estimate yet'}</div></div>
+    <div class="dw-kpi"><div class="l">Amazon</div><div class="v">${azBig}</div><div class="s">${p.amazon_upc_matches && p.amazon_upc_matches !== '0 of 0' ? 'UPCs found on Amazon · ' : p.amazon_asin_count ? 'listings found · ' : ''}${esc(azInfo(p.amazon_status).label)}</div></div></div>`;
+  const ch = (name, gap, sub) => `<div class="dw-chn${gap ? ' gap' : ''}"><b>${name}</b><span>${esc(sub)}</span></div>`;
+  const pres = v => v === 'yes' ? 'Selling' : v === 'no' ? 'Not found' : 'Not checked';
+  const where = `<div class="dw-card"><h3>Where they sell <span class="r">green = an opening for us</span></h3><div class="dw-ch">
+    ${ch('Own site', false, [p.platform, products ? `${products} products` : ''].filter(Boolean).join(', ') || '—')}
+    ${ch('Amazon', AZ_GAP.includes(p.amazon_status || ''), azInfo(p.amazon_status).label)}
+    ${ch('Walmart', p.walmart_presence !== 'yes', pres(p.walmart_presence))}
+    ${ch('Target+', p.target_presence !== 'yes', pres(p.target_presence))}
+    ${ch('TikTok Shop', p.tiktok_shop_presence !== 'yes', pres(p.tiktok_shop_presence))}</div></div>`;
+  const why = g.grade ? `<div class="dw-card"><h3>Why they're ${/^[AE]/.test(g.grade) ? 'an' : 'a'} ${g.grade} <span class="r">${esc(g.label)} · hover any grade to see this</span></h3><div class="dw-why">
+      ${(g.reasons || []).map(x => `<div class="${x.pts ? '' : 'zero'}"><span class="pt">+${x.pts}</span><span>${esc(x.text)}</span></div>`).join('')}
+      ${(g.stops || []).map(x => `<div class="stop"><span class="pt">D</span><span>${esc(x)}</span></div>`).join('')}</div></div>`
+    : `<div class="dw-card"><h3>Grade</h3><div class="small muted">${p.amazon_checked_at ? 'In the queue. About 10 brands are researched each hour, inbound leads first.' : 'Grades after the Amazon check finishes.'}</div></div>`;
+  const srcLink = v => { const m = String(v || '').match(/^(.*?)\s*(https?:\/\/\S+)?$/); const u = m && m[2] ? safeUrl(m[2]) : ''; return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(m[1] || domainOf(u))}</a>` : esc(v); };
+  const visits = p.monthly_visits ? `${Number(p.monthly_visits).toLocaleString('en-US')} visits/month × 2% × ${fmtMoney(p.avg_price)}` : 'No traffic data';
+  const addr = addressText(p), asrc = /^https?:\/\//i.test(p.address_source || '') ? safeUrl(p.address_source) : '';
+  const manual = [p.rev_amazon_30d && `Amazon ${fmtUsd(p.rev_amazon_30d)} / 30 days`, p.rev_dtc_monthly && `website ${fmtUsd(p.rev_dtc_monthly)} / month`].filter(Boolean).join(' · ');
+  const two = `<div class="dw-two">
+    <div class="dw-card"><h3>Revenue <span class="r"><button class="btn-link" onclick="drawerTab('ed')">${manual ? 'Edit manual numbers' : 'Add manual numbers'}</button></span></h3><dl class="kv">
+      <dt>Using</dt><dd>${g.revenue ? `<b>${fmtUsd(g.revenue.value)} a year</b> · ${esc(g.revenue.basis)}` : '—'}</dd>
+      <dt>Traffic</dt><dd>${p.rev_traffic_annual ? `${fmtUsd(p.rev_traffic_annual)} a year<div class="small muted">${visits}</div>` : `<span class="muted">${visits}</span>`}</dd>
+      <dt>Published</dt><dd>${p.rev_published_low ? `${fmtUsd(p.rev_published_low)}${p.rev_published_high && p.rev_published_high !== p.rev_published_low ? '–' + fmtUsd(p.rev_published_high) : ''} · ${srcLink(p.rev_published_source)}` : '<span class="muted">None found</span>'}</dd>
+      <dt>Manual review</dt><dd>${manual || '<span class="muted">Not added yet</span>'}</dd></dl></div>
+    <div class="dw-card"><h3>Business address ${p.biz_street ? `<span class="r"><button class="btn-link" onclick="copyAddress('${id}')">Copy for a mailer</button></span>` : ''}</h3>
+      ${addr ? `<div style="white-space:pre-line;font-size:13px;line-height:1.55">${esc(addr)}</div><div class="small muted" style="margin-top:6px">${asrc ? `From <a href="${esc(asrc)}" target="_blank" rel="noopener">${esc(domainOf(asrc))}</a>` : esc(p.address_source)}</div>`
+        : `<div class="small muted">${p.grade_checked_at ? 'Not listed on their website.' : 'Looked up when the brand is graded.'}</div>`}</div></div>`;
+  const amazon = `<div class="dw-card"><h3>Amazon details</h3><dl class="kv">
+      <dt>Status</dt><dd>${amazonCell(p)}</dd>
+      <dt>Listed as</dt><dd>${esc(p.amazon_brand_name) || esc(p.brand_name)}</dd>
+      <dt>Listings found</dt><dd>${esc(p.amazon_asin_count) || '—'}</dd>
+      <dt>UPC matches</dt><dd>${esc(p.amazon_upc_matches) || '—'}</dd>
+      <dt>Most sellers</dt><dd>${esc(p.amazon_max_sellers) || '—'}</dd>
+      <dt>Price vs site</dt><dd>${esc(p.amazon_price_gap) || '—'}</dd>
+      ${p.amazon_brand_buybox ? `<dt>Brand's Buy Box</dt><dd>${esc(p.amazon_brand_buybox)} listings</dd>` : ''}
+      <dt>Checked</dt><dd>${fmtDate(p.amazon_checked_at) || (p.amazon_seller_id ? 'Re-checking within the hour' : 'Not yet')}</dd></dl>
+      ${p.amazon_notes ? `<ul class="signals" style="margin-top:10px">${splitNotes(p.amazon_notes).map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</div>`;
+  const signals = splitList(p.signals);
+  const about = signals.length ? `<div class="dw-card"><h3>Signals <span class="r">${esc(p.discovery_status || '')}</span></h3><ul class="signals">${signals.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
+  return kpis + where + why + two + amazon + about;
+}
+function drawerEdit(p) {
+  const id = esc(p.brand_id);
+  return `${oxDetailBlock(p)}
+    <form class="dw-card" onsubmit="saveOutreach(event,'${id}')">
+      <h3>Outreach${p.outreach_updated ? `<span class="r">Updated ${esc(relTime(p.outreach_updated))}</span>` : ''}</h3>
+      ${p.hubspot_company_id ? `<div class="hs-note">Synced from HubSpot${p.hubspot_stage ? ` (${esc(p.hubspot_stage)})` : ''}. Change the stage and contacts in HubSpot; they update here within the hour.${safeUrl(p.hubspot_url) ? ` <a href="${esc(safeUrl(p.hubspot_url))}" target="_blank" rel="noopener">Open in HubSpot</a>` : ''}</div>` : ''}
+      <fieldset class="form-grid" ${p.hubspot_company_id ? 'disabled' : ''}>
+        <label>Status<select class="input" name="outreach_status">${[...DATA.stages, ...DATA.closedStages].map(o => `<option${o === stageOf(p) ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label>
+        <label>Owner<input class="input" name="outreach_owner" value="${esc(p.outreach_owner)}"></label>
+        <label>Contact name<input class="input" name="contact_name" value="${esc(p.contact_name)}"></label>
+        <label>Contact title<input class="input" name="contact_title" value="${esc(p.contact_title)}"></label>
+        <label>Email<input class="input" type="email" name="contact_email" value="${esc(p.contact_email)}"></label>
+        <label>LinkedIn<input class="input" name="contact_linkedin" value="${esc(p.contact_linkedin)}"></label>
+        <label class="full">Next step<input class="input" name="next_step" value="${esc(p.next_step)}"></label>
+      </fieldset>
+      <div class="form-grid" style="margin-top:8px"><label class="full">Notes${p.hubspot_company_id ? ' (dashboard only)' : ''}<textarea class="input" name="outreach_notes" rows="3">${esc(p.outreach_notes)}</textarea></label></div>
+      <div class="form-actions">${p.website_url ? `<button class="btn btn-ghost btn-sm" type="button" onclick="buildAudit('${id}')">Build audit</button>` : ''}<button class="btn btn-primary btn-sm" type="submit">${p.hubspot_company_id ? 'Save notes' : 'Save outreach'}</button></div>
+    </form>
+    <form class="dw-card" onsubmit="saveRevenue(event,'${id}')">
+      <h3>Revenue (manual review)</h3>
+      <div class="form-grid">
+        <label>Amazon, last 30 days (Helium 10 Xray)<input class="input" name="rev_amazon_30d" inputmode="decimal" value="${esc(p.rev_amazon_30d)}" placeholder="$"></label>
+        <label>Website, per month<input class="input" name="rev_dtc_monthly" inputmode="decimal" value="${esc(p.rev_dtc_monthly)}" placeholder="$"></label>
+      </div>
+      <div class="form-actions"><span class="small muted">Website number from <a href="https://www.storecensus.com/shopify-store-checker?domain=${encodeURIComponent(domainOf(p.website_url))}" target="_blank" rel="noopener">StoreCensus</a> or <a href="https://usecart.com/tools/revenue-estimator" target="_blank" rel="noopener">Usecart</a>. Replaces the estimates.</span><button class="btn btn-ghost btn-sm" type="submit">Save revenue</button></div>
+    </form>
+    <form class="dw-card" onsubmit="saveSellerInfo(event,'${id}')">
+      <h3>Amazon seller</h3>
+      <div class="form-grid">
+        <label>Brand's Amazon seller ID<input class="input" name="amazon_seller_id" value="${esc(p.amazon_seller_id)}" placeholder="e.g. A2S14XZ2NR1V9Q" style="font-family:var(--mono)"></label>
+        <label>Brand name on Amazon<input class="input" name="amazon_brand_name" value="${esc(p.amazon_brand_name)}" placeholder="${esc(p.brand_name)}"></label>
+      </div>
+      <div class="form-actions"><span class="small muted">Every other seller on their listings is treated as a reseller. Separate several IDs with commas.</span><button class="btn btn-ghost btn-sm" type="submit">Save seller info</button></div>
+    </form>`;
+}
+
 const splitNotes = s => String(s || '').split(';').map(x => x.trim()).filter(Boolean);
 
 async function loadProducts(id) {
@@ -2465,6 +2734,23 @@ function bbSellerCell(v) {
   if (v === 'Brand') return '<span class="pill az-not">Brand</span>';
   if (v === 'Medaltus') return '<span class="pill az-single">Medaltus</span>';
   return `<a class="small" style="font-family:var(--mono)" href="https://www.amazon.com/sp?seller=${encodeURIComponent(v)}" target="_blank" rel="noopener">${esc(v)}</a>`;
+}
+const fmtUsd = n => { n = Number(n); if (!Number.isFinite(n)) return ''; return n >= 1e6 ? '$' + (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? '$' + Math.round(n / 1e3) + 'K' : '$' + Math.round(n); };
+const presence = v => v === 'yes' ? 'Yes' : v === 'no' ? 'No' : 'Not found';
+function addressText(p) {
+  const line2 = [p.biz_city, [p.biz_state, p.biz_postal].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  return [p.biz_street, line2, p.biz_country].filter(Boolean).join('\n');
+}
+function copyAddress(id) {
+  const p = DATA.prospects.find(x => x.brand_id === id); if (!p) return;
+  const text = [p.brand_name, addressText(p)].join('\n');
+  navigator.clipboard?.writeText(text).then(() => toast('Address copied'), () => toast('Copy failed', true));
+}
+async function saveRevenue(e, id) {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target).entries());
+  await postOutreach(id, data);
+  load();   // the grade is worked out on the server
 }
 async function saveSellerInfo(e, id) {
   e.preventDefault();
@@ -2656,6 +2942,7 @@ const AUD_PILLS = [
   ['scanned', 'Scanned'], ['unscanned', 'Not scanned'],
   ...AZ.filter(a => a.key).map(a => ['az:' + a.key, a.label]),
   ['az:', 'Amazon not checked'],
+  ['gr:A', 'A · Ideal'], ['gr:B', 'B · Strong'], ['gr:C', 'C · Nurture'], ['gr:D', 'D · Not a fit'],
 ];
 function audBrandList() {
   return (DATA?.prospects || []).filter(p => p.website_url && p.discovery_status !== 'Not a Fit');
@@ -2665,6 +2952,7 @@ function audPillMatch(p, k) {
   if (k === 'scanned') return !!p.scan_completed_at;
   if (k === 'unscanned') return !p.scan_completed_at;
   if (k.startsWith('az:')) return (p.amazon_status || '') === k.slice(3);
+  if (k.startsWith('gr:')) return gradeOf(p) === k.slice(3);
   return true;
 }
 function audMatches() {
@@ -2705,7 +2993,7 @@ function audFindDraw() {
   box.innerHTML = shown.map((p, i) => `<div class="aud-res${i === AUDF.hl ? ' hl' : ''}" onmousedown="event.preventDefault();audPick('${esc(p.brand_id)}')">
       ${brandMark(p.brand_name, p.logo_url)}
       <div><div class="nm">${esc(p.brand_name)}</div><div class="meta">${esc(domainOf(p.website_url))}</div></div>
-      <div class="right"><span class="pill ${azInfo(p.amazon_status).cls}">${esc(azInfo(p.amazon_status).label)}</span>
+      <div class="right">${p.grade?.grade ? gradeChip(p) + ' ' : ''}<span class="pill ${azInfo(p.amazon_status).cls}">${esc(azInfo(p.amazon_status).label)}</span>
       <div class="meta" style="margin-top:3px">${p.scan_completed_at ? 'Scanned ' + esc(relTime(p.scan_completed_at)) : 'Not scanned'}</div></div></div>`).join('') +
     (list.length > shown.length ? `<div class="aud-res-foot">Showing 60 of ${list.length.toLocaleString('en-US')}. Type more of the name to narrow it down.</div>` : `<div class="aud-res-foot">${list.length.toLocaleString('en-US')} brand${list.length === 1 ? '' : 's'}</div>`);
 }
@@ -4825,5 +5113,7 @@ const startPage = location.hash.slice(1);
 if (PAGE_TITLES[startPage] || startPage === 'outbound') showPage(startPage);
 load();
 </script>
+<div id="gr-pop" role="tooltip"></div>
+<aside class="dw" id="dw" aria-label="Brand details"></aside>
 </body>
 </html>
