@@ -7,6 +7,7 @@
 import { TABS, STATUS, OUTREACH_STAGES, OUTREACH_CLOSED } from './_lib/schema.js';
 import { readTab } from './_lib/sheets.js';
 import { isDashboardAuthorized } from './_lib/util.js';
+import { gradeBrand } from './_lib/grade.js';
 
 const PROSPECT_FIELDS = [
   'brand_id', 'brand_name', 'website_url', 'category', 'amazon_brand_name', 'instagram_handle',
@@ -19,6 +20,11 @@ const PROSPECT_FIELDS = [
   // Inbound (website form)
   'form_message', 'hero_products', 'est_revenue', 'inbound_at', 'inbound_step', 'inbound_updated', 'inbound_note',
   'inbound_answers', 'audit_sent_at', 'audit_due', 'followup_case',
+  // Prospect grade inputs
+  'biz_street', 'biz_city', 'biz_state', 'biz_postal', 'biz_country', 'address_source',
+  'rev_published_low', 'rev_published_high', 'rev_published_source', 'monthly_visits', 'visits_source',
+  'avg_price', 'rev_traffic_annual', 'walmart_presence', 'target_presence', 'tiktok_shop_presence',
+  'grade_checked_at', 'grade_notes', 'rev_amazon_30d', 'rev_dtc_monthly',
 ];
 const INBOUND_UNMATCHED_DAYS = 30;
 const HIDDEN = [STATUS.DUPLICATE];
@@ -29,13 +35,14 @@ const pick = (row, fields) => Object.fromEntries(fields.map(f => [f, row[f] ?? '
 export default async function handler(req, res) {
   if (!isDashboardAuthorized(req)) return res.status(401).json({ error: 'Wrong or missing dashboard password' });
   try {
-    const [partners, brands, products, contacts, inbound, cases] = await Promise.all([
+    const [partners, brands, products, contacts, inbound, cases, flows] = await Promise.all([
       readTab(TABS.PARTNERS).catch(() => ({ rows: [] })),
       readTab(TABS.BRANDS),
       readTab(TABS.PRODUCTS),
       readTab(TABS.CONTACTS).catch(() => ({ rows: [] })),
       readTab(TABS.INBOUND).catch(() => ({ rows: [] })),
       readTab(TABS.CASES).catch(() => ({ rows: [] })),
+      readTab(TABS.FLOWS).catch(() => ({ rows: [] })),
     ]);
     // Form submissions the scanner couldn't turn into a brand (personal email, no brand name), last 30 days.
     // Partner submissions and duplicates are logged too but aren't listed here.
@@ -65,10 +72,13 @@ export default async function handler(req, res) {
       .filter(b => !HIDDEN.includes(b.discovery_status))
       .map(b => {
         const s = stats[b.brand_id];
+        const g = gradeBrand(b, s ? { products: s.titles.size } : null);
         return {
           ...pick(b, PROSPECT_FIELDS),
           _row: b._row,
           contacts: (contactsBy[b.brand_id] || []).sort((x, y) => x.rank - y.rank),
+          grade: { grade: g.grade, score: g.score, label: g.label, reasons: g.reasons, stops: g.stops,
+            revenue: g.revenue ? { value: g.revenue.value, basis: g.revenue.basis } : null },
           stats: s ? { variants: s.variants, products: s.titles.size, withUpc: s.withUpc,
             onAmazon: s.onAmazon, notOnAmazon: s.notOnAmazon } : null,
         };
@@ -89,6 +99,11 @@ export default async function handler(req, res) {
       prospects,
       inboundUnmatched,
       caseStudies: cases.rows.filter(c => c.case_id).map(({ _row, ...c }) => c),
+      flows: flows.rows.filter(f => f.brand_id).map(f => {
+        const parse = (v, d) => { try { return JSON.parse(v || '') ?? d; } catch { return d; } };
+        return { ...parse(f.flow, {}), brand_id: f.brand_id, brand_name: f.brand_name, outcome: f.outcome || '',
+          events: parse(f.events, []), saved_at: f.saved_at, sample: false };
+      }),
     });
   } catch (err) {
     console.error('dashboard-data error:', err);

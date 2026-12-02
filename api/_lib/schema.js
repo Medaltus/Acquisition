@@ -22,6 +22,7 @@ export const TABS = {
   SETTINGS: 'Settings',
   RANKS: 'Rank Snapshots',
   CASES: 'Case Studies',
+  FLOWS: 'Outbound Flows',
 };
 
 export const HEADERS = {
@@ -61,6 +62,13 @@ export const HEADERS = {
     // Inbound (website form). inbound_step tracks the fast-track scan; audit_sent_at starts the follow-up clock.
     'inbound_at', 'inbound_step', 'inbound_updated', 'inbound_attempts', 'inbound_note', 'inbound_answers',
     'audit_sent_at', 'audit_due', 'followup_case',
+    // Prospect grade inputs (grade-brands.js). The grade itself is worked out in _lib/grade.js.
+    'biz_street', 'biz_city', 'biz_state', 'biz_postal', 'biz_country', 'address_source',
+    'rev_published_low', 'rev_published_high', 'rev_published_source', 'monthly_visits', 'visits_source',
+    'avg_price', 'rev_traffic_annual', 'walmart_presence', 'target_presence', 'tiktok_shop_presence',
+    'grade_checked_at', 'grade_notes',
+    // Manual review (dashboard): Helium 10 Xray Amazon 30-day revenue, website monthly revenue estimate
+    'rev_amazon_30d', 'rev_dtc_monthly',
   ],
   [TABS.PRODUCTS]: [
     'brand_id', 'brand_name', 'product_title', 'variant_title', 'sku', 'upc', 'upc_source',
@@ -102,6 +110,9 @@ export const HEADERS = {
     'case_id', 'status', 'title', 'category', 'brand_size', 'channels', 'topics', 'headline',
     'email_summary', 'full_story_url', 'updated_at',
   ],
+  // One row per brand set up for outbound outreach on the dashboard. flow = the choices made in Set up outreach (JSON),
+  // events = sends, opens and replies once sending is connected (JSON), outcome = yes | notnow | notint.
+  [TABS.FLOWS]: ['brand_id', 'brand_name', 'flow', 'outcome', 'events', 'saved_at', 'updated_at'],
   // Scanner-managed secrets and connection state (values encrypted). Don't edit by hand.
   [TABS.SETTINGS]: ['key', 'value', 'updated_at'],
   [TABS.INBOUND]: [

@@ -74,6 +74,9 @@
     },
     "api/website-data.js": {
       "maxDuration": 60
+    },
+    "api/grade-brands.js": {
+      "maxDuration": 300
     }
   },
   "crons": [
@@ -124,6 +127,10 @@
     {
       "path": "/api/website-ads",
       "schedule": "45 9 * * *"
+    },
+    {
+      "path": "/api/grade-brands",
+      "schedule": "10,40 * * * *"
     }
   ]
 }

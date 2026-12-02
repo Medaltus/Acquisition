@@ -10,6 +10,8 @@
  * { type: 'inbound', brand_id, action: 'case', case_id }   (case study for the follow-up email; '' clears)
  * { type: 'inbound', brand_id, action: 'website', website_url }
  * { type: 'inbound', brand_id, action: 'sent' | 'unsent', date? }
+ * { type: 'flow', brand_id, action: 'save', data: { ...outbound flow choices } }
+ * { type: 'flow', brand_id, action: 'outcome', outcome: 'yes' | 'notnow' | 'notint' | '' }
  * Setting a prospect to "Signed" adds it to Partner Brands (sign_date = today) if it isn't there yet.
  */
 import { TABS, HEADERS, OUTREACH_STAGES, OUTREACH_CLOSED, STATUS, INBOUND_DONE } from './_lib/schema.js';
@@ -18,7 +20,8 @@ import { readTab, appendRows, updateRows } from './_lib/sheets.js';
 import { isDashboardAuthorized, normalizeName, nowIso, parseSellerIds, normalizeDomain } from './_lib/util.js';
 
 const PROSPECT_EDITABLE = ['outreach_status', 'outreach_owner', 'next_step', 'outreach_notes',
-  'contact_name', 'contact_title', 'contact_email', 'contact_linkedin', 'amazon_seller_id', 'amazon_brand_name'];
+  'contact_name', 'contact_title', 'contact_email', 'contact_linkedin', 'amazon_seller_id', 'amazon_brand_name',
+  'rev_amazon_30d', 'rev_dtc_monthly'];
 const PARTNER_EDITABLE = HEADERS[TABS.PARTNERS];
 const clean = (data, allowed) =>
   Object.fromEntries(Object.entries(data || {}).filter(([k]) => allowed.includes(k)).map(([k, v]) => [k, String(v ?? '').trim()]));
@@ -106,6 +109,12 @@ export default async function handler(req, res) {
       if (b.hubspot_company_id && hsManaged.length) {
         return res.status(409).json({ error: `${b.brand_name} is synced from HubSpot. Update ${hsManaged.includes('outreach_status') ? 'its stage' : 'these fields'} in HubSpot.` });
       }
+      for (const k of ['rev_amazon_30d', 'rev_dtc_monthly']) {
+        if (!(k in data)) continue;
+        const n = data[k].replace(/[$,\s]/g, '');
+        if (n && !/^\d+(\.\d+)?$/.test(n)) return res.status(400).json({ error: `"${data[k]}" isn't a dollar amount` });
+        data[k] = n ? String(Math.round(Number(n))) : '';
+      }
       let recheck = false;
       if ('amazon_seller_id' in data) {
         const raw = data.amazon_seller_id;
@@ -132,6 +141,28 @@ export default async function handler(req, res) {
         }
       }
       return res.status(200).json({ ok: true, outreach_updated: data.outreach_updated, amazon_seller_id: data.amazon_seller_id, recheck, addedPartner });
+    }
+
+    if (body.type === 'flow') {
+      const flows = await readTab(TABS.FLOWS);
+      const row = flows.rows.find(r => r.brand_id === body.brand_id);
+      const stamp = nowIso();
+      if (body.action === 'save') {
+        const d = { ...(body.data || {}) };
+        delete d.events; delete d.outcome; delete d.sample;
+        const flow = JSON.stringify(d);
+        if (flow.length > 45000) return res.status(400).json({ error: 'Flow is too large to save' });
+        if (row) await updateRows(TABS.FLOWS, flows.headers, [{ row: row._row, data: { brand_name: d.brand_name || row.brand_name, flow, updated_at: stamp } }]);
+        else await appendRows(TABS.FLOWS, flows.headers, [{ brand_id: body.brand_id, brand_name: d.brand_name || '', flow, outcome: '', events: '[]', saved_at: stamp, updated_at: stamp }]);
+        return res.status(200).json({ ok: true, saved_at: row?.saved_at || stamp });
+      }
+      if (body.action === 'outcome') {
+        if (!row) return res.status(404).json({ error: 'No outbound flow saved for this brand' });
+        const outcome = ['yes', 'notnow', 'notint'].includes(body.outcome) ? body.outcome : '';
+        await updateRows(TABS.FLOWS, flows.headers, [{ row: row._row, data: { outcome, updated_at: stamp } }]);
+        return res.status(200).json({ ok: true });
+      }
+      return res.status(400).json({ error: 'Unknown flow action' });
     }
 
     if (body.type === 'inbound') {

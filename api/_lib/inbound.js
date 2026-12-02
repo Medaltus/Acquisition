@@ -24,7 +24,9 @@ export function parseSubmission(body) {
   const entries = Object.entries(data).map(([k, v]) => [String(k), String(v ?? '').trim()]);
 
   const email = (entries.find(([, v]) => EMAIL_RE.test(v)) || [])[1] || '';
-  const brandText = (entries.find(([k, v]) => /brand|company|website/i.test(k) && v && !EMAIL_RE.test(v)) || [])[1] || '';
+  // Separate Brand Name and Website fields when the form has both; older forms have one field for either
+  const websiteText = (entries.find(([k, v]) => /website|url|\bsite\b/i.test(k) && v && !EMAIL_RE.test(v)) || [])[1] || '';
+  const brandText = (entries.find(([k, v]) => /brand|company/i.test(k) && v && !EMAIL_RE.test(v)) || [])[1] || websiteText;
   const name = (entries.find(([k, v]) => /name/i.test(k) && !/brand|company/i.test(k) && v && !EMAIL_RE.test(v)) || [])[1] || '';
   const requests = entries
     .filter(([k, v]) => /request|callback|information/i.test(k) && /^(true|on|yes)$/i.test(v))
@@ -34,13 +36,18 @@ export function parseSubmission(body) {
     submissionId: String(p.id || p._id || ''),
     formName: String(p.name || ''),
     page: String(p.pageUrl || p.publishedPath || p.pageId || ''),
-    name, email, brandText, requests,
+    name, email, brandText, websiteText, requests,
     raw: JSON.stringify(data).slice(0, 2000),
   };
 }
 
 /** The brand's likely website: what they typed if it looks like a domain, else their work email's domain. */
-export function guessWebsite({ brandText, email }) {
+export function guessWebsite({ brandText, websiteText, email }) {
+  const site = String(websiteText || '').trim();
+  if (/^(https?:\/\/)?(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(site)) {
+    const d = normalizeDomain(site);
+    if (d) return `https://${d}`;
+  }
   const typed = String(brandText || '').trim();
   if (/^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(typed)) {
     const d = normalizeDomain(typed);

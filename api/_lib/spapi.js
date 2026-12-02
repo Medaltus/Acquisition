@@ -107,14 +107,41 @@ export async function lookupCodes(codes) {
 }
 
 /** Catalog search by brand. Returns item summaries whose brand matches. */
+/**
+ * Brand names on Amazon are often shorter than the company name: "Innersense Organic Beauty" lists as
+ * "INNERSENSE". Try the full name, then the name without generic words (organic, beauty, skincare, labs...),
+ * then its first word, and stop at the first that finds listings. A hit counts when its brand field equals
+ * the name tried, or the full name starts with it.
+ */
+const GENERIC = new Set(['organic', 'organics', 'beauty', 'skincare', 'skin', 'care', 'cosmetics', 'cosmetic', 'labs', 'lab',
+  'co', 'company', 'inc', 'llc', 'naturals', 'natural', 'botanicals', 'botanics', 'official', 'usa', 'us', 'the', 'brand',
+  'brands', 'hair', 'haircare', 'wellness', 'fragrance', 'fragrances', 'perfume', 'perfumes', 'parfum', 'apothecary', 'studio', 'studios', 'by', 'and', 'nyc', 'la', 'london', 'paris']);
+export function brandNameVariants(name) {
+  const full = String(name || '').trim();
+  const parts = full.split(/\s+/).filter(Boolean);
+  const core = parts.filter(w => !GENERIC.has(w.toLowerCase().replace(/[^a-z]/g, ''))).join(' ');
+  const out = [full];
+  if (core && core.toLowerCase() !== full.toLowerCase()) out.push(core);
+  if (parts.length > 1 && parts[0].replace(/[^a-z0-9]/gi, '').length >= 5 && !GENERIC.has(parts[0].toLowerCase())) out.push(parts[0]);
+  return [...new Set(out)];
+}
 export async function searchBrand(brandName) {
-  const qs = new URLSearchParams({
-    keywords: brandName, brandNames: brandName,
-    marketplaceIds: MARKETPLACE_ID, includedData: INCLUDED, pageSize: '20',
-  });
-  const data = await sp(`/catalog/2022-04-01/items?${qs}`);
   const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  return (data.items || []).map(summarize).filter(s => norm(s.brand) === norm(brandName));
+  const fullN = norm(brandName);
+  for (const variant of brandNameVariants(brandName)) {
+    const qs = new URLSearchParams({
+      keywords: variant, brandNames: variant,
+      marketplaceIds: MARKETPLACE_ID, includedData: INCLUDED, pageSize: '20',
+    });
+    const data = await sp(`/catalog/2022-04-01/items?${qs}`);
+    const v = norm(variant);
+    const hits = (data.items || []).map(summarize).filter(s => {
+      const b = norm(s.brand);
+      return b && (b === v || b === fullN || (b.length >= 5 && fullN.startsWith(b)));
+    });
+    if (hits.length) return hits.map(h => ({ ...h, searchedAs: variant }));
+  }
+  return [];
 }
 
 /**
