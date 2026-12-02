@@ -491,8 +491,56 @@ textarea.input{resize:vertical;min-height:64px;line-height:1.5;}
 .fl-q li.done{opacity:.6;}
 .fl-mobile{display:none;}
 
+/* ── Once they reply (Inbound Flow) ── */
+.rp{margin-top:22px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px 24px;}
+.rp-hd{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap;}
+.rp-hd h2{font-family:var(--font-header);font-size:22px;font-weight:500;margin:2px 0 4px;}
+.rp-hd .when{font-family:var(--font-subheader);font-style:italic;color:var(--slate);font-size:15px;}
+.rp-hd p{max-width:640px;color:var(--muted);font-size:13px;}
+.rp-trig{display:flex;flex-direction:column;gap:6px;font-size:12px;min-width:240px;}
+.rp-trig span{padding:6px 10px;border:1px dashed var(--border);border-radius:var(--radius-sm);background:var(--bg);}
+.rp-start{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0 14px;font-size:12px;color:var(--muted);}
+.rp-start .chip{font-size:11.5px;padding:4px 10px;background:rgba(60,110,200,.10);color:#2f5fae;}
+.rp-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;position:relative;}
+.rp-step{border:1px solid var(--border);border-radius:var(--radius);padding:14px 14px 16px;background:var(--white);position:relative;font-size:12.5px;}
+.rp-step:not(:last-child)::after{content:'→';position:absolute;right:-13px;top:22px;color:var(--slate);font-size:14px;}
+.rp-step .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-family:var(--font-bold);font-size:12px;}
+.rp-step h3{font-family:var(--font-header);font-size:15px;font-weight:500;margin:8px 0 2px;}
+.rp-step .t{font-size:11px;color:var(--muted);margin-bottom:8px;min-height:16px;}
+.rp-step dt{font-family:var(--font-bold);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--slate);margin-top:8px;}
+.rp-step dd{margin:2px 0 0;line-height:1.5;}
+.rp-step.hi{border-color:var(--green-ink);background:var(--green-dim);}
+.rp-step.hi .n{background:var(--green-ink);}
+.rp-low{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;margin-top:16px;}
+.rp-box{border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;}
+.rp-box h4{font-family:var(--font-header);font-size:15px;font-weight:500;margin:0 0 2px;}
+.rp-box .sub{font-size:12px;color:var(--muted);margin-bottom:10px;}
+.rp-agenda{list-style:none;padding:0;margin:0;font-size:12.5px;}
+.rp-agenda li{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--border2);}
+.rp-agenda li .m{font-family:var(--mono);font-size:11px;color:var(--slate);padding-top:1px;}
+.rp-leave{margin-top:10px;padding:10px 12px;background:var(--bg);border-radius:var(--radius-sm);font-size:12.5px;}
+.rp-ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+.rp-rung{border-radius:var(--radius-sm);padding:12px;background:var(--green-dim);font-size:12px;line-height:1.5;}
+.rp-rung b.h{display:block;font-family:var(--font-header);font-weight:500;font-size:13.5px;margin-bottom:6px;}
+.rp-rung .k{font-family:var(--font-bold);}
+.rp-rung.opt{background:var(--bg);}
+.rp-rule{margin-top:10px;font-size:12px;color:var(--muted);}
+@media (max-width:1200px){.rp-steps{grid-template-columns:repeat(2,minmax(0,1fr));}.rp-step::after{display:none}.rp-low{grid-template-columns:1fr}.rp-ladder{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ── Grade popup ── */
+.gr[data-gid]{cursor:help;}
+#gr-pop{position:fixed;z-index:200;width:340px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 12px 32px rgba(0,31,96,.16);padding:14px 16px;font-size:12px;pointer-events:none;display:none;}
+#gr-pop h5{font-family:var(--font-header);font-size:14px;font-weight:500;margin:0 0 2px;}
+#gr-pop .mean{color:var(--muted);margin-bottom:8px;}
+#gr-pop ul{list-style:none;margin:0;padding:0;}
+#gr-pop li{display:flex;gap:8px;padding:2px 0;}
+#gr-pop li .pt{min-width:28px;text-align:right;font-family:var(--font-bold);}
+#gr-pop li.zero{color:var(--muted);} #gr-pop li.stop{color:var(--danger);}
+#gr-pop .scale{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border2);color:var(--muted);}
+#gr-pop .scale .gr{padding:1px 7px 1px 1px;font-size:10px}
+#gr-pop .scale .gr b{width:16px;height:16px;font-size:10px}
+
 .fl-tabs{display:flex;gap:6px;}
-.gp-wrap[hidden],.ob-wrap[hidden]{display:none;}
+.gp-wrap[hidden],.ob-wrap[hidden],.rp[hidden]{display:none;}
 .fl-mail{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--white);}
 .fl-mail-hd{padding:12px 16px;border-bottom:1px solid var(--border2);background:var(--bg);font-size:12px;color:var(--muted);display:grid;grid-template-columns:56px 1fr;row-gap:3px;}
 .fl-mail-hd b{color:var(--text);font-family:var(--font);font-weight:400;}
@@ -1052,6 +1100,53 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
     <div class="fl-wrap" id="fl-map-wrap">
       <div class="fl-map" id="fl-map"></div>
       <div class="fl-detail"><div class="fl-card" id="fl-step"></div><div class="fl-card" id="fl-open"></div></div>
+    </div>
+    <div class="rp" id="fl-reply-wrap">
+      <div class="rp-hd">
+        <div>
+          <div class="when">After the drip</div>
+          <h2>Once they reply</h2>
+          <p>Everything in the map above is the drip. The moment a brand replies, books a call, or steps out of the sequence another way, the drip stops and they move through these steps instead. We answer what they asked for first, then open the next channel.</p>
+        </div>
+        <div class="rp-trig"><b>What moves a brand here</b><span>They reply to any email, at any step</span><span>They book a call from a link</span><span>We reach them another way (call, LinkedIn, referral)</span></div>
+      </div>
+      <div class="rp-start">They asked for:
+        <span class="chip">3PL fulfillment</span><span class="chip">Amazon</span><span class="chip">Walmart</span><span class="chip">TikTok Shop</span><span class="chip">Target+</span><span class="chip">Shopify / DTC</span><span class="chip">Growth marketing / not sure</span>
+        <span>· their service drives steps 1–4; the ladder starts at the first channel they're missing.</span>
+      </div>
+      <div class="rp-steps">
+        <div class="rp-step"><span class="n">1</span><h3>Answer their ask</h3><div class="t">Day 0–1 after the reply</div><dl><dt>Send</dt><dd>A reply about the service they picked, with their growth and gap analysis.</dd><dt>Goal</dt><dd>Prove we listened; book a call.</dd></dl></div>
+        <div class="rp-step"><span class="n">2</span><h3>Discovery call</h3><div class="t">30 minutes · agenda below</div><dl><dt>Send</dt><dd>Pre-call email with the agenda.</dd><dt>Goal</dt><dd>Qualify them and learn what success means to them.</dd></dl></div>
+        <div class="rp-step"><span class="n">3</span><h3>Recap + proposal</h3><div class="t">Within 24 hours of the call</div><dl><dt>Send</dt><dd>Recap and a proposal for their first service, plus one line: “we noticed you're not on Amazon / Walmart.”</dd><dt>Goal</dt><dd>Win the first service; plant the gap.</dd></dl></div>
+        <div class="rp-step"><span class="n">4</span><h3>Onboard + first win</h3><div class="t">First 30–60 days</div><dl><dt>Send</dt><dd>Kickoff, setup checklist, early results report.</dd><dt>Goal</dt><dd>Deliver on what they asked for and earn trust.</dd></dl></div>
+        <div class="rp-step hi"><span class="n">5</span><h3>Open the next channel</h3><div class="t">Once the first service is working</div><dl><dt>Send</dt><dd>A growth and gap analysis for the next channel on the ladder.</dd><dt>Goal</dt><dd>Add one channel at a time, in order.</dd></dl></div>
+      </div>
+      <div class="rp-low">
+        <div class="rp-box">
+          <h4>Discovery call agenda</h4>
+          <div class="sub">Goal: confirm they're an ideal partner, learn what success looks like to them, and leave with a proposal date.</div>
+          <ol class="rp-agenda">
+            <li><span class="m">3 min</span><span><b>Intros + why they reached out.</b> Restate the service they asked about, in their words.</span></li>
+            <li><span class="m">7 min</span><span><b>Their brand today.</b> Best sellers, price points, channels, monthly volume, who runs ops and fulfillment now.</span></li>
+            <li><span class="m">5 min</span><span><b>Their goals.</b> 12-month revenue goal, what isn't working, what a win looks like.</span></li>
+            <li><span class="m">8 min</span><span><b>Their growth and gap analysis.</b> Their service first, then the channels they're missing.</span></li>
+            <li><span class="m">4 min</span><span><b>How we partner.</b> $0 retainer; we only earn when they sell.</span></li>
+            <li><span class="m">3 min</span><span><b>Next steps.</b> Data we need, who signs off, proposal date.</span></li>
+          </ol>
+          <div class="rp-leave"><b>Leave the call with:</b> a proposal date on the calendar, the decision maker named, and catalog + inventory data on the way.</div>
+        </div>
+        <div class="rp-box">
+          <h4>Expansion ladder (step 5)</h4>
+          <div class="sub">One channel at a time. Skip any they're already on.</div>
+          <div class="rp-ladder">
+            <div class="rp-rung"><b class="h">① Amazon first</b><span class="k">Why:</span> biggest audience; builds awareness and a customer base that also lifts DTC.<br><span class="k">Send:</span> search demand, top competitors' sales, who lists their products now.<br><span class="k">Goal:</span> launch on Amazon.</div>
+            <div class="rp-rung"><b class="h">② Walmart fit check</b><span class="k">Why:</span> Walmart.com is changing to compete with Amazon; less competition means more organic sales and cheaper ads.<br><span class="k">Send:</span> which top competitors already sell there. Luxury? Answer the brand-image worry with data.<br><span class="k">Goal:</span> a clear yes or no.</div>
+            <div class="rp-rung opt"><b class="h">③ Target+</b><span class="k">Why:</span> still close to invite-only, never auto-approved. We already sell there, so we can apply for them.<br><span class="k">Send:</span> fit summary and what the application needs. Never promise approval.<br><span class="k">Goal:</span> application in, if they want it.</div>
+            <div class="rp-rung opt"><b class="h">④ TikTok Shop</b><span class="k">Why:</span> creator-driven discovery for brands that want it.<br><span class="k">Send:</span> category demand on TikTok and a creator / content plan.<br><span class="k">Goal:</span> launch if it fits the brand.</div>
+          </div>
+          <div class="rp-rule">③ and ④ only if they want them, in either order. A “not now” at any step goes to the quarterly nurture.</div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1915,6 +2010,7 @@ function renderFlow() {
   FL.view = FL.view || 'map';
   $('fl-tabs').innerHTML = [['map', 'Flow map'], ['emails', 'Read the emails'], ['cases', 'Case studies']].map(([v, l]) => `<button class="${FL.view === v ? 'active' : ''}" onclick="setFlowView('${v}')">${l}</button>`).join('');
   $('fl-map-wrap').hidden = FL.view !== 'map';
+  $('fl-reply-wrap').hidden = FL.view !== 'map';
   $('fl-all-wrap').hidden = FL.view !== 'emails';
   $('fl-cases-wrap').hidden = FL.view !== 'cases';
   if (FL.view === 'emails') { renderFlowEmails(); return; }
@@ -2271,9 +2367,34 @@ const GRADES = [['A', 'Ideal'], ['B', 'Strong'], ['C', 'Nurture'], ['D', 'Not a 
 const gradeOf = p => p.grade?.grade || '';
 function gradeChip(p) {
   const g = p.grade || {};
-  if (!g.grade) return '<span class="gr gr-none">Not graded</span>';
-  return `<span class="gr gr-${g.grade}" title="${esc(g.stops?.length ? g.stops.join('; ') : g.label)}"><b>${g.grade}</b>${esc(g.label)} <span class="sc">${g.score}</span></span>`;
+  if (!g.grade) return `<span class="gr gr-none" data-gid="${esc(p.brand_id)}">Not graded</span>`;
+  return `<span class="gr gr-${g.grade}" data-gid="${esc(p.brand_id)}"><b>${g.grade}</b>${esc(g.label)} <span class="sc">${g.score}</span></span>`;
 }
+const GRADE_MEANING = {
+  A: 'Ideal partner. In our $50K–$50M range, US-based, and several gaps we can fill. Start the manual review here.',
+  B: 'Strong fit. Worth a manual review; one or two things are missing or unknown.',
+  C: 'Nurture. Some fit, but not a priority to reach out to yet.',
+  D: 'Not a fit right now. Scored under 40, or hit a hard stop (outside $50K–$50M, outside the US, or marked not a fit).',
+};
+function gradePopHtml(p) {
+  const g = p.grade || {};
+  const scale = `<div class="scale">${['A', 'B', 'C', 'D'].map(k => `<span class="gr gr-${k}"><b>${k}</b>${{ A: 'Ideal', B: 'Strong', C: 'Nurture', D: 'Not a fit' }[k]}</span><span>${{ A: '80–100', B: '60–79', C: '40–59', D: 'under 40, or a hard stop' }[k]}</span>`).join('')}</div>`;
+  if (!g.grade) return `<h5>Not graded yet</h5><div class="mean">${p.amazon_checked_at ? 'In the queue. About 10 brands are researched each hour, inbound leads first.' : 'Grades after the Amazon check finishes.'} The grade scores revenue, location, category, channel gaps, Amazon problems and catalog, out of 100.</div>${scale}`;
+  const rows = (g.reasons || []).map(r => `<li class="${r.pts ? '' : 'zero'}"><span class="pt">+${r.pts}</span><span>${esc(r.text)}</span></li>`).join('')
+    + (g.stops || []).map(x => `<li class="stop"><span class="pt">D</span><span>${esc(x)}</span></li>`).join('');
+  return `<h5>${esc(p.brand_name)}: ${g.grade} · ${esc(g.label)}, ${g.score} of 100</h5><div class="mean">${esc(GRADE_MEANING[g.grade])}</div><ul>${rows}</ul>${scale}`;
+}
+document.addEventListener('mouseover', e => {
+  const el = e.target.closest?.('.gr[data-gid]'), pop = $('gr-pop');
+  if (!pop) return;
+  if (!el) { pop.style.display = 'none'; return; }
+  const p = DATA?.prospects.find(x => x.brand_id === el.dataset.gid); if (!p) return;
+  pop.innerHTML = gradePopHtml(p); pop.style.display = 'block';
+  const r = el.getBoundingClientRect(), h = pop.offsetHeight, w = pop.offsetWidth;
+  pop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left)) + 'px';
+  pop.style.top = (r.bottom + 8 + h > window.innerHeight ? Math.max(8, r.top - h - 8) : r.bottom + 8) + 'px';
+});
+window.addEventListener('scroll', () => { const pop = $('gr-pop'); if (pop) pop.style.display = 'none'; }, true);
 function renderGradeSeg() {
   const list = stageFiltered(baseProspects());
   const n = k => list.filter(p => gradeOf(p) === k).length;
@@ -4922,5 +5043,6 @@ const startPage = location.hash.slice(1);
 if (PAGE_TITLES[startPage] || startPage === 'outbound') showPage(startPage);
 load();
 </script>
+<div id="gr-pop" role="tooltip"></div>
 </body>
 </html>
