@@ -56,17 +56,25 @@ export function appendUnique(listStr, item, sep = ' | ') {
   return parts.join(sep);
 }
 
-export async function fetchText(url, { timeout = 15000, accept = 'text/html,*/*' } = {}) {
-  try {
-    const res = await fetch(url, {
-      headers: { 'User-Agent': USER_AGENT, Accept: accept },
-      redirect: 'follow',
-      signal: AbortSignal.timeout(timeout),
-    });
-    const text = await res.text();
-    return { ok: res.ok, status: res.status, text, finalUrl: res.url || url };
-  } catch (e) {
-    return { ok: false, status: 0, text: '', finalUrl: url, error: e.message };
+export async function fetchText(url, { timeout = 15000, accept = 'text/html,*/*', retries = 2 } = {}) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch(url, {
+        headers: { 'User-Agent': USER_AGENT, Accept: accept },
+        redirect: 'follow',
+        signal: AbortSignal.timeout(timeout),
+      });
+      // Shopify and CDNs rate-limit bursts (429) or briefly refuse (503): wait and try again
+      if ((res.status === 429 || res.status === 503) && attempt < retries) {
+        const wait = Math.min(8000, (Number(res.headers.get('retry-after')) || 2 ** attempt * 1.5) * 1000);
+        await sleep(wait);
+        continue;
+      }
+      const text = await res.text();
+      return { ok: res.ok, status: res.status, text, finalUrl: res.url || url };
+    } catch (e) {
+      return { ok: false, status: 0, text: '', finalUrl: url, error: e.message };
+    }
   }
 }
 
