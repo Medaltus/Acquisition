@@ -831,6 +831,26 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
 .sp-grid h4{font-family:var(--font-header);font-size:12.5px;font-weight:500;margin:6px 0 8px}
 .sp-act{font-size:11px;color:var(--muted)}
 @media (max-width:1100px){.sp-grid{grid-template-columns:1fr}}
+
+/* ── Analysis Builder brand finder ── */
+.aud-find{position:relative;flex:1;min-width:320px;max-width:640px}
+.aud-find input{width:100%}
+.aud-pills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.aud-pills button{border:1px solid var(--border);background:var(--white);border-radius:999px;padding:4px 11px;font-size:11.5px;color:var(--navy);cursor:pointer}
+.aud-pills button:hover{background:var(--bg2)}
+.aud-pills button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.aud-pills .n{opacity:.65;margin-left:4px}
+.aud-results{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 10px 30px rgba(0,31,96,.14);max-height:420px;overflow-y:auto;z-index:40}
+.aud-res{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--border2);cursor:pointer}
+.aud-res:hover,.aud-res.hl{background:var(--bg)}
+.aud-res .nm{font-family:var(--font-header);font-size:13px}
+.aud-res .meta{font-size:11px;color:var(--muted)}
+.aud-res .right{margin-left:auto;text-align:right;white-space:nowrap}
+.aud-res-foot{padding:8px 12px;font-size:11px;color:var(--muted)}
+/* ── Prospect scan bar ── */
+.ps-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;margin-bottom:16px}
+.ps-bar .ps-msg{font-size:12px;color:var(--muted)}
+.ps-bar .ps-acts{margin-left:auto;display:flex;gap:6px}
 </style>
 </head>
 <body>
@@ -1076,8 +1096,12 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
         <div class="page-sub">Run a scan, check every data point that goes in the PDF, pick the findings, and export the two-page growth and gap analysis.</div>
       </div>
     </div>
+    <div class="aud-pills" id="aud-pills"></div>
     <div class="aud-top">
-      <select class="field" id="aud-brand" onchange="openAudit(this.value)"><option value="">Choose a brand…</option></select>
+      <div class="aud-find">
+        <input class="input" id="aud-search" type="search" autocomplete="off" placeholder="Search brands by name or website" oninput="audFindInput()" onfocus="audFindOpen()" onkeydown="audFindKey(event)">
+        <div class="aud-results" id="aud-results" hidden></div>
+      </div>
       <button class="btn btn-primary" id="aud-run" onclick="runAuditScan()" disabled>Run scan</button>
       <span class="aud-status" id="aud-status"></span>
     </div>
@@ -2332,6 +2356,7 @@ function detailHtml(p) {
   ].filter(Boolean);
   const id = esc(p.brand_id);
   return `<div class="detail-inner" onclick="event.stopPropagation()">
+    ${p.website_url ? psBarHtml(p) : ''}
     <div class="detail-grid">
       <div>
         <div class="detail-hd">Brand</div>
@@ -2625,12 +2650,118 @@ const isJsonVal = v => /^[\[{]/.test(String(v || '').trim());
 const fmtMoney = n => Number.isFinite(Number(n)) ? '$' + Number(n).toFixed(2).replace(/\.00$/, '') : '';
 const fmtGap = g => `${g > 0 ? '+' : g < 0 ? '−' : ''}${Math.abs(Math.round(g * 100))}%`;
 
+const AUDF = { q: '', pill: '', hl: 0, open: false };
+const AUD_PILLS = [
+  ['', 'All'],
+  ['scanned', 'Scanned'], ['unscanned', 'Not scanned'],
+  ...AZ.filter(a => a.key).map(a => ['az:' + a.key, a.label]),
+  ['az:', 'Amazon not checked'],
+];
+function audBrandList() {
+  return (DATA?.prospects || []).filter(p => p.website_url && p.discovery_status !== 'Not a Fit');
+}
+function audPillMatch(p, k) {
+  if (!k) return true;
+  if (k === 'scanned') return !!p.scan_completed_at;
+  if (k === 'unscanned') return !p.scan_completed_at;
+  if (k.startsWith('az:')) return (p.amazon_status || '') === k.slice(3);
+  return true;
+}
+function audMatches() {
+  const q = AUDF.q.trim().toLowerCase();
+  return audBrandList().filter(p => audPillMatch(p, AUDF.pill) &&
+      (!q || String(p.brand_name).toLowerCase().includes(q) || domainOf(p.website_url).toLowerCase().includes(q)))
+    .sort((a, b) => {
+      if (q) { const as = String(a.brand_name).toLowerCase().startsWith(q), bs = String(b.brand_name).toLowerCase().startsWith(q); if (as !== bs) return as ? -1 : 1; }
+      return String(a.brand_name).localeCompare(String(b.brand_name));
+    });
+}
 function populateAuditBrands() {
-  const sel = $('aud-brand'); if (!sel || !DATA) return;
-  const list = DATA.prospects.filter(p => p.website_url && p.discovery_status !== 'Not a Fit')
-    .sort((a, b) => a.brand_name.localeCompare(b.brand_name));
-  sel.innerHTML = '<option value="">Choose a brand…</option>' + list.map(p =>
-    `<option value="${esc(p.brand_id)}"${p.brand_id === AUD.brandId ? ' selected' : ''}>${esc(p.brand_name)}${p.amazon_status ? ' · ' + esc(azInfo(p.amazon_status).label) : ''}</option>`).join('');
+  if (!$('aud-pills') || !DATA) return;
+  const all = audBrandList();
+  $('aud-pills').innerHTML = AUD_PILLS.map(([k, l]) => {
+    const n = all.filter(p => audPillMatch(p, k)).length;
+    return n || !k ? `<button class="${AUDF.pill === k ? 'active' : ''}" onclick="audPill('${esc(k)}')">${esc(l)}<span class="n">${n.toLocaleString('en-US')}</span></button>` : '';
+  }).join('');
+  const pl = AUD_PILLS.find(([k]) => k === AUDF.pill);
+  const inPill = all.filter(p => audPillMatch(p, AUDF.pill)).length;
+  $('aud-search').placeholder = AUDF.pill ? `Search ${inPill.toLocaleString('en-US')} “${pl[1]}” brands by name or website` : `Search ${all.length.toLocaleString('en-US')} brands by name or website`;
+  const cur = AUD.brandId && all.find(p => p.brand_id === AUD.brandId);
+  if (cur && document.activeElement !== $('aud-search') && !AUDF.open) $('aud-search').value = cur.brand_name;
+  if (AUDF.open) audFindDraw();
+}
+function audPill(k) { AUDF.pill = AUDF.pill === k ? '' : k; AUDF.hl = 0; AUDF.q = ''; $('aud-search').value = ''; populateAuditBrands(); audFindOpen(); $('aud-search').focus(); }
+function audFindInput() { AUDF.q = $('aud-search').value; AUDF.hl = 0; audFindOpen(); }
+function audFindOpen() {
+  if (!AUDF.open && AUD.brandId && $('aud-search').value === (DATA?.prospects.find(p => p.brand_id === AUD.brandId)?.brand_name)) { $('aud-search').select(); AUDF.q = ''; }
+  AUDF.open = true; audFindDraw();
+}
+function audFindClose() { AUDF.open = false; $('aud-results').hidden = true; const cur = DATA?.prospects.find(p => p.brand_id === AUD.brandId); if (cur && !AUDF.q) $('aud-search').value = cur.brand_name; }
+function audFindDraw() {
+  const list = audMatches(), shown = list.slice(0, 60), box = $('aud-results');
+  AUDF.hl = Math.min(AUDF.hl, Math.max(0, shown.length - 1));
+  box.hidden = false;
+  if (!shown.length) { box.innerHTML = '<div class="aud-res-foot">No brands match. Try part of the name or the website.</div>'; return; }
+  box.innerHTML = shown.map((p, i) => `<div class="aud-res${i === AUDF.hl ? ' hl' : ''}" onmousedown="event.preventDefault();audPick('${esc(p.brand_id)}')">
+      ${brandMark(p.brand_name, p.logo_url)}
+      <div><div class="nm">${esc(p.brand_name)}</div><div class="meta">${esc(domainOf(p.website_url))}</div></div>
+      <div class="right"><span class="pill ${azInfo(p.amazon_status).cls}">${esc(azInfo(p.amazon_status).label)}</span>
+      <div class="meta" style="margin-top:3px">${p.scan_completed_at ? 'Scanned ' + esc(relTime(p.scan_completed_at)) : 'Not scanned'}</div></div></div>`).join('') +
+    (list.length > shown.length ? `<div class="aud-res-foot">Showing 60 of ${list.length.toLocaleString('en-US')}. Type more of the name to narrow it down.</div>` : `<div class="aud-res-foot">${list.length.toLocaleString('en-US')} brand${list.length === 1 ? '' : 's'}</div>`);
+}
+function audFindKey(e) {
+  const n = Math.min(60, audMatches().length);
+  if (e.key === 'ArrowDown') { e.preventDefault(); AUDF.hl = Math.min(n - 1, AUDF.hl + 1); audFindDraw(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); AUDF.hl = Math.max(0, AUDF.hl - 1); audFindDraw(); }
+  else if (e.key === 'Enter') { e.preventDefault(); const p = audMatches()[AUDF.hl]; if (p) audPick(p.brand_id); }
+  else if (e.key === 'Escape') { audFindClose(); $('aud-search').blur(); }
+}
+function audPick(id) {
+  AUDF.q = ''; AUDF.open = false; $('aud-results').hidden = true; $('aud-search').blur();
+  const p = DATA.prospects.find(x => x.brand_id === id); if (p) $('aud-search').value = p.brand_name;
+  openAudit(id);
+}
+document.addEventListener('mousedown', e => { if (AUDF.open && !e.target.closest('.aud-find') && !e.target.closest('.aud-pills')) audFindClose(); });
+
+/* Scan straight from Future Prospects */
+const PS = {};   // brand_id -> { state: {stage: ''|'run'|'done'|'err'}, msg }
+function psBarHtml(p) {
+  const id = esc(p.brand_id), run = PS[p.brand_id];
+  if (run && run.busy) {
+    return `<div class="ps-bar" id="ps-${id}"><div class="aud-steps" style="margin:0">${AUD_STAGES.map(([k, l], i) =>
+      `<div class="aud-step ${run.state[k]}"><i>${run.state[k] === 'done' ? '✓' : run.state[k] === 'err' ? '!' : i + 1}</i>${esc(l)}</div>`).join('')}</div>
+      <span class="ps-msg">${esc(run.msg || '')}</span></div>`;
+  }
+  const scanned = !!p.scan_completed_at;
+  const msg = run?.error ? `Scan stopped: ${run.error}` : scanned ? `Scanned ${relTime(p.scan_completed_at)}. The growth and gap analysis is ready to review.` : 'Not scanned yet. Start a scan if this is a brand you want to reach out to.';
+  return `<div class="ps-bar" id="ps-${id}"><span class="ps-msg"${run?.error ? ' style="color:var(--danger)"' : ''}>${esc(msg)}</span>
+    <div class="ps-acts">${scanned
+      ? `<button class="btn btn-primary btn-sm" onclick="buildAudit('${id}')">Open in Analysis Builder</button><button class="btn btn-ghost btn-sm" onclick="psScan('${id}')">Scan again</button>`
+      : `<button class="btn btn-primary btn-sm" onclick="psScan('${id}')">Start scan</button>`}</div></div>`;
+}
+function psRedraw(id) {
+  const el = $('ps-' + id), p = DATA.prospects.find(x => x.brand_id === id);
+  if (el && p) el.outerHTML = psBarHtml(p);
+}
+async function psScan(id) {
+  const p = DATA.prospects.find(x => x.brand_id === id); if (!p || PS[id]?.busy) return;
+  if (p.scan_completed_at && !confirm(`Scan ${p.brand_name} again? It replaces the current scan data, verifications and selections.`)) return;
+  const run = PS[id] = { busy: true, state: Object.fromEntries(AUD_STAGES.map(([k]) => [k, ''])), msg: '' };
+  let scanId = '';
+  try {
+    for (const [stage] of AUD_STAGES) {
+      run.state[stage] = 'run'; run.msg = stage === 'web' ? 'Web research usually takes 1–3 minutes. You can keep working.' : 'Scanning…'; psRedraw(id);
+      const r = await api('/api/audit-scan', { method: 'POST', body: JSON.stringify({ brand_id: id, stage, scan_id: scanId }) });
+      scanId = r.scan_id; run.state[stage] = 'done'; run.msg = r.summary || ''; psRedraw(id);
+    }
+    p.scan_completed_at = new Date().toISOString(); p.scan_status = 'Ready';
+    run.busy = false; psRedraw(id); populateAuditBrands();
+    toast(`${p.brand_name} scanned. Open it in the Analysis Builder to review.`);
+  } catch (e) {
+    const failed = AUD_STAGES.find(([k]) => run.state[k] === 'run');
+    if (failed) run.state[failed[0]] = 'err';
+    run.busy = false; run.error = e.message === 'unauthorized' ? 'sign in again' : e.message; psRedraw(id);
+  }
 }
 
 function buildAudit(id) { showPage('audit'); openAudit(id); }
@@ -3523,7 +3654,7 @@ function renderInbound() {
     $('inbound-table').innerHTML = `<div class="empty"><strong>${leads.length ? 'Nothing here' : 'No inbound leads yet'}</strong>${leads.length ? 'Try another filter.' : 'When someone fills out a form on medaltus.com, their brand shows up here and the scan starts on its own.'}</div>`;
   } else {
     $('inbound-table').innerHTML = `<table class="data-table plain"><thead><tr>
-        <th>Brand</th><th>Contact</th><th>Submitted</th><th>Status</th><th>Audit due</th><th>Their answers</th><th></th>
+        <th>Brand</th><th>Contact</th><th>Submitted</th><th>Source</th><th>Status</th><th>Audit due</th><th>Their answers</th><th></th>
       </tr></thead><tbody>${rows.map(p => {
         const a = ibAnswers(p);
         const got = [p.hero_products && 'Top products', p.amazon_seller_id && 'Seller ID', a.channels && 'Channels', p.est_revenue].filter(Boolean);
@@ -3532,6 +3663,7 @@ function renderInbound() {
         <td><div class="brand-cell">${brandMark(p.brand_name, p.logo_url)}<div><div class="brand-name">${esc(p.brand_name)}${/inbound-test/.test(p.lead_source) ? ' <span class="pill st-warn">Test</span>' : ''}</div>${siteLink(p.website_url)}</div></div></td>
         <td>${esc(p.contact_name) || '<span class="muted">—</span>'}${email ? `<div class="small"><a class="brand-site" href="mailto:${esc(email)}">${esc(email)}</a></div>` : ''}</td>
         <td><span class="nowrap">${relTime(p.inbound_at)}</span><div class="ib-msg">${esc(ibShortPage(p.form_message))}</div></td>
+        <td>${ibSourceCell(email)}</td>
         <td>${ibStatusCell(p)}</td>
         <td class="nowrap">${ibDueCell(p)}</td>
         <td>${got.length ? got.map(g => `<span class="chip">${esc(g)}</span>`).join('') : '<span class="muted small">None yet</span>'}</td>
@@ -3546,6 +3678,19 @@ function renderInbound() {
     ${un.map(r => `<tr><td>${esc(r.name) || '<span class="muted">—</span>'}</td><td><a class="brand-site" href="mailto:${esc(r.email)}">${esc(r.email)}</a></td>
       <td class="small">${esc(r.form_name)}${r.page ? `<div class="ib-msg">${esc(ibShortPage(r.page))}</div>` : ''}</td><td class="small">${esc(r.requests) || '—'}</td><td class="nowrap">${relTime(r.received_at)}</td></tr>`).join('')}
     </tbody></table></div></div>` : '';
+}
+
+/** Ads or organic, from the website Leads sheet (matched by email). */
+function ibSourceCell(email) {
+  const m = WS.leadSrc ? WS.leadSrc[String(email || '').trim().toLowerCase()] : null;
+  if (!m || !m.group || m.group === 'Unknown' || m.group === 'No tracker visit') return `<span class="muted small">${WS.leadSrc ? 'Not tracked' : '…'}</span>`;
+  const ads = m.group === 'Google Ads';
+  const detail = ads ? (m.campaign || 'Google Ads')
+    : m.group === 'AI assistant' ? (/chatgpt/i.test(m.source + m.referrer) ? 'ChatGPT' : 'AI assistant')
+    : m.group === 'Google organic' ? 'Google search'
+    : m.group === 'Direct' ? 'Direct visit' : m.group;
+  const where = m.landing && m.landing !== m.page ? `${m.landing} → ${m.page}` : (m.page || m.landing || '');
+  return `<span class="ws-src ${ads ? 'ads' : 'org'}">${ads ? 'Ads' : 'Organic'}</span><div class="small muted" style="margin-top:3px">${esc(detail)}</div>${where ? `<div class="ib-msg">${esc(where)}</div>` : ''}`;
 }
 
 async function ibPost(brand_id, action, extra = {}) {
@@ -4365,6 +4510,7 @@ async function wsLoad(days, quiet = false) {
   const data = await api('/api/website-data?days=' + days);
   WS.cache[days] = data;
   WS.rev = data.review; WS.src = data.spamSources; spBadge();
+  if (data.leadSources) { WS.leadSrc = data.leadSources; if ($('page-inbound')?.classList.contains('active')) renderInbound(); }
   if (days === 30) $('nb-website').textContent = data.kpi.leads;
   return data;
 }
