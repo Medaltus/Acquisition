@@ -9,7 +9,7 @@
 import { TABS, STATUS, AMAZON_STATUS } from './_lib/schema.js';
 import { readTab, updateRows, logRun } from './_lib/sheets.js';
 import { isAuthorized, nowIso, appendUnique, parseSellerIds } from './_lib/util.js';
-import { lookupCodes, searchBrand, getOffers } from './_lib/spapi.js';
+import { lookupCodes, searchBrand, filterBrandHits, getOffers } from './_lib/spapi.js';
 
 const BRANDS_PER_RUN = 5;
 const MAX_UPCS_PER_BRAND = 100;
@@ -60,7 +60,16 @@ export default async function handler(req, res) {
         // 2) Brand-name catalog search (catches listings without UPC matches and name differences)
         const searchName = b.amazon_brand_name || b.brand_name;
         let brandHits = [];
-        try { brandHits = await searchBrand(searchName); } catch (e) { notes.push(`Brand search failed: ${e.message}`); }
+        try {
+          const f = filterBrandHits(await searchBrand(searchName), {
+            siteTitles: [...new Set(rows.map(r => r.product_title).filter(Boolean))],
+            confirmedSpellings: [...byCode.values()].map(s => s.brand),
+            brandName: searchName,
+          });
+          brandHits = f.kept;
+          if (f.dropped.length) notes.push(`Left out ${f.dropped.length} same-name listing${f.dropped.length === 1 ? '' : 's'} from another company`);
+        } catch (e) { notes.push(`Brand search failed: ${e.message}`); }
+        if (!codes.length) notes.push('No UPCs on their site; matched by brand name only');
 
         // 3) Offers / Buy Box for everything found
         const items = new Map();
