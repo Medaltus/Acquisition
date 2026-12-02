@@ -35,13 +35,14 @@ const pick = (row, fields) => Object.fromEntries(fields.map(f => [f, row[f] ?? '
 export default async function handler(req, res) {
   if (!isDashboardAuthorized(req)) return res.status(401).json({ error: 'Wrong or missing dashboard password' });
   try {
-    const [partners, brands, products, contacts, inbound, cases] = await Promise.all([
+    const [partners, brands, products, contacts, inbound, cases, flows] = await Promise.all([
       readTab(TABS.PARTNERS).catch(() => ({ rows: [] })),
       readTab(TABS.BRANDS),
       readTab(TABS.PRODUCTS),
       readTab(TABS.CONTACTS).catch(() => ({ rows: [] })),
       readTab(TABS.INBOUND).catch(() => ({ rows: [] })),
       readTab(TABS.CASES).catch(() => ({ rows: [] })),
+      readTab(TABS.FLOWS).catch(() => ({ rows: [] })),
     ]);
     // Form submissions the scanner couldn't turn into a brand (personal email, no brand name), last 30 days.
     // Partner submissions and duplicates are logged too but aren't listed here.
@@ -98,6 +99,11 @@ export default async function handler(req, res) {
       prospects,
       inboundUnmatched,
       caseStudies: cases.rows.filter(c => c.case_id).map(({ _row, ...c }) => c),
+      flows: flows.rows.filter(f => f.brand_id).map(f => {
+        const parse = (v, d) => { try { return JSON.parse(v || '') ?? d; } catch { return d; } };
+        return { ...parse(f.flow, {}), brand_id: f.brand_id, brand_name: f.brand_name, outcome: f.outcome || '',
+          events: parse(f.events, []), saved_at: f.saved_at, sample: false };
+      }),
     });
   } catch (err) {
     console.error('dashboard-data error:', err);

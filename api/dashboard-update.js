@@ -10,6 +10,8 @@
  * { type: 'inbound', brand_id, action: 'case', case_id }   (case study for the follow-up email; '' clears)
  * { type: 'inbound', brand_id, action: 'website', website_url }
  * { type: 'inbound', brand_id, action: 'sent' | 'unsent', date? }
+ * { type: 'flow', brand_id, action: 'save', data: { ...outbound flow choices } }
+ * { type: 'flow', brand_id, action: 'outcome', outcome: 'yes' | 'notnow' | 'notint' | '' }
  * Setting a prospect to "Signed" adds it to Partner Brands (sign_date = today) if it isn't there yet.
  */
 import { TABS, HEADERS, OUTREACH_STAGES, OUTREACH_CLOSED, STATUS, INBOUND_DONE } from './_lib/schema.js';
@@ -139,6 +141,28 @@ export default async function handler(req, res) {
         }
       }
       return res.status(200).json({ ok: true, outreach_updated: data.outreach_updated, amazon_seller_id: data.amazon_seller_id, recheck, addedPartner });
+    }
+
+    if (body.type === 'flow') {
+      const flows = await readTab(TABS.FLOWS);
+      const row = flows.rows.find(r => r.brand_id === body.brand_id);
+      const stamp = nowIso();
+      if (body.action === 'save') {
+        const d = { ...(body.data || {}) };
+        delete d.events; delete d.outcome; delete d.sample;
+        const flow = JSON.stringify(d);
+        if (flow.length > 45000) return res.status(400).json({ error: 'Flow is too large to save' });
+        if (row) await updateRows(TABS.FLOWS, flows.headers, [{ row: row._row, data: { brand_name: d.brand_name || row.brand_name, flow, updated_at: stamp } }]);
+        else await appendRows(TABS.FLOWS, flows.headers, [{ brand_id: body.brand_id, brand_name: d.brand_name || '', flow, outcome: '', events: '[]', saved_at: stamp, updated_at: stamp }]);
+        return res.status(200).json({ ok: true, saved_at: row?.saved_at || stamp });
+      }
+      if (body.action === 'outcome') {
+        if (!row) return res.status(404).json({ error: 'No outbound flow saved for this brand' });
+        const outcome = ['yes', 'notnow', 'notint'].includes(body.outcome) ? body.outcome : '';
+        await updateRows(TABS.FLOWS, flows.headers, [{ row: row._row, data: { outcome, updated_at: stamp } }]);
+        return res.status(200).json({ ok: true });
+      }
+      return res.status(400).json({ error: 'Unknown flow action' });
     }
 
     if (body.type === 'inbound') {

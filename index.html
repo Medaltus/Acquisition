@@ -1498,6 +1498,7 @@ async function load(manual = false) {
     buildProspectFilters();
     renderAll();
     populateAuditBrands();
+    if (Array.isArray(DATA.flows)) oxMigrateLocal();
     if ($('page-website').classList.contains('active')) renderWebsite(true); else wsLoad(30, !manual).then(() => { if ($('page-spam').classList.contains('active')) renderSpam(); }).catch(() => {});
     if (manual) toast('Refreshed');
   } catch (e) {
@@ -2431,7 +2432,7 @@ const GRADE_MEANING = {
 function gradePopHtml(p) {
   const g = p.grade || {};
   const scale = `<div class="scale">${['A', 'B', 'C', 'D'].map(k => `<span class="gr gr-${k}"><b>${k}</b>${{ A: 'Ideal', B: 'Strong', C: 'Nurture', D: 'Not a fit' }[k]}</span><span>${{ A: '80–100', B: '60–79', C: '40–59', D: 'under 40, or a hard stop' }[k]}</span>`).join('')}</div>`;
-  if (!g.grade) return `<h5>Not graded yet</h5><div class="mean">${p.amazon_checked_at ? 'In the queue. About 10 brands are researched each hour, inbound leads first.' : 'Grades after the Amazon check finishes.'} The grade scores revenue, location, category, channel gaps, Amazon problems and catalog, out of 100.</div>${scale}`;
+  if (!g.grade) return `<h5>Not graded yet</h5><div class="mean">${p.amazon_checked_at ? 'In the queue. About 50 brands are researched each hour, inbound leads first.' : 'Grades after the Amazon check finishes.'} The grade scores revenue, location, category, channel gaps, Amazon problems and catalog, out of 100.</div>${scale}`;
   const rows = (g.reasons || []).map(r => `<li class="${r.pts ? '' : 'zero'}"><span class="pt">+${r.pts}</span><span>${esc(r.text)}</span></li>`).join('')
     + (g.stops || []).map(x => `<li class="stop"><span class="pt">D</span><span>${esc(x)}</span></li>`).join('');
   return `<h5>${esc(p.brand_name)}: ${g.grade} · ${esc(g.label)}, ${g.score} of 100</h5><div class="mean">${esc(GRADE_MEANING[g.grade])}</div><ul>${rows}</ul>${scale}`;
@@ -2625,7 +2626,7 @@ function drawerOverview(p) {
   const why = g.grade ? `<div class="dw-card"><h3>Why they're ${/^[AE]/.test(g.grade) ? 'an' : 'a'} ${g.grade} <span class="r">${esc(g.label)} · hover any grade to see this</span></h3><div class="dw-why">
       ${(g.reasons || []).map(x => `<div class="${x.pts ? '' : 'zero'}"><span class="pt">+${x.pts}</span><span>${esc(x.text)}</span></div>`).join('')}
       ${(g.stops || []).map(x => `<div class="stop"><span class="pt">D</span><span>${esc(x)}</span></div>`).join('')}</div></div>`
-    : `<div class="dw-card"><h3>Grade</h3><div class="small muted">${p.amazon_checked_at ? 'In the queue. About 10 brands are researched each hour, inbound leads first.' : 'Grades after the Amazon check finishes.'}</div></div>`;
+    : `<div class="dw-card"><h3>Grade</h3><div class="small muted">${p.amazon_checked_at ? 'In the queue. About 50 brands are researched each hour, inbound leads first.' : 'Grades after the Amazon check finishes.'}</div></div>`;
   const srcLink = v => { const m = String(v || '').match(/^(.*?)\s*(https?:\/\/\S+)?$/); const u = m && m[2] ? safeUrl(m[2]) : ''; return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(m[1] || domainOf(u))}</a>` : esc(v); };
   const visits = p.monthly_visits ? `${Number(p.monthly_visits).toLocaleString('en-US')} visits/month × 2% × ${fmtMoney(p.avg_price)}` : 'No traffic data';
   const addr = addressText(p), asrc = /^https?:\/\//i.test(p.address_source || '') ? safeUrl(p.address_source) : '';
@@ -4394,12 +4395,30 @@ function oxSamples() {
     return rec;
   });
 }
+/** Saved flows live in the Google Sheet ("Outbound Flows" tab), loaded with the dashboard data. */
+const oxSaved = () => Object.fromEntries((DATA?.flows || []).map(f => [f.brand_id, f]));
 function oxRecords() {
-  const saved = oxLS('obx-flows', {}), outs = oxLS('obx-outcomes', {});
   const list = oxShowSamples() ? oxSamples() : [];
   const map = new Map(list.map(r => [r.brand_id, r]));
-  Object.values(saved).forEach(r => map.set(r.brand_id, { ...r, events: r.events || [] }));
-  return [...map.values()].map(r => outs[r.brand_id] ? { ...r, outcome: outs[r.brand_id] } : r);
+  (DATA?.flows || []).forEach(r => map.set(r.brand_id, { ...r, events: r.events || [] }));
+  return [...map.values()];
+}
+/** One-time move of flows saved in this browser (before they went to the sheet). */
+async function oxMigrateLocal() {
+  const local = oxLS('obx-flows', {}), outs = oxLS('obx-outcomes', {});
+  const ids = Object.keys(local).filter(id => !(DATA?.flows || []).some(f => f.brand_id === id));
+  if (!ids.length) return;
+  let moved = 0;
+  for (const id of ids) {
+    try {
+      await api('/api/dashboard-update', { method: 'POST', body: JSON.stringify({ type: 'flow', brand_id: id, action: 'save', data: local[id] }) });
+      if (outs[id]) await api('/api/dashboard-update', { method: 'POST', body: JSON.stringify({ type: 'flow', brand_id: id, action: 'outcome', outcome: outs[id] }) });
+      (DATA.flows ||= []).push({ ...local[id], outcome: outs[id] || '', events: [], sample: false });
+      delete local[id]; moved++;
+    } catch (e) { break; }
+  }
+  oxSave('obx-flows', local);
+  if (moved) { toast(`Moved ${moved} saved flow${moved === 1 ? '' : 's'} from this browser to the sheet`); renderOLeads(); renderProspects(); }
 }
 function oxStatus(r) {
   if (r.outcome) return r.outcome;
@@ -4440,14 +4459,16 @@ function oxTimeline(r) {
 
 /* ── Outbound Leads page ── */
 function oxBanner() {
-  return `<b>Preview.</b> Flows you set up save in this browser, and the sends, opens and replies shown are sample data until the HubSpot sequence and sync are connected.
+  return `<b>Preview.</b> Flows you set up save to the Google Sheet (Outbound Flows tab). Nothing sends yet, so sends, opens and replies only show for the sample brands until sending is connected.
     <label class="toggle"><input type="checkbox" ${oxShowSamples() ? 'checked' : ''} onchange="oxSave('obx-samples',this.checked);renderOLeads();renderProspects?.()"> Show sample activity</label>`;
 }
 function setOxSeg(k) { OX.seg = k; renderOLeads(); }
 function oxSetOutcome(id, v) {
-  const o = oxLS('obx-outcomes', {}); if (v) o[id] = v; else delete o[id]; oxSave('obx-outcomes', o);
-  if (v === 'yes') toast('Moves to the inbound flow: analysis due in 2 business days');
-  renderOLeads(); if (DATA) renderProspects();
+  const f = (DATA?.flows || []).find(x => x.brand_id === id);
+  if (!f) { toast('Sample brands can’t be marked', true); return; }
+  api('/api/dashboard-update', { method: 'POST', body: JSON.stringify({ type: 'flow', brand_id: id, action: 'outcome', outcome: v }) })
+    .then(() => { f.outcome = v; if (v === 'yes') toast('Moves to the inbound flow: analysis due in 2 business days'); renderOLeads(); if (DATA) renderProspects(); })
+    .catch(e => { if (e.message !== 'unauthorized') toast(e.message, true); });
 }
 function renderOLeads() {
   if (!$('ox-table')) return;
@@ -4525,7 +4546,7 @@ function oxSuggestE1(p) {
 function oxNextBizDay() { const d = new Date(); d.setDate(d.getDate() + 1); while ([0, 6].includes(d.getDay())) d.setDate(d.getDate() + 1); return oxIso(d); }
 function oxOpenSetup(id) {
   const p = (DATA?.prospects || []).find(x => x.brand_id === id);
-  const saved = oxLS('obx-flows', {})[id], rec = oxFor(id);
+  const saved = oxSaved()[id], rec = oxFor(id);
   const name = p?.brand_name || rec?.brand_name || 'Solace Botanica';
   const sug = oxSuggestE1(p);
   OX.draft = saved ? JSON.parse(JSON.stringify(saved)) : {
@@ -4603,11 +4624,17 @@ function oxRenderPreview() {
       .map(([k, v]) => `<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join('')}</table>
     <div class="small muted" style="margin-top:6px">The HubSpot sequence holds one step per touch, and each template is just these tokens, so every brand gets its own flow from one sequence.</div></details>`;
 }
-function oxSaveFlow() {
-  const d = OX.draft, flows = oxLS('obx-flows', {});
-  const { sug, locked, ...rec } = d; flows[d.brand_id] = { ...rec, events: [], sample: false, saved_at: new Date().toISOString() };
-  oxSave('obx-flows', flows); closeModal('ox-modal'); toast(`Flow saved for ${d.brand_name}`);
-  renderOLeads(); if (DATA) renderProspects();
+async function oxSaveFlow() {
+  const d = OX.draft;
+  const { sug, locked, events, outcome, sample, ...rec } = d;
+  try {
+    const r = await api('/api/dashboard-update', { method: 'POST', body: JSON.stringify({ type: 'flow', brand_id: d.brand_id, action: 'save', data: rec }) });
+    const flows = (DATA.flows ||= []), cur = flows.find(f => f.brand_id === d.brand_id);
+    const next = { ...rec, events: cur?.events || [], outcome: cur?.outcome || '', sample: false, saved_at: r.saved_at };
+    if (cur) Object.assign(cur, next); else flows.push(next);
+    closeModal('ox-modal'); toast(`Flow saved for ${d.brand_name}`);
+    renderOLeads(); renderProspects();
+  } catch (e) { if (e.message !== 'unauthorized') toast(e.message, true); }
 }
 
 function oxBadge() { const n = oxRecords().filter(r => oxStatus(r) === 'replied').length; if ($('nb-oleads')) $('nb-oleads').textContent = n; }

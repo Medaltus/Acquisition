@@ -19,6 +19,9 @@ const PRICE_FLAG = 0.10;               // note a Buy Box 10%+ above or below the
 const TIME_BUDGET_MS = 250000;
 
 const READY = [STATUS.PRODUCTS_SCANNED, STATUS.PRODUCTS_PARTIAL, STATUS.NO_PRODUCTS];
+// Brand-name search learned shorter Amazon brand names on this date ("Innersense Organic Beauty" -> "INNERSENSE").
+// "Not on Amazon" results from before it are re-checked first.
+const NAME_SEARCH_FIXED = Date.parse('2026-12-03T00:00:00Z');
 
 function median(nums) {
   const a = nums.filter(n => Number.isFinite(n)).sort((x, y) => x - y);
@@ -41,8 +44,10 @@ export default async function handler(req, res) {
       ? brands.rows.filter(b => b.brand_id === req.query.brand_id)
       : brands.rows.filter(b => READY.includes(b.discovery_status) && (
           !b.amazon_checked_at ||
-          (b.amazon_status === AMAZON_STATUS.NOT_ON_AMAZON && Date.parse(b.amazon_checked_at) < recheckBefore)
-        )).slice(0, BRANDS_PER_RUN);
+          (b.amazon_status === AMAZON_STATUS.NOT_ON_AMAZON && Date.parse(b.amazon_checked_at) < Math.max(recheckBefore, NAME_SEARCH_FIXED))
+        )).sort((x, y) => (x.amazon_checked_at ? 1 : 0) - (y.amazon_checked_at ? 1 : 0)
+          || (y.amazon_status === AMAZON_STATUS.NOT_ON_AMAZON) - (x.amazon_status === AMAZON_STATUS.NOT_ON_AMAZON))
+        .slice(0, BRANDS_PER_RUN);
 
     for (const b of queue) {
       if (Date.now() > deadline - 40000) break;
@@ -70,6 +75,8 @@ export default async function handler(req, res) {
           if (f.dropped.length) notes.push(`Left out ${f.dropped.length} same-name listing${f.dropped.length === 1 ? '' : 's'} from another company`);
         } catch (e) { notes.push(`Brand search failed: ${e.message}`); }
         if (!codes.length) notes.push('No UPCs on their site; matched by brand name only');
+        const searchedAs = brandHits[0]?.searchedAs;
+        if (searchedAs && searchedAs !== searchName) notes.push(`Found on Amazon under "${brandHits[0].brand}"`);
 
         // 3) Offers / Buy Box for everything found
         const items = new Map();
@@ -123,7 +130,7 @@ export default async function handler(req, res) {
         }
         else status = maxSellers >= 2 ? AMAZON_STATUS.MULTIPLE : AMAZON_STATUS.ONE;
 
-        if (!codes.length) notes.push('No UPCs: result based on brand-name search only');
+        if (!codes.length && !asins.length) notes.push('No UPCs on their site and nothing found under their name. Check Amazon by hand before calling them not on Amazon');
         if (asins.length && !byCode.size) notes.push('Found by brand search only; verify listings belong to this brand');
         if (medianGap !== null && Math.abs(medianGap) >= PRICE_FLAG) notes.push(`Amazon priced ${pct(medianGap)} vs site`);
         if (offerList.some(o => o.medaltusSells)) notes.push('A Medaltus account already sells this brand');

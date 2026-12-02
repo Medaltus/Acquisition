@@ -130,7 +130,7 @@
     },
     {
       "path": "/api/grade-brands",
-      "schedule": "10 * * * *"
+      "schedule": "10,40 * * * *"
     }
   ]
 }

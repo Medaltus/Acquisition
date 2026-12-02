@@ -1,7 +1,7 @@
 /**
  * api/grade-brands.js
  *
- * Hourly. Gathers what the prospect grade needs, for brands that have finished the Amazon check
+ * Twice an hour, 25 brands a run. Gathers what the prospect grade needs, for brands that have finished the Amazon check
  * (inbound leads first, then brands found at the most retailers):
  *   1. Business address: read from the brand's own footer, contact and policy pages.
  *   2. Revenue: a published revenue estimate if one exists, and monthly website visits, which become
@@ -17,7 +17,7 @@ import { askClaude, parseJson } from './_lib/claude.js';
 import { CONVERSION_RATE } from './_lib/grade.js';
 import { isAuthorized, fetchText, htmlToText, nowIso, mapLimit } from './_lib/util.js';
 
-const BATCH_SIZE = 10;
+const BATCH_SIZE = 25;
 const TIME_BUDGET_MS = 240000;
 const MODEL = (process.env.GRADE_MODEL || 'claude-haiku-5-5').trim();
 const READY = [STATUS.PRODUCTS_SCANNED, STATUS.PRODUCTS_PARTIAL, STATUS.NO_PRODUCTS];
@@ -110,7 +110,7 @@ export default async function handler(req, res) {
         .sort((x, y) => (y.inbound_at ? 1 : 0) - (x.inbound_at ? 1 : 0) || (Number(y.source_count) || 0) - (Number(x.source_count) || 0))
         .slice(0, BATCH_SIZE);
 
-    const { results } = await mapLimit(queue, 3, async b => {
+    const { results } = await mapLimit(queue, 5, async b => {
       const data = { grade_checked_at: nowIso() };
       const notes = [];
       try {

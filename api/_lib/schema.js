@@ -22,6 +22,7 @@ export const TABS = {
   SETTINGS: 'Settings',
   RANKS: 'Rank Snapshots',
   CASES: 'Case Studies',
+  FLOWS: 'Outbound Flows',
 };
 
 export const HEADERS = {
@@ -109,6 +110,9 @@ export const HEADERS = {
     'case_id', 'status', 'title', 'category', 'brand_size', 'channels', 'topics', 'headline',
     'email_summary', 'full_story_url', 'updated_at',
   ],
+  // One row per brand set up for outbound outreach on the dashboard. flow = the choices made in Set up outreach (JSON),
+  // events = sends, opens and replies once sending is connected (JSON), outcome = yes | notnow | notint.
+  [TABS.FLOWS]: ['brand_id', 'brand_name', 'flow', 'outcome', 'events', 'saved_at', 'updated_at'],
   // Scanner-managed secrets and connection state (values encrypted). Don't edit by hand.
   [TABS.SETTINGS]: ['key', 'value', 'updated_at'],
   [TABS.INBOUND]: [
