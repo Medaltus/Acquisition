@@ -13,7 +13,7 @@ export const LIMITS = {
   MAX_PRODUCT_PAGES: 300,     // product pages fetched for barcode lookups / non-Shopify scraping
   SHOPIFY_PAGES: 4,           // x 250 products
   CONCURRENCY: 3,
-  POLITE_DELAY_MS: 250,
+  POLITE_DELAY_MS: 400,
 };
 
 const GTIN_KEYS = ['gtin', 'gtin12', 'gtin13', 'gtin14', 'gtin8'];
@@ -116,9 +116,10 @@ async function fillShopifyBarcodes(origin, rows, deadline) {
     const variants = rows.filter(r => r._handle === handle && !r.upc);
     if (!variants.length) return;
 
-    // 1) per-product JSON
+    // 1) per-product JSON (falls back to the storefront's cached .js endpoint when .json is refused)
     const pj = await fetchJson(`${origin}/products/${handle}.json`);
-    for (const v of pj?.product?.variants || []) {
+    const pjs = pj?.product ? null : await fetchJson(`${origin}/products/${handle}.js`);
+    for (const v of pj?.product?.variants || pjs?.variants || []) {
       const g = cleanGtin(v.barcode);
       const row = variants.find(r => r._variantId === String(v.id));
       if (g && row && !row.upc) { row.upc = g; row.upc_source = 'product.json'; }

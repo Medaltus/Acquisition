@@ -117,6 +117,34 @@ export async function searchBrand(brandName) {
   return (data.items || []).map(summarize).filter(s => norm(s.brand) === norm(brandName));
 }
 
+/**
+ * Brand-name search matches any listing whose brand field equals the name, so a common word ("Mantle", "Glow")
+ * pulls in other companies' products. Keep a brand-search hit only when it is plausibly this brand:
+ *  - it sits in a beauty / personal care category (or has no category), AND
+ *  - its title shares a word with a product on the brand's website, or its brand spelling matches a listing
+ *    already matched to the brand's own UPCs (and it has a beauty category to show for it).
+ * Returns { kept, dropped }.
+ */
+const STOP = new Set(['the', 'and', 'for', 'with', 'set', 'kit', 'pack', 'duo', 'trio', 'mini', 'size', 'travel', 'new', 'gift', 'box', 'bundle', 'edition', 'limited', 'from', 'your', 'this', 'that', 'pcs', 'piece']);
+const BEAUTY_GROUP = /beauty|personal care|health|household|cosmetic|skin|hair|fragrance|baby|grocery|drugstore|premium/i;
+const words = t => String(t || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !STOP.has(w) && !/^\d+$/.test(w));
+export function filterBrandHits(hits, { siteTitles = [], confirmedSpellings = [], brandName = '' } = {}) {
+  const norm = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const confirmed = new Set(confirmedSpellings.map(norm).filter(Boolean));
+  const brandWords = new Set(words(brandName));
+  const siteWords = new Set(siteTitles.flatMap(words).filter(w => !brandWords.has(w)));
+  const kept = [], dropped = [];
+  for (const h of hits) {
+    const group = String(h.salesRank || '').replace(/^#[\d,]+ in /, '');
+    const beautyCat = !group || BEAUTY_GROUP.test(group);
+    const overlap = !siteWords.size || words(h.title).some(w => siteWords.has(w));
+    const sameAsUpc = confirmed.size > 0 && confirmed.has(norm(h.brand)) && !!group;
+    if (beautyCat && (overlap || sameAsUpc)) kept.push(h);
+    else dropped.push({ ...h, why: !beautyCat ? `category: ${group}` : 'no product name in common with their site' });
+  }
+  return { kept, dropped };
+}
+
 /** Offers for up to 20 ASINs per call (rate limit ~1 call / 10s). Returns Map(asin -> offer summary). */
 export async function getOffers(asins) {
   const out = new Map();

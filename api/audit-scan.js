@@ -10,7 +10,7 @@
 import { TABS, AUDIT_STAGES } from './_lib/schema.js';
 import { readTab, appendRows, updateRows } from './_lib/sheets.js';
 import { isAuthorized, isDashboardAuthorized, nowIso, cleanGtin, parseSellerIds } from './_lib/util.js';
-import { lookupCodes, searchBrand, getOfferDetails, getCatalogDetails, getSellerNames } from './_lib/spapi.js';
+import { lookupCodes, searchBrand, filterBrandHits, getOfferDetails, getCatalogDetails, getSellerNames } from './_lib/spapi.js';
 import { askClaude, parseJson } from './_lib/claude.js';
 import { helium10Ready } from './_lib/helium10.js';
 import { scanVisibility, snapshotRows, PAGE1_RANK } from './_lib/cerebro.js';
@@ -79,9 +79,19 @@ async function stageAmazon(ctx) {
   const codes = [...new Set([...heroUpcs, ...upcVariants.keys()])].filter(c => c.length === 12 || c.length === 13).slice(0, 100);
   const byCode = codes.length ? await lookupCodes(codes) : new Map();
 
-  let brandHits = [];
-  try { brandHits = await searchBrand(brand.amazon_brand_name || brand.brand_name); }
-  catch (e) { notes.push(`Brand search failed: ${e.message}`); }
+  // Brand-name search, kept only where the listing is plausibly this brand (see filterBrandHits)
+  let brandHits = [], droppedHits = [];
+  try {
+    const raw = await searchBrand(brand.amazon_brand_name || brand.brand_name);
+    const f = filterBrandHits(raw, {
+      siteTitles: [...titles],
+      confirmedSpellings: [...byCode.values()].map(s => s.brand),
+      brandName: brand.amazon_brand_name || brand.brand_name,
+    });
+    brandHits = f.kept; droppedHits = f.dropped;
+  } catch (e) { notes.push(`Brand search failed: ${e.message}`); }
+  if (droppedHits.length) notes.push(`Left out ${droppedHits.length} Amazon listing${droppedHits.length === 1 ? '' : 's'} under the same brand name that don't look like this brand's products (e.g. ${droppedHits[0].title.slice(0, 60)}).`);
+  if (!codes.length) notes.push("Their website doesn't list UPCs, so products couldn't be matched to Amazon by barcode. Amazon listings below come from a brand-name search only. Check them, or add the brand's UPCs.");
 
   const all = new Map();
   for (const s of byCode.values()) all.set(s.asin, { ...s, via: 'upc' });
@@ -96,8 +106,15 @@ async function stageAmazon(ctx) {
     ...namedHeroAsins,
   ])];
 
-  rows.push(dp(ctx, 'Listing control', 'amazon.asin_count', 'Amazon listings found for the brand', all.size,
-    { source: 'Amazon SP-API (UPC lookup + brand search)', notes: `${byCode.size} by UPC, ${all.size - byCode.size} by brand search` }));
+  rows.push(dp(ctx, 'Listing control', 'amazon.asin_count', 'Amazon listings found for the brand', all.size, {
+    source: 'Amazon SP-API (UPC lookup + brand search)',
+    confidence: !byCode.size && all.size ? 'Needs check' : 'High',
+    notes: [
+      `${byCode.size} by UPC, ${all.size - byCode.size} by brand search`,
+      !codes.length ? 'no UPCs on their site' : '',
+      droppedHits.length ? `${droppedHits.length} same-name listings left out as a different company's products` : '',
+    ].filter(Boolean).join('; '),
+  }));
 
   // Missing products (unique UPCs from the site with no Amazon listing)
   const siteCodes = [...upcVariants.keys()];

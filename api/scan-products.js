@@ -4,10 +4,10 @@
  * Every 2 hours. For "Enriched" brands: pulls the DTC product catalog and UPCs into "Products",
  * then writes product_count, upc_coverage, and status back to "Brands".
  * Manual: /api/scan-products?key=<CRON_SECRET>&brand_id=<id>
- * To rescan a brand: delete its rows in Products, set discovery_status back to "Enriched".
+ * To rescan one brand: /api/scan-products?brand_id=<id>&rescan=1 (replaces its Products rows).
  */
 import { TABS, STATUS } from './_lib/schema.js';
-import { readTab, appendRows, updateRows, logRun } from './_lib/sheets.js';
+import { readTab, appendRows, updateRows, logRun, deleteRows } from './_lib/sheets.js';
 import { isAuthorized, nowIso } from './_lib/util.js';
 import { scanCatalog } from './_lib/products.js';
 
@@ -32,8 +32,15 @@ export default async function handler(req, res) {
       if (Date.now() > deadline - 30000) break;        // leave time to write results
       try {
         if (alreadyScanned.has(b.brand_id)) {
-          errors.push(`${b.brand_name}: already has Products rows, skipped (delete them to rescan)`);
-          continue;
+          // ?brand_id=<id>&rescan=1 replaces the brand's saved products (e.g. when barcodes were missed)
+          if (!(req.query?.brand_id && req.query?.rescan === '1')) {
+            errors.push(`${b.brand_name}: already has Products rows, skipped (add &rescan=1 to replace them)`);
+            continue;
+          }
+          const fresh = await readTab(TABS.PRODUCTS);
+          await deleteRows(TABS.PRODUCTS, fresh.rows.filter(p => p.brand_id === b.brand_id).map(p => p._row));
+          const after = await readTab(TABS.PRODUCTS);
+          products.headers = after.headers;
         }
         const origin = new URL(b.website_url).origin;
         const { rows, method, partial } = await scanCatalog(origin, deadline - 30000);
