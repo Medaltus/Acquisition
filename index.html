@@ -539,6 +539,57 @@ textarea.input{resize:vertical;min-height:64px;line-height:1.5;}
 #gr-pop .scale .gr{padding:1px 7px 1px 1px;font-size:10px}
 #gr-pop .scale .gr b{width:16px;height:16px;font-size:10px}
 
+/* ── Prospect side panel ── */
+:root{--dw:760px}
+.dw{position:fixed;top:0;right:0;bottom:0;width:min(var(--dw),100vw);background:var(--white);border-left:1px solid var(--border);box-shadow:-12px 0 32px rgba(0,31,96,.10);z-index:60;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .18s ease;}
+.dw.open{transform:none}
+body.dw-open .main{padding-right:var(--dw)}
+@media (max-width:1400px){body.dw-open .main{padding-right:0}}
+.dw-scroll{overflow-y:auto;flex:1;min-height:0}
+.dw-hd{padding:20px 24px 0;position:sticky;top:0;background:var(--white);z-index:2;border-bottom:1px solid var(--border)}
+.dw-top{display:flex;gap:14px;align-items:flex-start}
+.dw-top .brand-mark{width:48px;height:48px;font-size:18px;flex-shrink:0}
+.dw-name{font-family:var(--font-header);font-size:22px;font-weight:500;line-height:1.2;background:none;border:none;padding:0;color:var(--navy);cursor:default;text-align:left}
+button.dw-name{cursor:pointer}button.dw-name:hover{text-decoration:underline;text-underline-offset:3px}
+.dw-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--muted)}
+.dw-meta .chip{margin:0}
+.dw-x{margin-left:auto;border:1px solid var(--border);background:var(--white);border-radius:8px;width:30px;height:30px;font-size:16px;color:var(--muted);cursor:pointer;flex-shrink:0}
+.dw-act{display:flex;gap:8px;align-items:center;margin:14px 0 12px;flex-wrap:wrap}
+.dw-act .grow{flex:1}
+.dw-act .outreach-select{min-width:150px}
+.dw-hd .ps-bar{margin:0 0 12px}
+.dw-next{display:flex;gap:10px;align-items:center;background:var(--bg);border-radius:var(--radius);padding:9px 12px;margin-bottom:12px;font-size:12.5px}
+.dw-next .lbl{font-family:var(--font-bold);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--slate)}
+.dw-next .ox-dots{margin-left:auto}
+.dw-tabs{display:flex;gap:2px}
+.dw-tabs button{border:none;background:none;padding:10px 12px;font-size:12.5px;font-family:var(--font-header);color:var(--muted);border-bottom:2px solid transparent;cursor:pointer}
+.dw-tabs button.on{color:var(--navy);border-bottom-color:var(--navy)}
+.dw-tabs .n{font-size:10.5px;background:var(--bg2);border-radius:8px;padding:0 6px;margin-left:4px}
+.dw-body{padding:20px 24px 40px;display:flex;flex-direction:column;gap:16px}
+.dw-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dw-kpi{border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px}
+.dw-kpi .l{font-family:var(--font-bold);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--slate)}
+.dw-kpi .v{font-family:var(--font-header);font-size:22px;font-weight:500;margin:4px 0 2px}
+.dw-kpi .v small{font-size:13px;color:var(--muted)}
+.dw-kpi .s{font-size:11.5px;color:var(--muted)}
+.dw-card{border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.dw-card h3{font-family:var(--font-header);font-size:14px;font-weight:500;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.dw-card h3 .r{margin-left:auto;font-family:var(--font);font-size:11.5px;color:var(--muted)}
+.dw-ch{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.dw-chn{border-radius:var(--radius-sm);padding:10px;font-size:12px;border:1px solid var(--border2)}
+.dw-chn b{display:block;font-family:var(--font-header);font-weight:500;font-size:12.5px;margin-bottom:4px}
+.dw-chn.gap{background:var(--green-dim);border-color:transparent}
+.dw-chn span{font-size:11px;color:var(--muted)}
+.dw-why{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;font-size:12.5px}
+.dw-why div{display:flex;gap:8px}.dw-why .pt{min-width:28px;text-align:right;font-family:var(--font-bold)}
+.dw-why .zero{color:var(--muted)}.dw-why .stop{color:var(--danger)}
+.dw-two{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+.dw-card .kv{grid-template-columns:120px 1fr}
+.dw-card .products-box{margin:0}
+@media (max-width:760px){.dw-kpis,.dw-ch,.dw-two,.dw-why{grid-template-columns:1fr}.dw-hd,.dw-body{padding-left:16px;padding-right:16px}}
+tr.row.open td{background:var(--navy-dim)}
+.dw .products-box{overflow-x:auto}
+
 .fl-tabs{display:flex;gap:6px;}
 .gp-wrap[hidden],.ob-wrap[hidden],.rp[hidden]{display:none;}
 .fl-mail{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--white);}
@@ -1365,7 +1416,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
 /* ───────────── State ───────────── */
 const KEY_STORE = 'medaltus_portfolio_key';
 let DATA = null;
-const UI = { currentRows: [], retiredRows: [], stage: '', az: '', grade: '', shown: 60, open: null, productCache: {}, missingOnly: {}, currentSort: 'sign_date' };
+const UI = { currentRows: [], retiredRows: [], stage: '', az: '', grade: '', shown: 60, open: null, productCache: {}, missingOnly: {}, dtab: 'ov', currentSort: 'sign_date' };
 const PAGE_TITLES = { plan: 'Growth Plan', current: 'Current Brands', retired: 'Retired Brands', inbound: 'Inbound Leads', flow: 'Inbound Flow', oflow: 'Outbound Flow', oleads: 'Outbound Leads', prospects: 'Future Prospects', audit: 'Analysis Builder', website: 'Website', spam: 'Spam review' };
 
 // rank = order for "Sort: best fit" (best prospects first)
@@ -1461,6 +1512,7 @@ function renderAll() { if ($('page-plan').classList.contains('active')) renderGr
 function showPage(page) {
   if (page === 'outbound') { GP.view = 'outbound'; page = 'plan'; }   // old Outbound Math links
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
+  if (page !== 'prospects' && UI.open) { UI.open = null; document.body.classList.remove('dw-open'); $('dw')?.classList.remove('open'); }
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
   $('topbar-title').textContent = PAGE_TITLES[page];
   history.replaceState(null, '', '#' + page);
@@ -2486,7 +2538,7 @@ function renderProspects() {
   $('prospect-table').innerHTML = `<table class="data-table"><thead><tr>
       <th>Brand</th><th>Grade</th><th>Category</th><th>Found at</th><th>Amazon</th><th>Products</th><th>Outreach</th><th>Outbound flow</th><th>Updated</th>
     </tr></thead><tbody>${page.map(p => `
-    <tr class="row${UI.open === p.brand_id ? ' open' : ''}" onclick="toggleDetail('${esc(p.brand_id)}')" tabindex="0" onkeydown="if(event.key==='Enter')toggleDetail('${esc(p.brand_id)}')">
+    <tr class="row${UI.open === p.brand_id ? ' open' : ''}" onclick="openDrawer('${esc(p.brand_id)}')" tabindex="0" onkeydown="if(event.key==='Enter')openDrawer('${esc(p.brand_id)}')">
       <td><div class="brand-cell">${brandMark(p.brand_name, p.logo_url)}<div>${p.scan_completed_at
         ? `<button class="brand-name brand-btn" title="Open scorecard" onclick="event.stopPropagation();openScorecard('${esc(p.brand_id)}')">${esc(p.brand_name)}</button><span class="sc-chip">Scorecard</span>`
         : `<div class="brand-name">${esc(p.brand_name)}</div>`}${p.warm_intros ? `<span class="warm-chip" title="${esc(p.warm_intros)}">Warm intro</span>` : ''}${siteLink(p.website_url)}</div></div></td>
@@ -2499,86 +2551,144 @@ function renderProspects() {
       <td class="nowrap">${oxCell(p)}</td>
       <td class="small muted nowrap">${esc(relTime(p.outreach_updated))}</td>
     </tr>
-    ${UI.open === p.brand_id ? `<tr class="detail"><td colspan="9">${detailHtml(p)}</td></tr>` : ''}`).join('')}
+`).join('')}
   </tbody></table>${list.length > UI.shown ? `<div class="more-row"><button class="btn btn-ghost" onclick="UI.shown+=60;renderProspects()">Show ${Math.min(60, list.length - UI.shown)} more</button></div>` : ''}`;
-  if (UI.open && page.some(p => p.brand_id === UI.open)) loadProducts(UI.open);
+  if (UI.open) renderDrawer();
 }
 
-function toggleDetail(id) { UI.open = UI.open === id ? null : id; renderProspects(); }
-
-function detailHtml(p) {
-  const signals = splitList(p.signals);
+function toggleDetail(id) { openDrawer(id); }
+function openDrawer(id) {
+  if (UI.open !== id) UI.dtab = 'ov';
+  UI.open = id; document.body.classList.add('dw-open'); $('dw').classList.add('open');
+  renderProspects();
+}
+function closeDrawer() { UI.open = null; document.body.classList.remove('dw-open'); $('dw').classList.remove('open'); renderProspects(); }
+function drawerTab(t) { UI.dtab = t; renderDrawer(); $('dw').querySelector('.dw-scroll').scrollTop = 0; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && UI.open && !document.querySelector('.modal-bg.open')) closeDrawer(); });
+const AZ_GAP = ['Not on Amazon', 'Listed, no active offers', 'Resellers only', ''];
+function renderDrawer() {
+  const p = UI.open && DATA?.prospects.find(x => x.brand_id === UI.open);
+  if (!p) { $('dw').classList.remove('open'); document.body.classList.remove('dw-open'); return; }
+  // Keep typing in a form from being wiped by a background refresh
+  const active = document.activeElement;
+  if (active && $('dw').contains(active) && /INPUT|TEXTAREA|SELECT/.test(active.tagName) && UI.dwRendered === p.brand_id + UI.dtab) return;
+  UI.dwRendered = p.brand_id + UI.dtab;
+  $('dw').innerHTML = drawerHtml(p);
+  if (UI.dtab === 'pr') loadProducts(p.brand_id);
+}
+function drawerHtml(p) {
+  const id = esc(p.brand_id), g = p.grade || {}, r = oxFor(p.brand_id), tab = UI.dtab || 'ov';
   const social = [
-    p.instagram_handle && `<a href="https://instagram.com/${esc(p.instagram_handle.replace(/^@/, ''))}" target="_blank" rel="noopener">${esc(p.instagram_handle)}</a> on Instagram`,
-    p.tiktok_handle && `<a href="https://www.tiktok.com/${esc(p.tiktok_handle.startsWith('@') ? p.tiktok_handle : '@' + p.tiktok_handle)}" target="_blank" rel="noopener">${esc(p.tiktok_handle)}</a> on TikTok`,
+    p.instagram_handle && `<a href="https://instagram.com/${esc(p.instagram_handle.replace(/^@/, ''))}" target="_blank" rel="noopener">Instagram</a>`,
+    p.tiktok_handle && `<a href="https://www.tiktok.com/${esc(p.tiktok_handle.startsWith('@') ? p.tiktok_handle : '@' + p.tiktok_handle)}" target="_blank" rel="noopener">TikTok</a>`,
   ].filter(Boolean);
-  const id = esc(p.brand_id);
-  return `<div class="detail-inner" onclick="event.stopPropagation()">
-    ${p.website_url ? psBarHtml(p) : ''}
-    ${gradeBlock(p)}
-    <div class="detail-grid">
-      <div>
-        <div class="detail-hd">Brand</div>
-        <dl class="kv">
-          <dt>Website</dt><dd>${siteLink(p.website_url)}</dd>
-          <dt>Platform</dt><dd>${esc(p.platform) || '—'}</dd>
-          <dt>First found</dt><dd>${fmtDate(p.first_seen) || '—'}</dd>
-          <dt>Social</dt><dd>${social.join('<br>') || '—'}</dd>
-          <dt>Scan status</dt><dd>${esc(p.discovery_status) || '—'}</dd>
-        </dl>
-        ${signals.length ? `<div class="detail-hd" style="margin-top:16px">Signals</div><ul class="signals">${signals.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
-      </div>
-      <div>
-        <div class="detail-hd">Amazon</div>
-        <dl class="kv">
-          <dt>Status</dt><dd>${amazonCell(p)}</dd>
-          <dt>Listed as</dt><dd>${esc(p.amazon_brand_name) || esc(p.brand_name)}</dd>
-          <dt>Listings found</dt><dd>${esc(p.amazon_asin_count) || '—'}</dd>
-          <dt>UPC matches</dt><dd>${esc(p.amazon_upc_matches) || '—'}</dd>
-          <dt>Most sellers</dt><dd>${esc(p.amazon_max_sellers) || '—'}</dd>
-          <dt>Price vs site</dt><dd>${esc(p.amazon_price_gap) || '—'}</dd>
-          <dt>Checked</dt><dd>${fmtDate(p.amazon_checked_at) || (p.amazon_seller_id ? 'Re-checking within the hour' : 'Not yet')}</dd>
-          ${p.amazon_brand_buybox ? `<dt>Brand's Buy Box</dt><dd>${esc(p.amazon_brand_buybox)} listings</dd>` : ''}
-        </dl>
-        ${p.amazon_notes ? `<ul class="signals" style="margin-top:10px">${splitNotes(p.amazon_notes).map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
-        <form class="form-grid" style="margin-top:14px" onsubmit="saveSellerInfo(event,'${esc(p.brand_id)}')">
-          <label class="full">Brand's Amazon seller ID
-            <input class="input" name="amazon_seller_id" value="${esc(p.amazon_seller_id)}" placeholder="e.g. A2S14XZ2NR1V9Q" style="font-family:var(--mono)">
-          </label>
-          <label class="full">Brand name on Amazon
-            <input class="input" name="amazon_brand_name" value="${esc(p.amazon_brand_name)}" placeholder="${esc(p.brand_name)}">
-          </label>
-          <div class="full small muted">Every other seller on their listings is treated as a reseller. Separate several IDs with commas.</div>
-          <div class="full form-actions" style="margin-top:0"><button class="btn btn-ghost btn-sm" type="submit">Save seller info</button></div>
-        </form>
-      </div>
-      <form onsubmit="saveOutreach(event,'${id}')">
-        <div class="detail-hd">Outreach</div>
-        ${p.hubspot_company_id ? `<div class="hs-note">Synced from HubSpot${p.hubspot_stage ? ` (${esc(p.hubspot_stage)})` : ''}. Change the stage and contacts in HubSpot; they update here within the hour.${safeUrl(p.hubspot_url) ? ` <a href="${esc(safeUrl(p.hubspot_url))}" target="_blank" rel="noopener">Open in HubSpot</a>` : ''}</div>` : ''}
-        <fieldset class="form-grid" ${p.hubspot_company_id ? 'disabled' : ''}>
-          <label>Status<select class="input" name="outreach_status">${[...DATA.stages, ...DATA.closedStages].map(o => `<option${o === stageOf(p) ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label>
-          <label>Owner<input class="input" name="outreach_owner" value="${esc(p.outreach_owner)}"></label>
-          <label>Contact name<input class="input" name="contact_name" value="${esc(p.contact_name)}"></label>
-          <label>Contact title<input class="input" name="contact_title" value="${esc(p.contact_title)}"></label>
-          <label>Email<input class="input" type="email" name="contact_email" value="${esc(p.contact_email)}"></label>
-          <label>LinkedIn<input class="input" name="contact_linkedin" value="${esc(p.contact_linkedin)}"></label>
-          <label class="full">Next step<input class="input" name="next_step" value="${esc(p.next_step)}"></label>
-        </fieldset>
-        <div class="form-grid" style="margin-top:8px">
-          <label class="full">Notes${p.hubspot_company_id ? ' (dashboard only)' : ''}<textarea class="input" name="outreach_notes">${esc(p.outreach_notes)}</textarea></label>
-        </div>
-        <div class="form-actions"><span class="small muted">${p.outreach_updated ? 'Last updated ' + esc(relTime(p.outreach_updated)) : ''}</span>${p.website_url ? `<button class="btn btn-ghost btn-sm" type="button" onclick="buildAudit('${id}')">Build audit</button>` : ''}<button class="btn btn-primary btn-sm" type="submit">${p.hubspot_company_id ? 'Save notes' : 'Save outreach'}</button></div>
-      </form>
-    </div>
-    ${oxDetailBlock(p)}
-    ${contactsBlock(p)}
-    <div class="products-hd">
-      <div class="detail-hd" style="margin:0">Products on their website</div>
-      <label class="toggle"><input type="checkbox" ${UI.missingOnly[p.brand_id] ? 'checked' : ''} onchange="UI.missingOnly['${id}']=this.checked;renderProductTable('${id}')"> Only products missing on Amazon</label>
-    </div>
-    <div class="products-box" id="prod-${id}"><div class="loading" style="padding:24px">Loading products…</div></div>
-  </div>`;
+  const srcs = splitList(p.sources);
+  const meta = [siteLink(p.website_url), p.category && `<span class="chip">${esc(p.category)}</span>`, p.platform && `<span class="chip">${esc(p.platform)}</span>`,
+    p.first_seen && `found ${fmtDate(p.first_seen)}${srcs.length ? ' at ' + esc(srcs.slice(0, 3).join(', ')) + (srcs.length > 3 ? ` +${srcs.length - 3}` : '') : ''}`, ...social].filter(Boolean).join(' · ');
+  const next = r ? `<span class="lbl">Next</span><span>${esc(String(oxStepText(r)).replace(/^Next:\s*/i, ''))}</span>${oxDots(r)}`
+    : p.next_step ? `<span class="lbl">Next</span><span>${esc(p.next_step)}</span>` : `<span class="lbl">Next</span><span class="muted">No next step yet. Set one on the Outreach &amp; notes tab.</span>`;
+  const nProducts = p.stats?.products ?? (Number(p.product_count) || 0);
+  const tabs = [['ov', 'Overview'], ['ct', 'Contacts', (p.contacts || []).length], ['pr', 'Products', nProducts], ['ed', 'Outreach &amp; notes']]
+    .map(([k, l, n]) => `<button class="${tab === k ? 'on' : ''}" onclick="drawerTab('${k}')">${l}${n ? `<span class="n">${n}</span>` : ''}</button>`).join('');
+  const body = tab === 'ct' ? contactsBlock(p)
+    : tab === 'pr' ? `<div class="dw-card"><h3>Products on their website <span class="r"><label class="toggle"><input type="checkbox" ${UI.missingOnly[p.brand_id] ? 'checked' : ''} onchange="UI.missingOnly['${id}']=this.checked;renderProductTable('${id}')"> Only missing on Amazon</label></span></h3>
+        <div class="products-box" id="prod-${id}"><div class="loading" style="padding:24px">Loading products…</div></div></div>`
+    : tab === 'ed' ? drawerEdit(p) : drawerOverview(p);
+  return `<div class="dw-scroll"><div class="dw-hd">
+      <div class="dw-top">${brandMark(p.brand_name, p.logo_url)}
+        <div style="min-width:0">${p.scan_completed_at ? `<button class="dw-name" title="Open scorecard" onclick="openScorecard('${id}')">${esc(p.brand_name)}</button>` : `<div class="dw-name">${esc(p.brand_name)}</div>`}
+          <div class="dw-meta">${meta}</div></div>
+        <button class="dw-x" onclick="closeDrawer()" aria-label="Close">×</button></div>
+      <div class="dw-act">${gradeChip(p)} ${amazonPillOnly(p)}<span class="grow"></span>${outreachSelect(p)}${p.outreach_owner ? `<span class="small muted">Owner: ${esc(p.outreach_owner)}</span>` : ''}</div>
+      ${p.website_url ? psBarHtml(p) : ''}
+      <div class="dw-next">${next}</div>
+      <div class="dw-tabs">${tabs}</div>
+    </div><div class="dw-body">${body}</div></div>`;
 }
+function amazonPillOnly(p) { const a = azInfo(p.amazon_status); return `<span class="pill ${a.cls}">${esc(a.label)}</span>${priceTag(p.amazon_price_gap)}`; }
+function drawerOverview(p) {
+  const id = esc(p.brand_id), g = p.grade || {};
+  const s = p.stats, products = s?.products ?? (Number(p.product_count) || 0);
+  const azBig = p.amazon_upc_matches && p.amazon_upc_matches !== '0 of 0' ? esc(p.amazon_upc_matches) : p.amazon_asin_count ? `${esc(p.amazon_asin_count)}` : '—';
+  const kpis = `<div class="dw-kpis">
+    <div class="dw-kpi"><div class="l">Grade</div><div class="v">${g.grade ? `${g.score} <small>of 100</small>` : '—'}</div><div class="s">${g.grade ? esc(GRADE_MEANING[g.grade].split('.')[0]) + '.' : 'Not graded yet'}</div></div>
+    <div class="dw-kpi"><div class="l">Est. revenue</div><div class="v">${g.revenue ? fmtUsd(g.revenue.value) : '—'}</div><div class="s">${g.revenue ? 'a year · ' + esc(g.revenue.basis) : 'No estimate yet'}</div></div>
+    <div class="dw-kpi"><div class="l">Amazon</div><div class="v">${azBig}</div><div class="s">${p.amazon_upc_matches && p.amazon_upc_matches !== '0 of 0' ? 'UPCs found on Amazon · ' : p.amazon_asin_count ? 'listings found · ' : ''}${esc(azInfo(p.amazon_status).label)}</div></div></div>`;
+  const ch = (name, gap, sub) => `<div class="dw-chn${gap ? ' gap' : ''}"><b>${name}</b><span>${esc(sub)}</span></div>`;
+  const pres = v => v === 'yes' ? 'Selling' : v === 'no' ? 'Not found' : 'Not checked';
+  const where = `<div class="dw-card"><h3>Where they sell <span class="r">green = an opening for us</span></h3><div class="dw-ch">
+    ${ch('Own site', false, [p.platform, products ? `${products} products` : ''].filter(Boolean).join(', ') || '—')}
+    ${ch('Amazon', AZ_GAP.includes(p.amazon_status || ''), azInfo(p.amazon_status).label)}
+    ${ch('Walmart', p.walmart_presence !== 'yes', pres(p.walmart_presence))}
+    ${ch('Target+', p.target_presence !== 'yes', pres(p.target_presence))}
+    ${ch('TikTok Shop', p.tiktok_shop_presence !== 'yes', pres(p.tiktok_shop_presence))}</div></div>`;
+  const why = g.grade ? `<div class="dw-card"><h3>Why they're ${/^[AE]/.test(g.grade) ? 'an' : 'a'} ${g.grade} <span class="r">${esc(g.label)} · hover any grade to see this</span></h3><div class="dw-why">
+      ${(g.reasons || []).map(x => `<div class="${x.pts ? '' : 'zero'}"><span class="pt">+${x.pts}</span><span>${esc(x.text)}</span></div>`).join('')}
+      ${(g.stops || []).map(x => `<div class="stop"><span class="pt">D</span><span>${esc(x)}</span></div>`).join('')}</div></div>`
+    : `<div class="dw-card"><h3>Grade</h3><div class="small muted">${p.amazon_checked_at ? 'In the queue. About 10 brands are researched each hour, inbound leads first.' : 'Grades after the Amazon check finishes.'}</div></div>`;
+  const srcLink = v => { const m = String(v || '').match(/^(.*?)\s*(https?:\/\/\S+)?$/); const u = m && m[2] ? safeUrl(m[2]) : ''; return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(m[1] || domainOf(u))}</a>` : esc(v); };
+  const visits = p.monthly_visits ? `${Number(p.monthly_visits).toLocaleString('en-US')} visits/month × 2% × ${fmtMoney(p.avg_price)}` : 'No traffic data';
+  const addr = addressText(p), asrc = /^https?:\/\//i.test(p.address_source || '') ? safeUrl(p.address_source) : '';
+  const manual = [p.rev_amazon_30d && `Amazon ${fmtUsd(p.rev_amazon_30d)} / 30 days`, p.rev_dtc_monthly && `website ${fmtUsd(p.rev_dtc_monthly)} / month`].filter(Boolean).join(' · ');
+  const two = `<div class="dw-two">
+    <div class="dw-card"><h3>Revenue <span class="r"><button class="btn-link" onclick="drawerTab('ed')">${manual ? 'Edit manual numbers' : 'Add manual numbers'}</button></span></h3><dl class="kv">
+      <dt>Using</dt><dd>${g.revenue ? `<b>${fmtUsd(g.revenue.value)} a year</b> · ${esc(g.revenue.basis)}` : '—'}</dd>
+      <dt>Traffic</dt><dd>${p.rev_traffic_annual ? `${fmtUsd(p.rev_traffic_annual)} a year<div class="small muted">${visits}</div>` : `<span class="muted">${visits}</span>`}</dd>
+      <dt>Published</dt><dd>${p.rev_published_low ? `${fmtUsd(p.rev_published_low)}${p.rev_published_high && p.rev_published_high !== p.rev_published_low ? '–' + fmtUsd(p.rev_published_high) : ''} · ${srcLink(p.rev_published_source)}` : '<span class="muted">None found</span>'}</dd>
+      <dt>Manual review</dt><dd>${manual || '<span class="muted">Not added yet</span>'}</dd></dl></div>
+    <div class="dw-card"><h3>Business address ${p.biz_street ? `<span class="r"><button class="btn-link" onclick="copyAddress('${id}')">Copy for a mailer</button></span>` : ''}</h3>
+      ${addr ? `<div style="white-space:pre-line;font-size:13px;line-height:1.55">${esc(addr)}</div><div class="small muted" style="margin-top:6px">${asrc ? `From <a href="${esc(asrc)}" target="_blank" rel="noopener">${esc(domainOf(asrc))}</a>` : esc(p.address_source)}</div>`
+        : `<div class="small muted">${p.grade_checked_at ? 'Not listed on their website.' : 'Looked up when the brand is graded.'}</div>`}</div></div>`;
+  const amazon = `<div class="dw-card"><h3>Amazon details</h3><dl class="kv">
+      <dt>Status</dt><dd>${amazonCell(p)}</dd>
+      <dt>Listed as</dt><dd>${esc(p.amazon_brand_name) || esc(p.brand_name)}</dd>
+      <dt>Listings found</dt><dd>${esc(p.amazon_asin_count) || '—'}</dd>
+      <dt>UPC matches</dt><dd>${esc(p.amazon_upc_matches) || '—'}</dd>
+      <dt>Most sellers</dt><dd>${esc(p.amazon_max_sellers) || '—'}</dd>
+      <dt>Price vs site</dt><dd>${esc(p.amazon_price_gap) || '—'}</dd>
+      ${p.amazon_brand_buybox ? `<dt>Brand's Buy Box</dt><dd>${esc(p.amazon_brand_buybox)} listings</dd>` : ''}
+      <dt>Checked</dt><dd>${fmtDate(p.amazon_checked_at) || (p.amazon_seller_id ? 'Re-checking within the hour' : 'Not yet')}</dd></dl>
+      ${p.amazon_notes ? `<ul class="signals" style="margin-top:10px">${splitNotes(p.amazon_notes).map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</div>`;
+  const signals = splitList(p.signals);
+  const about = signals.length ? `<div class="dw-card"><h3>Signals <span class="r">${esc(p.discovery_status || '')}</span></h3><ul class="signals">${signals.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
+  return kpis + where + why + two + amazon + about;
+}
+function drawerEdit(p) {
+  const id = esc(p.brand_id);
+  return `${oxDetailBlock(p)}
+    <form class="dw-card" onsubmit="saveOutreach(event,'${id}')">
+      <h3>Outreach${p.outreach_updated ? `<span class="r">Updated ${esc(relTime(p.outreach_updated))}</span>` : ''}</h3>
+      ${p.hubspot_company_id ? `<div class="hs-note">Synced from HubSpot${p.hubspot_stage ? ` (${esc(p.hubspot_stage)})` : ''}. Change the stage and contacts in HubSpot; they update here within the hour.${safeUrl(p.hubspot_url) ? ` <a href="${esc(safeUrl(p.hubspot_url))}" target="_blank" rel="noopener">Open in HubSpot</a>` : ''}</div>` : ''}
+      <fieldset class="form-grid" ${p.hubspot_company_id ? 'disabled' : ''}>
+        <label>Status<select class="input" name="outreach_status">${[...DATA.stages, ...DATA.closedStages].map(o => `<option${o === stageOf(p) ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label>
+        <label>Owner<input class="input" name="outreach_owner" value="${esc(p.outreach_owner)}"></label>
+        <label>Contact name<input class="input" name="contact_name" value="${esc(p.contact_name)}"></label>
+        <label>Contact title<input class="input" name="contact_title" value="${esc(p.contact_title)}"></label>
+        <label>Email<input class="input" type="email" name="contact_email" value="${esc(p.contact_email)}"></label>
+        <label>LinkedIn<input class="input" name="contact_linkedin" value="${esc(p.contact_linkedin)}"></label>
+        <label class="full">Next step<input class="input" name="next_step" value="${esc(p.next_step)}"></label>
+      </fieldset>
+      <div class="form-grid" style="margin-top:8px"><label class="full">Notes${p.hubspot_company_id ? ' (dashboard only)' : ''}<textarea class="input" name="outreach_notes" rows="3">${esc(p.outreach_notes)}</textarea></label></div>
+      <div class="form-actions">${p.website_url ? `<button class="btn btn-ghost btn-sm" type="button" onclick="buildAudit('${id}')">Build audit</button>` : ''}<button class="btn btn-primary btn-sm" type="submit">${p.hubspot_company_id ? 'Save notes' : 'Save outreach'}</button></div>
+    </form>
+    <form class="dw-card" onsubmit="saveRevenue(event,'${id}')">
+      <h3>Revenue (manual review)</h3>
+      <div class="form-grid">
+        <label>Amazon, last 30 days (Helium 10 Xray)<input class="input" name="rev_amazon_30d" inputmode="decimal" value="${esc(p.rev_amazon_30d)}" placeholder="$"></label>
+        <label>Website, per month<input class="input" name="rev_dtc_monthly" inputmode="decimal" value="${esc(p.rev_dtc_monthly)}" placeholder="$"></label>
+      </div>
+      <div class="form-actions"><span class="small muted">Website number from <a href="https://www.storecensus.com/shopify-store-checker?domain=${encodeURIComponent(domainOf(p.website_url))}" target="_blank" rel="noopener">StoreCensus</a> or <a href="https://usecart.com/tools/revenue-estimator" target="_blank" rel="noopener">Usecart</a>. Replaces the estimates.</span><button class="btn btn-ghost btn-sm" type="submit">Save revenue</button></div>
+    </form>
+    <form class="dw-card" onsubmit="saveSellerInfo(event,'${id}')">
+      <h3>Amazon seller</h3>
+      <div class="form-grid">
+        <label>Brand's Amazon seller ID<input class="input" name="amazon_seller_id" value="${esc(p.amazon_seller_id)}" placeholder="e.g. A2S14XZ2NR1V9Q" style="font-family:var(--mono)"></label>
+        <label>Brand name on Amazon<input class="input" name="amazon_brand_name" value="${esc(p.amazon_brand_name)}" placeholder="${esc(p.brand_name)}"></label>
+      </div>
+      <div class="form-actions"><span class="small muted">Every other seller on their listings is treated as a reseller. Separate several IDs with commas.</span><button class="btn btn-ghost btn-sm" type="submit">Save seller info</button></div>
+    </form>`;
+}
+
 const splitNotes = s => String(s || '').split(';').map(x => x.trim()).filter(Boolean);
 
 async function loadProducts(id) {
@@ -2630,46 +2740,6 @@ const presence = v => v === 'yes' ? 'Yes' : v === 'no' ? 'No' : 'Not found';
 function addressText(p) {
   const line2 = [p.biz_city, [p.biz_state, p.biz_postal].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   return [p.biz_street, line2, p.biz_country].filter(Boolean).join('\n');
-}
-function gradeBlock(p) {
-  const g = p.grade || {}, id = esc(p.brand_id);
-  const reasons = (g.reasons || []).map(r => `<li class="${r.pts ? '' : 'zero'}"><span class="pt">+${r.pts}</span><span>${esc(r.text)}</span></li>`).join('')
-    + (g.stops || []).map(s => `<li class="stop"><span class="pt">D</span><span>${esc(s)}</span></li>`).join('');
-  const addr = addressText(p), src = /^https?:\/\//i.test(p.address_source || '') ? safeUrl(p.address_source) : '';
-  const srcLink = v => { const m = String(v || '').match(/^(.*?)\s*(https?:\/\/\S+)?$/); const u = m && m[2] ? safeUrl(m[2]) : ''; return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(m[1] || domainOf(u))}</a>` : esc(v); };
-  const visits = p.monthly_visits ? `${Number(p.monthly_visits).toLocaleString('en-US')} visits/month` : '';
-  return `<div class="grade-box">
-    <div>
-      <div class="detail-hd">Prospect grade</div>
-      <div style="margin-top:4px">${gradeChip(p)}${g.score !== null && g.score !== undefined ? ` <span class="small muted">out of 100</span>` : ''}</div>
-      ${reasons ? `<ul>${reasons}</ul>` : `<div class="small muted" style="margin-top:8px">${p.discovery_status && !p.amazon_checked_at ? 'Grades after the Amazon check finishes.' : 'In the queue. About 10 brands are graded each hour, inbound leads first.'}</div>`}
-    </div>
-    <div>
-      <div class="detail-hd">Revenue</div>
-      <dl class="kv" style="margin-top:6px">
-        <dt>Using</dt><dd>${g.revenue ? `<b>${fmtUsd(g.revenue.value)}</b> a year<div class="small muted">${esc(g.revenue.basis)}</div>` : '—'}</dd>
-        <dt>Published</dt><dd>${p.rev_published_low ? `${fmtUsd(p.rev_published_low)}${p.rev_published_high && p.rev_published_high !== p.rev_published_low ? '–' + fmtUsd(p.rev_published_high) : ''}<div class="small muted">${srcLink(p.rev_published_source)}</div>` : '<span class="muted">None found</span>'}</dd>
-        <dt>Traffic est.</dt><dd>${p.rev_traffic_annual ? `${fmtUsd(p.rev_traffic_annual)} a year<div class="small muted">${esc(visits)} × 2% × ${fmtMoney(p.avg_price)} typical price</div>` : `<span class="muted">${visits || 'No traffic data'}</span>`}</dd>
-        <dt>Other channels</dt><dd class="small">Walmart: ${presence(p.walmart_presence)} · Target: ${presence(p.target_presence)} · TikTok Shop: ${presence(p.tiktok_shop_presence)}</dd>
-      </dl>
-      <form style="margin-top:12px" onsubmit="saveRevenue(event,'${id}')">
-        <div class="detail-hd" style="margin:0 0 6px">Manual review</div>
-        <div class="form-grid">
-          <label>Amazon, last 30 days<input class="input" name="rev_amazon_30d" inputmode="decimal" value="${esc(p.rev_amazon_30d)}" placeholder="$ from Helium 10 Xray"></label>
-          <label>Website, per month<input class="input" name="rev_dtc_monthly" inputmode="decimal" value="${esc(p.rev_dtc_monthly)}" placeholder="$ from StoreCensus"></label>
-        </div>
-        <div class="form-actions" style="margin-top:8px"><span class="small muted">Website number from <a href="https://www.storecensus.com/shopify-store-checker?domain=${encodeURIComponent(domainOf(p.website_url))}" target="_blank" rel="noopener">StoreCensus</a> or <a href="https://usecart.com/tools/revenue-estimator" target="_blank" rel="noopener">Usecart</a>. Replaces the estimates above.</span><button class="btn btn-ghost btn-sm" type="submit">Save revenue</button></div>
-      </form>
-    </div>
-    <div>
-      <div class="detail-hd">Business address</div>
-      ${addr ? `<div class="addr" style="margin-top:6px;white-space:pre-line">${esc(addr)}</div>
-        <div class="small muted" style="margin-top:4px">${src ? `From <a href="${esc(src)}" target="_blank" rel="noopener">${esc(domainOf(src) || 'their site')}</a>` : esc(p.address_source)}</div>
-        ${p.biz_street ? `<button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="copyAddress('${id}')">Copy for a mailer</button>` : ''}`
-      : `<div class="small muted" style="margin-top:6px">${p.grade_checked_at ? 'Not listed on their website.' : 'Looked up when the brand is graded.'}</div>`}
-      ${p.grade_notes ? `<div class="small muted" style="margin-top:10px">${esc(p.grade_notes)}</div>` : ''}
-    </div>
-  </div>`;
 }
 function copyAddress(id) {
   const p = DATA.prospects.find(x => x.brand_id === id); if (!p) return;
@@ -5044,5 +5114,6 @@ if (PAGE_TITLES[startPage] || startPage === 'outbound') showPage(startPage);
 load();
 </script>
 <div id="gr-pop" role="tooltip"></div>
+<aside class="dw" id="dw" aria-label="Brand details"></aside>
 </body>
 </html>
