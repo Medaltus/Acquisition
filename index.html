@@ -144,6 +144,21 @@ table.data-table tbody td{padding:11px 12px;font-size:12px;color:var(--navy);ver
 
 /* Filter bar */
 .filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px;}
+.gr{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:3px 9px 3px 3px;border-radius:999px;white-space:nowrap;}
+.gr b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font-size:11px;}
+.gr .sc{font-weight:600;opacity:.7}
+.gr-A{background:var(--green-dim);color:var(--green-ink);} .gr-A b{background:var(--green-ink);}
+.gr-B{background:rgba(60,110,200,.12);color:#2f5fae;} .gr-B b{background:#2f5fae;}
+.gr-C{background:rgba(200,125,47,.14);color:var(--warn);} .gr-C b{background:var(--warn);}
+.gr-D{background:var(--bg2);color:var(--muted);} .gr-D b{background:var(--muted);}
+.gr-none{background:var(--bg2);color:var(--muted);padding:3px 9px;font-weight:600;}
+.grade-box{border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin:0 0 16px;display:grid;grid-template-columns:1.1fr 1.3fr .8fr;gap:18px;background:var(--white)}
+.grade-box ul{list-style:none;margin:6px 0 0;padding:0;font-size:12px}
+.grade-box li{display:flex;gap:8px;padding:2px 0}
+.grade-box li .pt{min-width:28px;text-align:right;font-weight:700;color:var(--navy)}
+.grade-box li.zero .pt{color:var(--muted)} .grade-box li.stop{color:var(--danger)}
+.grade-box .addr{font-size:12.5px;line-height:1.5}
+@media (max-width:900px){.grade-box{grid-template-columns:1fr}}
 .seg{display:flex;flex-wrap:wrap;gap:2px;background:var(--white);border:1px solid var(--border);border-radius:999px;padding:4px;}
 .seg button{padding:6px 13px;border:none;background:none;border-radius:999px;font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;}
 .seg button:hover{background:var(--bg2);color:var(--navy);}
@@ -1067,6 +1082,9 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
     </div>
     <div class="pipeline" id="pipeline"></div>
     <div class="filters">
+      <div class="seg" id="grade-seg"></div>
+    </div>
+    <div class="filters">
       <div class="seg" id="az-seg"></div>
     </div>
     <div class="filters">
@@ -1074,6 +1092,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
       <select class="field" id="f-category" onchange="onFilter()"><option value="">All categories</option></select>
       <select class="field" id="f-source" onchange="onFilter()"><option value="">All sources</option></select>
       <select class="field" id="f-sort" onchange="onFilter()">
+        <option value="grade">Sort: best grade</option>
         <option value="fit">Sort: best fit</option>
         <option value="retailers">Sort: most retailers</option>
         <option value="products">Sort: most products</option>
@@ -1251,7 +1270,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
 /* ───────────── State ───────────── */
 const KEY_STORE = 'medaltus_portfolio_key';
 let DATA = null;
-const UI = { currentRows: [], retiredRows: [], stage: '', az: '', shown: 60, open: null, productCache: {}, missingOnly: {}, currentSort: 'sign_date' };
+const UI = { currentRows: [], retiredRows: [], stage: '', az: '', grade: '', shown: 60, open: null, productCache: {}, missingOnly: {}, currentSort: 'sign_date' };
 const PAGE_TITLES = { plan: 'Growth Plan', current: 'Current Brands', retired: 'Retired Brands', inbound: 'Inbound Leads', flow: 'Inbound Flow', oflow: 'Outbound Flow', oleads: 'Outbound Leads', prospects: 'Future Prospects', audit: 'Analysis Builder', website: 'Website', spam: 'Spam review' };
 
 // rank = order for "Sort: best fit" (best prospects first)
@@ -2242,11 +2261,26 @@ function renderPipeline() {
 }
 function setStage(s) { UI.stage = UI.stage === s ? '' : s; UI.shown = 60; renderPipeline(); renderAzSeg(); renderProspects(); }
 function renderAzSeg() {
+  renderGradeSeg();
   const list = stageFiltered(baseProspects());
   const n = k => list.filter(p => (p.amazon_status || '') === k).length;
   $('az-seg').innerHTML = `<button class="${UI.az === '' ? 'active' : ''}" onclick="setAz('')">All Amazon statuses<span class="n">${list.length}</span></button>` +
     AZ.map(a => `<button class="${UI.az === a.key + '#' ? 'active' : ''}" onclick="setAz('${a.key}#')">${esc(a.label)}<span class="n">${n(a.key)}</span></button>`).join('');
 }
+const GRADES = [['A', 'Ideal'], ['B', 'Strong'], ['C', 'Nurture'], ['D', 'Not a fit'], ['', 'Not graded yet']];
+const gradeOf = p => p.grade?.grade || '';
+function gradeChip(p) {
+  const g = p.grade || {};
+  if (!g.grade) return '<span class="gr gr-none">Not graded</span>';
+  return `<span class="gr gr-${g.grade}" title="${esc(g.stops?.length ? g.stops.join('; ') : g.label)}"><b>${g.grade}</b>${esc(g.label)} <span class="sc">${g.score}</span></span>`;
+}
+function renderGradeSeg() {
+  const list = stageFiltered(baseProspects());
+  const n = k => list.filter(p => gradeOf(p) === k).length;
+  $('grade-seg').innerHTML = `<button class="${UI.grade === '' ? 'active' : ''}" onclick="setGrade('')">All grades<span class="n">${list.length}</span></button>` +
+    GRADES.map(([k, l]) => `<button class="${UI.grade === k + '#' ? 'active' : ''}" onclick="setGrade('${k}#')">${k ? k + ' · ' : ''}${esc(l)}<span class="n">${n(k)}</span></button>`).join('');
+}
+function setGrade(k) { UI.grade = UI.grade === k ? '' : k; UI.shown = 60; renderAzSeg(); renderProspects(); }
 function setAz(k) { UI.az = UI.az === k ? '' : k; UI.shown = 60; renderAzSeg(); renderProspects(); }
 function stageFiltered(list) {
   if (!UI.stage) return list;
@@ -2258,6 +2292,7 @@ function onFilter() { UI.shown = 60; renderPipeline(); renderAzSeg(); renderPros
 function filteredProspects() {
   let list = stageFiltered(baseProspects());
   if (UI.az) list = list.filter(p => (p.amazon_status || '') + '#' === UI.az);
+  if (UI.grade) list = list.filter(p => gradeOf(p) + '#' === UI.grade);
   const q = $('f-search').value.trim().toLowerCase();
   if (q) list = list.filter(p => [p.brand_name, p.website_url, p.amazon_brand_name].some(v => String(v).toLowerCase().includes(q)));
   const cat = $('f-category').value; if (cat) list = list.filter(p => p.category === cat);
@@ -2267,6 +2302,7 @@ function filteredProspects() {
   const sort = $('f-sort').value;
   const num = v => Number(v) || 0;
   const cmp = {
+    grade: (a, b) => (b.grade?.score ?? -1) - (a.grade?.score ?? -1) || azInfo(a.amazon_status).rank - azInfo(b.amazon_status).rank,
     fit: (a, b) => azInfo(a.amazon_status).rank - azInfo(b.amazon_status).rank || num(b.source_count) - num(a.source_count) || (b.stats?.products || 0) - (a.stats?.products || 0),
     retailers: (a, b) => num(b.source_count) - num(a.source_count),
     products: (a, b) => (b.stats?.products || 0) - (a.stats?.products || 0),
@@ -2327,12 +2363,13 @@ function renderProspects() {
   }
   const page = list.slice(0, UI.shown);
   $('prospect-table').innerHTML = `<table class="data-table"><thead><tr>
-      <th>Brand</th><th>Category</th><th>Found at</th><th>Amazon</th><th>Products</th><th>Outreach</th><th>Outbound flow</th><th>Updated</th>
+      <th>Brand</th><th>Grade</th><th>Category</th><th>Found at</th><th>Amazon</th><th>Products</th><th>Outreach</th><th>Outbound flow</th><th>Updated</th>
     </tr></thead><tbody>${page.map(p => `
     <tr class="row${UI.open === p.brand_id ? ' open' : ''}" onclick="toggleDetail('${esc(p.brand_id)}')" tabindex="0" onkeydown="if(event.key==='Enter')toggleDetail('${esc(p.brand_id)}')">
       <td><div class="brand-cell">${brandMark(p.brand_name, p.logo_url)}<div>${p.scan_completed_at
         ? `<button class="brand-name brand-btn" title="Open scorecard" onclick="event.stopPropagation();openScorecard('${esc(p.brand_id)}')">${esc(p.brand_name)}</button><span class="sc-chip">Scorecard</span>`
         : `<div class="brand-name">${esc(p.brand_name)}</div>`}${p.warm_intros ? `<span class="warm-chip" title="${esc(p.warm_intros)}">Warm intro</span>` : ''}${siteLink(p.website_url)}</div></div></td>
+      <td class="nowrap">${gradeChip(p)}</td>
       <td>${esc(p.category) ? `<span class="chip">${esc(p.category)}</span>` : '<span class="muted">—</span>'}</td>
       <td style="max-width:220px">${splitList(p.sources).map(s => `<span class="chip">${esc(s)}</span>`).join('')}</td>
       <td>${amazonCell(p)}</td>
@@ -2341,7 +2378,7 @@ function renderProspects() {
       <td class="nowrap">${oxCell(p)}</td>
       <td class="small muted nowrap">${esc(relTime(p.outreach_updated))}</td>
     </tr>
-    ${UI.open === p.brand_id ? `<tr class="detail"><td colspan="8">${detailHtml(p)}</td></tr>` : ''}`).join('')}
+    ${UI.open === p.brand_id ? `<tr class="detail"><td colspan="9">${detailHtml(p)}</td></tr>` : ''}`).join('')}
   </tbody></table>${list.length > UI.shown ? `<div class="more-row"><button class="btn btn-ghost" onclick="UI.shown+=60;renderProspects()">Show ${Math.min(60, list.length - UI.shown)} more</button></div>` : ''}`;
   if (UI.open && page.some(p => p.brand_id === UI.open)) loadProducts(UI.open);
 }
@@ -2357,6 +2394,7 @@ function detailHtml(p) {
   const id = esc(p.brand_id);
   return `<div class="detail-inner" onclick="event.stopPropagation()">
     ${p.website_url ? psBarHtml(p) : ''}
+    ${gradeBlock(p)}
     <div class="detail-grid">
       <div>
         <div class="detail-hd">Brand</div>
@@ -2465,6 +2503,63 @@ function bbSellerCell(v) {
   if (v === 'Brand') return '<span class="pill az-not">Brand</span>';
   if (v === 'Medaltus') return '<span class="pill az-single">Medaltus</span>';
   return `<a class="small" style="font-family:var(--mono)" href="https://www.amazon.com/sp?seller=${encodeURIComponent(v)}" target="_blank" rel="noopener">${esc(v)}</a>`;
+}
+const fmtUsd = n => { n = Number(n); if (!Number.isFinite(n)) return ''; return n >= 1e6 ? '$' + (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? '$' + Math.round(n / 1e3) + 'K' : '$' + Math.round(n); };
+const presence = v => v === 'yes' ? 'Yes' : v === 'no' ? 'No' : 'Not found';
+function addressText(p) {
+  const line2 = [p.biz_city, [p.biz_state, p.biz_postal].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  return [p.biz_street, line2, p.biz_country].filter(Boolean).join('\n');
+}
+function gradeBlock(p) {
+  const g = p.grade || {}, id = esc(p.brand_id);
+  const reasons = (g.reasons || []).map(r => `<li class="${r.pts ? '' : 'zero'}"><span class="pt">+${r.pts}</span><span>${esc(r.text)}</span></li>`).join('')
+    + (g.stops || []).map(s => `<li class="stop"><span class="pt">D</span><span>${esc(s)}</span></li>`).join('');
+  const addr = addressText(p), src = /^https?:\/\//i.test(p.address_source || '') ? safeUrl(p.address_source) : '';
+  const srcLink = v => { const m = String(v || '').match(/^(.*?)\s*(https?:\/\/\S+)?$/); const u = m && m[2] ? safeUrl(m[2]) : ''; return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(m[1] || domainOf(u))}</a>` : esc(v); };
+  const visits = p.monthly_visits ? `${Number(p.monthly_visits).toLocaleString('en-US')} visits/month` : '';
+  return `<div class="grade-box">
+    <div>
+      <div class="detail-hd">Prospect grade</div>
+      <div style="margin-top:4px">${gradeChip(p)}${g.score !== null && g.score !== undefined ? ` <span class="small muted">out of 100</span>` : ''}</div>
+      ${reasons ? `<ul>${reasons}</ul>` : `<div class="small muted" style="margin-top:8px">${p.discovery_status && !p.amazon_checked_at ? 'Grades after the Amazon check finishes.' : 'In the queue. About 10 brands are graded each hour, inbound leads first.'}</div>`}
+    </div>
+    <div>
+      <div class="detail-hd">Revenue</div>
+      <dl class="kv" style="margin-top:6px">
+        <dt>Using</dt><dd>${g.revenue ? `<b>${fmtUsd(g.revenue.value)}</b> a year<div class="small muted">${esc(g.revenue.basis)}</div>` : '—'}</dd>
+        <dt>Published</dt><dd>${p.rev_published_low ? `${fmtUsd(p.rev_published_low)}${p.rev_published_high && p.rev_published_high !== p.rev_published_low ? '–' + fmtUsd(p.rev_published_high) : ''}<div class="small muted">${srcLink(p.rev_published_source)}</div>` : '<span class="muted">None found</span>'}</dd>
+        <dt>Traffic est.</dt><dd>${p.rev_traffic_annual ? `${fmtUsd(p.rev_traffic_annual)} a year<div class="small muted">${esc(visits)} × 2% × ${fmtMoney(p.avg_price)} typical price</div>` : `<span class="muted">${visits || 'No traffic data'}</span>`}</dd>
+        <dt>Other channels</dt><dd class="small">Walmart: ${presence(p.walmart_presence)} · Target: ${presence(p.target_presence)} · TikTok Shop: ${presence(p.tiktok_shop_presence)}</dd>
+      </dl>
+      <form style="margin-top:12px" onsubmit="saveRevenue(event,'${id}')">
+        <div class="detail-hd" style="margin:0 0 6px">Manual review</div>
+        <div class="form-grid">
+          <label>Amazon, last 30 days<input class="input" name="rev_amazon_30d" inputmode="decimal" value="${esc(p.rev_amazon_30d)}" placeholder="$ from Helium 10 Xray"></label>
+          <label>Website, per month<input class="input" name="rev_dtc_monthly" inputmode="decimal" value="${esc(p.rev_dtc_monthly)}" placeholder="$ from StoreCensus"></label>
+        </div>
+        <div class="form-actions" style="margin-top:8px"><span class="small muted">Website number from <a href="https://www.storecensus.com/shopify-store-checker?domain=${encodeURIComponent(domainOf(p.website_url))}" target="_blank" rel="noopener">StoreCensus</a> or <a href="https://usecart.com/tools/revenue-estimator" target="_blank" rel="noopener">Usecart</a>. Replaces the estimates above.</span><button class="btn btn-ghost btn-sm" type="submit">Save revenue</button></div>
+      </form>
+    </div>
+    <div>
+      <div class="detail-hd">Business address</div>
+      ${addr ? `<div class="addr" style="margin-top:6px;white-space:pre-line">${esc(addr)}</div>
+        <div class="small muted" style="margin-top:4px">${src ? `From <a href="${esc(src)}" target="_blank" rel="noopener">${esc(domainOf(src) || 'their site')}</a>` : esc(p.address_source)}</div>
+        ${p.biz_street ? `<button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="copyAddress('${id}')">Copy for a mailer</button>` : ''}`
+      : `<div class="small muted" style="margin-top:6px">${p.grade_checked_at ? 'Not listed on their website.' : 'Looked up when the brand is graded.'}</div>`}
+      ${p.grade_notes ? `<div class="small muted" style="margin-top:10px">${esc(p.grade_notes)}</div>` : ''}
+    </div>
+  </div>`;
+}
+function copyAddress(id) {
+  const p = DATA.prospects.find(x => x.brand_id === id); if (!p) return;
+  const text = [p.brand_name, addressText(p)].join('\n');
+  navigator.clipboard?.writeText(text).then(() => toast('Address copied'), () => toast('Copy failed', true));
+}
+async function saveRevenue(e, id) {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target).entries());
+  await postOutreach(id, data);
+  load();   // the grade is worked out on the server
 }
 async function saveSellerInfo(e, id) {
   e.preventDefault();
@@ -2656,6 +2751,7 @@ const AUD_PILLS = [
   ['scanned', 'Scanned'], ['unscanned', 'Not scanned'],
   ...AZ.filter(a => a.key).map(a => ['az:' + a.key, a.label]),
   ['az:', 'Amazon not checked'],
+  ['gr:A', 'A · Ideal'], ['gr:B', 'B · Strong'], ['gr:C', 'C · Nurture'], ['gr:D', 'D · Not a fit'],
 ];
 function audBrandList() {
   return (DATA?.prospects || []).filter(p => p.website_url && p.discovery_status !== 'Not a Fit');
@@ -2665,6 +2761,7 @@ function audPillMatch(p, k) {
   if (k === 'scanned') return !!p.scan_completed_at;
   if (k === 'unscanned') return !p.scan_completed_at;
   if (k.startsWith('az:')) return (p.amazon_status || '') === k.slice(3);
+  if (k.startsWith('gr:')) return gradeOf(p) === k.slice(3);
   return true;
 }
 function audMatches() {
@@ -2705,7 +2802,7 @@ function audFindDraw() {
   box.innerHTML = shown.map((p, i) => `<div class="aud-res${i === AUDF.hl ? ' hl' : ''}" onmousedown="event.preventDefault();audPick('${esc(p.brand_id)}')">
       ${brandMark(p.brand_name, p.logo_url)}
       <div><div class="nm">${esc(p.brand_name)}</div><div class="meta">${esc(domainOf(p.website_url))}</div></div>
-      <div class="right"><span class="pill ${azInfo(p.amazon_status).cls}">${esc(azInfo(p.amazon_status).label)}</span>
+      <div class="right">${p.grade?.grade ? gradeChip(p) + ' ' : ''}<span class="pill ${azInfo(p.amazon_status).cls}">${esc(azInfo(p.amazon_status).label)}</span>
       <div class="meta" style="margin-top:3px">${p.scan_completed_at ? 'Scanned ' + esc(relTime(p.scan_completed_at)) : 'Not scanned'}</div></div></div>`).join('') +
     (list.length > shown.length ? `<div class="aud-res-foot">Showing 60 of ${list.length.toLocaleString('en-US')}. Type more of the name to narrow it down.</div>` : `<div class="aud-res-foot">${list.length.toLocaleString('en-US')} brand${list.length === 1 ? '' : 's'}</div>`);
 }

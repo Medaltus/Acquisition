@@ -18,7 +18,8 @@ import { readTab, appendRows, updateRows } from './_lib/sheets.js';
 import { isDashboardAuthorized, normalizeName, nowIso, parseSellerIds, normalizeDomain } from './_lib/util.js';
 
 const PROSPECT_EDITABLE = ['outreach_status', 'outreach_owner', 'next_step', 'outreach_notes',
-  'contact_name', 'contact_title', 'contact_email', 'contact_linkedin', 'amazon_seller_id', 'amazon_brand_name'];
+  'contact_name', 'contact_title', 'contact_email', 'contact_linkedin', 'amazon_seller_id', 'amazon_brand_name',
+  'rev_amazon_30d', 'rev_dtc_monthly'];
 const PARTNER_EDITABLE = HEADERS[TABS.PARTNERS];
 const clean = (data, allowed) =>
   Object.fromEntries(Object.entries(data || {}).filter(([k]) => allowed.includes(k)).map(([k, v]) => [k, String(v ?? '').trim()]));
@@ -105,6 +106,12 @@ export default async function handler(req, res) {
       const hsManaged = Object.keys(data).filter(k => (k.startsWith('outreach') && k !== 'outreach_notes') || k.startsWith('contact') || k === 'next_step');
       if (b.hubspot_company_id && hsManaged.length) {
         return res.status(409).json({ error: `${b.brand_name} is synced from HubSpot. Update ${hsManaged.includes('outreach_status') ? 'its stage' : 'these fields'} in HubSpot.` });
+      }
+      for (const k of ['rev_amazon_30d', 'rev_dtc_monthly']) {
+        if (!(k in data)) continue;
+        const n = data[k].replace(/[$,\s]/g, '');
+        if (n && !/^\d+(\.\d+)?$/.test(n)) return res.status(400).json({ error: `"${data[k]}" isn't a dollar amount` });
+        data[k] = n ? String(Math.round(Number(n))) : '';
       }
       let recheck = false;
       if ('amazon_seller_id' in data) {

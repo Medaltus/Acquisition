@@ -7,6 +7,7 @@
 import { TABS, STATUS, OUTREACH_STAGES, OUTREACH_CLOSED } from './_lib/schema.js';
 import { readTab } from './_lib/sheets.js';
 import { isDashboardAuthorized } from './_lib/util.js';
+import { gradeBrand } from './_lib/grade.js';
 
 const PROSPECT_FIELDS = [
   'brand_id', 'brand_name', 'website_url', 'category', 'amazon_brand_name', 'instagram_handle',
@@ -19,6 +20,11 @@ const PROSPECT_FIELDS = [
   // Inbound (website form)
   'form_message', 'hero_products', 'est_revenue', 'inbound_at', 'inbound_step', 'inbound_updated', 'inbound_note',
   'inbound_answers', 'audit_sent_at', 'audit_due', 'followup_case',
+  // Prospect grade inputs
+  'biz_street', 'biz_city', 'biz_state', 'biz_postal', 'biz_country', 'address_source',
+  'rev_published_low', 'rev_published_high', 'rev_published_source', 'monthly_visits', 'visits_source',
+  'avg_price', 'rev_traffic_annual', 'walmart_presence', 'target_presence', 'tiktok_shop_presence',
+  'grade_checked_at', 'grade_notes', 'rev_amazon_30d', 'rev_dtc_monthly',
 ];
 const INBOUND_UNMATCHED_DAYS = 30;
 const HIDDEN = [STATUS.DUPLICATE];
@@ -65,10 +71,13 @@ export default async function handler(req, res) {
       .filter(b => !HIDDEN.includes(b.discovery_status))
       .map(b => {
         const s = stats[b.brand_id];
+        const g = gradeBrand(b, s ? { products: s.titles.size } : null);
         return {
           ...pick(b, PROSPECT_FIELDS),
           _row: b._row,
           contacts: (contactsBy[b.brand_id] || []).sort((x, y) => x.rank - y.rank),
+          grade: { grade: g.grade, score: g.score, label: g.label, reasons: g.reasons, stops: g.stops,
+            revenue: g.revenue ? { value: g.revenue.value, basis: g.revenue.basis } : null },
           stats: s ? { variants: s.variants, products: s.titles.size, withUpc: s.withUpc,
             onAmazon: s.onAmazon, notOnAmazon: s.notOnAmazon } : null,
         };

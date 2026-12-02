@@ -1,0 +1,157 @@
+/**
+ * api/grade-brands.js
+ *
+ * Hourly. Gathers what the prospect grade needs, for brands that have finished the Amazon check
+ * (inbound leads first, then brands found at the most retailers):
+ *   1. Business address: read from the brand's own footer, contact and policy pages.
+ *   2. Revenue: a published revenue estimate if one exists, and monthly website visits, which become
+ *      a traffic estimate (visits x 2% x median product price x 12).
+ *   3. Whether they already sell on Walmart, Target and TikTok Shop.
+ * The grade itself is worked out in api/_lib/grade.js whenever the dashboard loads.
+ *
+ * Manual: /api/grade-brands?key=<CRON_SECRET>&brand_id=<id>   (re-checks that brand even if done)
+ */
+import { TABS, STATUS } from './_lib/schema.js';
+import { readTab, updateRows, logRun } from './_lib/sheets.js';
+import { askClaude, parseJson } from './_lib/claude.js';
+import { CONVERSION_RATE } from './_lib/grade.js';
+import { isAuthorized, fetchText, htmlToText, nowIso, mapLimit } from './_lib/util.js';
+
+const BATCH_SIZE = 10;
+const TIME_BUDGET_MS = 240000;
+const MODEL = (process.env.GRADE_MODEL || 'claude-haiku-5-5').trim();
+const READY = [STATUS.PRODUCTS_SCANNED, STATUS.PRODUCTS_PARTIAL, STATUS.NO_PRODUCTS];
+const ADDRESS_HINT = /(address|located at|mail(?:ing)? to|headquarter|\bsuite\b|\bste\.?\s|\bstreet\b|\bst\.\s|\bavenue\b|\bave\b|\bblvd\b|\broad\b|\bp\.?o\.? box\b|\b\d{5}(?:-\d{4})?\b)/gi;
+
+/** Short windows of page text around anything that looks like part of an address. */
+function addressSnippets(text) {
+  const out = [];
+  let last = -1000;
+  for (const m of text.matchAll(ADDRESS_HINT)) {
+    if (m.index - last < 400) continue;
+    last = m.index;
+    out.push(text.slice(Math.max(0, m.index - 250), m.index + 250));
+    if (out.length >= 5) break;
+  }
+  return out;
+}
+
+async function findAddress(b) {
+  const origin = new URL(/^https?:\/\//i.test(b.website_url) ? b.website_url : `https://${b.website_url}`).origin;
+  const paths = b.platform === 'Shopify'
+    ? ['/', '/policies/terms-of-service', '/policies/refund-policy', '/policies/privacy-policy', '/pages/contact', '/pages/contact-us']
+    : ['/', '/contact', '/contact-us', '/terms', '/terms-of-service', '/privacy-policy'];
+  const pages = [];
+  for (const path of paths) {
+    const r = await fetchText(origin + path, { timeout: 12000, retries: 1 });
+    if (!r.ok) continue;
+    const text = htmlToText(r.text, 60000);
+    // Homepage: the footer sits at the end
+    const snippets = addressSnippets(path === '/' ? text.slice(-6000) : text);
+    if (snippets.length) pages.push({ url: r.finalUrl, snippets });
+    await new Promise(res => setTimeout(res, 300));
+  }
+  if (!pages.length) return null;
+  const reply = await askClaude({
+    model: MODEL,
+    maxTokens: 500,
+    system: `You read text from a brand's own website and find the brand's business mailing address. Respond with ONLY JSON:
+{"street": string, "city": string, "state": string, "postal": string, "country": string, "source_url": string}
+Use "" for any part not shown. Only use an address the text says belongs to the brand or its company (not a carrier, a returns warehouse marked as such, a retailer, or an example). country is the full English name, e.g. "United States". If no address is shown, return all "".`,
+    prompt: `Brand: ${b.brand_name}\n\n` + pages.map(p => `PAGE ${p.url}\n${p.snippets.map(s => `… ${s} …`).join('\n')}`).join('\n\n'),
+  });
+  const a = parseJson(reply);
+  return a && (a.street || a.city || a.country) ? a : null;
+}
+
+async function research(b) {
+  const reply = await askClaude({
+    model: MODEL,
+    useSearch: true,
+    maxSearches: 4,
+    maxTokens: 1500,
+    system: `You research a consumer beauty or wellness brand for a sales team. Respond with ONLY JSON:
+{"published_revenue_low": number|null, "published_revenue_high": number|null, "revenue_source": string, "revenue_url": string,
+ "monthly_visits": number|null, "visits_source": string, "visits_url": string,
+ "walmart": "yes"|"no"|"unknown", "target": "yes"|"no"|"unknown", "tiktok_shop": "yes"|"no"|"unknown",
+ "hq_country": string}
+published_revenue_* = annual revenue in US dollars as published by a company-data or ecommerce-data site (e.g. Growjo, ZoomInfo, RocketReach, ECDB, Store Leads) or reported in the press. Low and high are equal for a single figure. null if none found; never guess.
+monthly_visits = monthly visits to the brand's own website from a traffic site (e.g. Similarweb, Semrush). null if none found.
+walmart / target / tiktok_shop = whether the brand's own products are sold on walmart.com, target.com, or a TikTok Shop. "unknown" if you didn't find out.
+hq_country = the country the company is based in, "" if not found.`,
+    prompt: `Brand: ${b.brand_name}\nWebsite: ${b.website_url}${b.category ? `\nCategory: ${b.category}` : ''}`,
+  });
+  return parseJson(reply) || {};
+}
+
+const median = arr => {
+  const s = arr.filter(n => n > 0).sort((a, b) => a - b);
+  return s.length ? s[Math.floor(s.length / 2)] : null;
+};
+const yn = v => (['yes', 'no'].includes(v) ? v : '');
+const toNum = v => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Math.round(Number(v)) : '');
+
+export default async function handler(req, res) {
+  if (!isAuthorized(req)) return res.status(401).json({ error: 'Unauthorized' });
+  const deadline = Date.now() + TIME_BUDGET_MS;
+  const errors = [];
+  try {
+    const [brands, products] = await Promise.all([readTab(TABS.BRANDS), readTab(TABS.PRODUCTS)]);
+    const prices = {};
+    for (const p of products.rows) {
+      const n = Number(String(p.price || '').replace(/[$,]/g, ''));
+      if (n > 0 && p.available !== 'N') (prices[p.brand_id] ||= []).push(n);
+    }
+
+    const queue = req.query?.brand_id
+      ? brands.rows.filter(b => b.brand_id === req.query.brand_id)
+      : brands.rows
+        .filter(b => b.website_url && !b.grade_checked_at && READY.includes(b.discovery_status) && b.amazon_checked_at)
+        .sort((x, y) => (y.inbound_at ? 1 : 0) - (x.inbound_at ? 1 : 0) || (Number(y.source_count) || 0) - (Number(x.source_count) || 0))
+        .slice(0, BATCH_SIZE);
+
+    const { results } = await mapLimit(queue, 3, async b => {
+      const data = { grade_checked_at: nowIso() };
+      const notes = [];
+      try {
+        const addr = await findAddress(b);
+        if (addr) Object.assign(data, { biz_street: addr.street || '', biz_city: addr.city || '', biz_state: addr.state || '',
+          biz_postal: addr.postal || '', biz_country: addr.country || '', address_source: addr.source_url || '' });
+        else notes.push('No address on their site');
+      } catch (e) { notes.push(`Address lookup failed: ${e.message}`); }
+
+      try {
+        const r = await research(b);
+        Object.assign(data, {
+          rev_published_low: toNum(r.published_revenue_low), rev_published_high: toNum(r.published_revenue_high),
+          rev_published_source: [r.revenue_source, r.revenue_url].filter(Boolean).join(' '),
+          monthly_visits: toNum(r.monthly_visits), visits_source: [r.visits_source, r.visits_url].filter(Boolean).join(' '),
+          walmart_presence: /links to walmart/i.test(b.signals) ? 'yes' : yn(r.walmart),
+          target_presence: /links to target/i.test(b.signals) ? 'yes' : yn(r.target),
+          tiktok_shop_presence: yn(r.tiktok_shop),
+        });
+        if (!data.biz_country && r.hq_country) { data.biz_country = r.hq_country; data.address_source = 'Web research (country only)'; }
+        const price = median(prices[b.brand_id] || []);
+        if (price) data.avg_price = price.toFixed(2);
+        if (data.monthly_visits && price) data.rev_traffic_annual = Math.round(data.monthly_visits * CONVERSION_RATE * price * 12);
+        if (!data.rev_published_low && !data.rev_traffic_annual) notes.push('No revenue or traffic estimate found');
+      } catch (e) {
+        notes.push(`Research failed: ${e.message}`);
+        delete data.grade_checked_at;          // try again next run
+      }
+      data.grade_notes = notes.join(' | ');
+      return { row: b._row, data, name: b.brand_name };
+    }, deadline);
+
+    const updates = results.filter(Boolean);
+    for (const u of updates) if (/failed/.test(u.data.grade_notes)) errors.push(`${u.name}: ${u.data.grade_notes}`);
+    await updateRows(TABS.BRANDS, brands.headers, updates.map(({ row, data }) => ({ row, data })));
+    await logRun({ job: 'grade-brands', processed: queue.length, updated: updates.length, errors: errors.join(' || ') });
+    res.status(200).json({ ok: true, processed: queue.length, updated: updates.length,
+      brands: updates.map(u => ({ brand: u.name, ...u.data })), errors });
+  } catch (err) {
+    console.error('grade-brands error:', err);
+    await logRun({ job: 'grade-brands', errors: err.message });
+    res.status(500).json({ error: err.message });
+  }
+}
