@@ -15,7 +15,7 @@ import { TABS, STATUS } from './_lib/schema.js';
 import { readTab, updateRows, logRun } from './_lib/sheets.js';
 import { askClaude, parseJson } from './_lib/claude.js';
 import { CONVERSION_RATE } from './_lib/grade.js';
-import { isAuthorized, fetchText, htmlToText, nowIso, mapLimit } from './_lib/util.js';
+import { isAuthorized, fetchText, htmlToText, nowIso, mapLimit, normalizeName, normalizeDomain } from './_lib/util.js';
 
 const BATCH_SIZE = 25;
 const TIME_BUDGET_MS = 240000;
@@ -96,7 +96,11 @@ export default async function handler(req, res) {
   const deadline = Date.now() + TIME_BUDGET_MS;
   const errors = [];
   try {
-    const [brands, products] = await Promise.all([readTab(TABS.BRANDS), readTab(TABS.PRODUCTS)]);
+    const [brands, products, partners] = await Promise.all([readTab(TABS.BRANDS), readTab(TABS.PRODUCTS), readTab(TABS.PARTNERS).catch(() => ({ rows: [] }))]);
+    // Brands Medaltus already works with (current or retired) aren't prospects: don't spend research on them
+    const partnerNames = new Set(partners.rows.map(p => normalizeName(p.brand_name)).filter(Boolean));
+    const partnerSites = new Set(partners.rows.map(p => normalizeDomain(p.website_url)).filter(Boolean));
+    const isPartner = b => partnerNames.has(normalizeName(b.brand_name)) || partnerSites.has(normalizeDomain(b.website_url));
     const prices = {};
     for (const p of products.rows) {
       const n = Number(String(p.price || '').replace(/[$,]/g, ''));
@@ -106,7 +110,7 @@ export default async function handler(req, res) {
     const queue = req.query?.brand_id
       ? brands.rows.filter(b => b.brand_id === req.query.brand_id)
       : brands.rows
-        .filter(b => b.website_url && !b.grade_checked_at && READY.includes(b.discovery_status) && b.amazon_checked_at)
+        .filter(b => b.website_url && !b.grade_checked_at && READY.includes(b.discovery_status) && b.amazon_checked_at && !isPartner(b))
         .sort((x, y) => (y.inbound_at ? 1 : 0) - (x.inbound_at ? 1 : 0) || (Number(y.source_count) || 0) - (Number(x.source_count) || 0))
         .slice(0, BATCH_SIZE);
 
