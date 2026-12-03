@@ -1,7 +1,8 @@
 /**
  * apps-script/email-log.gs
  *
- * Logs every email between you and an inbound lead to the "Email Log" tab of the Jaclyn Email Log sheet,
+ * Logs every email between you and an inbound lead to the Jaclyn Email Log sheet: what you send goes on the
+ * "Sent" tab, what they send back goes on the "Replies" tab (with how many hours they took to answer),
  * so the dashboard shows when you emailed a lead and whether they replied. Inbound leads (and their contacts)
  * are read from the Brand Scanner sheet; nothing is written there.
  *
@@ -13,7 +14,7 @@
  *   - email domain = the brand's website domain (e.g. victoire@mantleskin.com -> mantleskin.com), or
  *   - the exact address in the brand's contact_email / role_emails, or the Contacts tab
  *     (needed for people writing from gmail.com, outlook.com and similar).
- * Only who, when and the subject line are logged. Email bodies are never copied.
+ * Each row keeps a short preview of the message itself (quoted earlier emails are cut off) and a Gmail link.
  *
  * Setup, once:
  *   1. script.google.com > New project > paste this file over the default code > Save.
@@ -22,13 +23,17 @@
  */
 const SCANNER_SHEET_ID = '1E-8rKqGNJO6qkUnYj4TxFMRQEqPzR-3Mj9zs2IJwXFk';   // Brand Scanner: read only
 const LOG_SHEET_ID = '1XY5fAKDoTyIe-9ZCg2n4CnncZGzJmySnF9THx7vpRSw';       // Jaclyn Email Log
-const LOG_TAB = 'Email Log';
-const HEADERS = ['message_id', 'thread_id', 'brand_id', 'brand_name', 'direction', 'sent_at', 'from', 'to', 'cc',
-  'subject', 'gmail_url', 'logged_by', 'logged_at'];
+const TABS = {
+  Sent: { name: 'Sent', headers: ['message_id', 'thread_id', 'brand_id', 'brand_name', 'sent_at', 'from', 'to', 'cc',
+    'subject', 'preview', 'gmail_url', 'logged_by', 'logged_at'] },
+  Replies: { name: 'Replies', headers: ['message_id', 'thread_id', 'brand_id', 'brand_name', 'received_at', 'from', 'to', 'cc',
+    'subject', 'preview', 'replying_to', 'hours_to_reply', 'gmail_url', 'logged_by', 'logged_at'] },
+};
 const OUR_DOMAINS = ['medaltus.com'];
 const FREE_MAIL = ['gmail.com', 'googlemail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'live.com', 'icloud.com',
   'me.com', 'aol.com', 'msn.com', 'proton.me', 'protonmail.com'];
 const SEARCH = '-in:spam -in:trash -category:promotions -category:social -category:forums';
+const PREVIEW_CHARS = 600;
 
 function installTrigger() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'logRecent').forEach(t => ScriptApp.deleteTrigger(t));
@@ -43,51 +48,80 @@ function run_(query, maxThreads) {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(30000)) return;
   try {
-    const log = logSheet_(SpreadsheetApp.openById(LOG_SHEET_ID));
+    const book = SpreadsheetApp.openById(LOG_SHEET_ID);
+    const sentTab = tab_(book, TABS.Sent), replyTab = tab_(book, TABS.Replies);
     const brands = brandIndex_(SpreadsheetApp.openById(SCANNER_SHEET_ID));
-    const seen = new Set(log.getLastRow() > 1 ? log.getRange(2, 1, log.getLastRow() - 1, 1).getValues().map(r => String(r[0])) : []);
+    const seen = new Set(ids_(sentTab).concat(ids_(replyTab)));
     const me = Session.getEffectiveUser().getEmail();
     const now = new Date().toISOString();
-    const rows = [];
+    const sentRows = [], replyRows = [];
     for (let start = 0; start < maxThreads; start += 100) {
       const threads = GmailApp.search(query, start, 100);
       if (!threads.length) break;
-      GmailApp.getMessagesForThreads(threads).forEach((msgs, i) => msgs.forEach(m => {
-        const id = m.getId();
-        if (seen.has(id) || m.isDraft()) return;
-        const from = addresses_(m.getFrom()), to = addresses_(m.getTo()), cc = addresses_(m.getCc());
-        const outside = from.concat(to, cc).filter(a => !OUR_DOMAINS.includes(domain_(a)));
-        if (!outside.length) return;                       // internal email only
-        const brand = outside.map(a => brands.byEmail[a] || (!FREE_MAIL.includes(domain_(a)) && brands.byDomain[domain_(a)])).find(Boolean);
-        if (!brand) return;
-        const sent = from.some(a => OUR_DOMAINS.includes(domain_(a)));
-        seen.add(id);
-        rows.push([id, threads[i].getId(), brand.id, brand.name, sent ? 'Sent' : 'Received', m.getDate().toISOString(),
-          from.join(', '), to.join(', '), cc.join(', '), m.getSubject(),
-          'https://mail.google.com/mail/u/0/#all/' + threads[i].getId(), me, now]);
-      }));
+      GmailApp.getMessagesForThreads(threads).forEach((msgs, i) => {
+        const threadId = threads[i].getId();
+        let lastOurs = null;                               // our latest email earlier in this thread
+        msgs.forEach(m => {
+          if (m.isDraft()) return;
+          const from = addresses_(m.getFrom()), to = addresses_(m.getTo()), cc = addresses_(m.getCc());
+          const ours = from.some(a => OUR_DOMAINS.includes(domain_(a)));
+          const prevOurs = lastOurs;
+          if (ours) lastOurs = m;
+          const id = m.getId();
+          if (seen.has(id)) return;
+          const outside = from.concat(to, cc).filter(a => !OUR_DOMAINS.includes(domain_(a)));
+          if (!outside.length) return;                     // internal email only
+          const brand = outside.map(a => brands.byEmail[a] || (!FREE_MAIL.includes(domain_(a)) && brands.byDomain[domain_(a)])).find(Boolean);
+          if (!brand) return;
+          seen.add(id);
+          const url = 'https://mail.google.com/mail/u/0/#all/' + threadId;
+          const base = [id, threadId, brand.id, brand.name, m.getDate().toISOString(), from.join(', '), to.join(', '), cc.join(', '),
+            m.getSubject(), preview_(m.getPlainBody())];
+          if (ours) sentRows.push(base.concat([url, me, now]));
+          else replyRows.push(base.concat([
+            prevOurs ? prevOurs.getSubject() + ' (' + prevOurs.getDate().toISOString().slice(0, 10) + ')' : '',
+            prevOurs ? Math.round((m.getDate() - prevOurs.getDate()) / 36e5 * 10) / 10 : '',
+            url, me, now]));
+        });
+      });
       if (threads.length < 100) break;
     }
-    if (rows.length) log.getRange(log.getLastRow() + 1, 1, rows.length, HEADERS.length).setValues(rows);
-    console.log('Logged ' + rows.length + ' messages');
+    append_(sentTab, sentRows);
+    append_(replyTab, replyRows);
+    console.log('Logged ' + sentRows.length + ' sent, ' + replyRows.length + ' replies');
   } finally {
     lock.releaseLock();
   }
 }
 
-function logSheet_(ss) {
-  let sh = ss.getSheetByName(LOG_TAB);
+/** The message's own words: quoted earlier emails and signatures' reply chains cut off. */
+function preview_(body) {
+  const lines = String(body || '').replace(/\r/g, '').split('\n');
+  const out = [];
+  for (const line of lines) {
+    if (/^\s*>/.test(line)) break;
+    if (/^On .+wrote:\s*$/.test(line) || /^-{2,}\s*Original Message/i.test(line) || /^From:\s.+/.test(line) || /^_{5,}/.test(line)) break;
+    out.push(line);
+  }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, PREVIEW_CHARS);
+}
+
+function tab_(book, def) {
+  let sh = book.getSheetByName(def.name);
   if (!sh) {
-    // A brand-new sheet has one empty "Sheet1": use it rather than adding a second tab
-    const blank = ss.getSheets().length === 1 && ss.getSheets()[0].getLastRow() === 0 ? ss.getSheets()[0] : null;
-    sh = blank ? blank.setName(LOG_TAB) : ss.insertSheet(LOG_TAB);
-    // Only the columns we use: a sheet counts every cell toward its 10 million cell limit, empty or not
-    if (sh.getMaxColumns() > HEADERS.length) sh.deleteColumns(HEADERS.length + 1, sh.getMaxColumns() - HEADERS.length);
-    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');
+    // A brand-new sheet has one empty "Sheet1": use it for the first tab rather than leaving it empty
+    const all = book.getSheets();
+    const blank = all.length === 1 && all[0].getLastRow() === 0 ? all[0] : null;
+    sh = blank ? blank.setName(def.name) : book.insertSheet(def.name);
+    sh.getRange(1, 1, 1, def.headers.length).setValues([def.headers]).setFontWeight('bold');
     sh.setFrozenRows(1);
+    // Only the columns we use: a sheet counts every cell toward its 10 million cell limit, empty or not
+    if (sh.getMaxColumns() > def.headers.length) sh.deleteColumns(def.headers.length + 1, sh.getMaxColumns() - def.headers.length);
   }
   return sh;
 }
+function ids_(sh) { return sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(r => String(r[0])) : []; }
+function append_(sh, rows) { if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows); }
 
 /** Inbound leads in the Brands tab, plus their people in the Contacts tab -> lookups by website domain and exact email. */
 function brandIndex_(ss) {

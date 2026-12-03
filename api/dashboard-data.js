@@ -35,7 +35,7 @@ const pick = (row, fields) => Object.fromEntries(fields.map(f => [f, row[f] ?? '
 export default async function handler(req, res) {
   if (!isDashboardAuthorized(req)) return res.status(401).json({ error: 'Wrong or missing dashboard password' });
   try {
-    const [partners, brands, products, contacts, inbound, cases, flows, emails] = await Promise.all([
+    const [partners, brands, products, contacts, inbound, cases, flows, sentMail, replyMail] = await Promise.all([
       readTab(TABS.PARTNERS).catch(() => ({ rows: [] })),
       readTab(TABS.BRANDS),
       readTab(TABS.PRODUCTS),
@@ -43,16 +43,22 @@ export default async function handler(req, res) {
       readTab(TABS.INBOUND).catch(() => ({ rows: [] })),
       readTab(TABS.CASES).catch(() => ({ rows: [] })),
       readTab(TABS.FLOWS).catch(() => ({ rows: [] })),
-      readTab(TABS.EMAILS, { sheet: EMAIL_LOG_SHEET_ID }).catch(() => ({ rows: [] })),
+      readTab(TABS.EMAILS_SENT, { sheet: EMAIL_LOG_SHEET_ID }).catch(() => ({ rows: [] })),
+      readTab(TABS.EMAILS_REPLIES, { sheet: EMAIL_LOG_SHEET_ID }).catch(() => ({ rows: [] })),
     ]);
     // Emails with each brand (from the Gmail script): counts, last sent, last reply, and the latest few
     const emailsBy = {};
-    for (const e of [...emails.rows].sort((a, b) => String(a.sent_at).localeCompare(String(b.sent_at)))) {
+    const emails = [
+      ...sentMail.rows.map(e => ({ ...e, direction: 'Sent' })),
+      ...replyMail.rows.map(e => ({ ...e, direction: 'Received', sent_at: e.received_at })),
+    ];
+    for (const e of emails.sort((a, b) => String(a.sent_at).localeCompare(String(b.sent_at)))) {
       if (!e.brand_id) continue;
       const x = (emailsBy[e.brand_id] ||= { sent: 0, received: 0, last_sent_at: '', last_reply_at: '', last_direction: '', recent: [] });
       if (e.direction === 'Sent') { x.sent++; x.last_sent_at = e.sent_at; } else { x.received++; x.last_reply_at = e.sent_at; }
       x.last_direction = e.direction;
-      x.recent.push({ direction: e.direction, sent_at: e.sent_at, from: e.from, to: e.to, subject: e.subject, gmail_url: e.gmail_url });
+      x.recent.push({ direction: e.direction, sent_at: e.sent_at, from: e.from, to: e.to, subject: e.subject,
+        preview: String(e.preview || '').slice(0, 300), hours_to_reply: e.hours_to_reply || '', gmail_url: e.gmail_url });
       if (x.recent.length > 8) x.recent.shift();
     }
     // Form submissions the scanner couldn't turn into a brand (personal email, no brand name), last 30 days.

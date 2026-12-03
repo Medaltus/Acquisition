@@ -622,6 +622,7 @@ tr.row.open td{background:var(--navy-dim)}
 .dw-mail{display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:start;padding:7px 0;border-top:1px solid var(--border2);font-size:12.5px;}
 .dw-mail:first-child{border-top:none;}
 .dw-mail a{color:var(--navy);font-family:var(--font-bold);}
+.dw-mail-pv{font-size:12px;color:var(--muted);line-height:1.45;margin-top:4px;white-space:pre-line;max-height:5.8em;overflow:hidden;}
 .ip-var{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;}
 .ip-v{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;font-size:12.5px;}
 .ip-v .svc{font-size:10.5px;font-family:var(--font-bold);letter-spacing:.04em;text-transform:uppercase;color:var(--slate);}
@@ -1613,7 +1614,7 @@ const IP_TODOS = [
   { t: 'Build the analysis versions by what they asked for', area: 'Analysis', st: 'next',
     d: 'Mockups done with MANTLE as the example: 3PL and Amazon (not on Amazon yet). Next: pick the version from the form page they filled in, then the Walmart, TikTok Shop, Target+ and DTC versions. See “How the analysis changes” below.' },
   { t: 'Install the Gmail email log', area: 'Tracking', st: 'wait',
-    d: 'Paste apps-script/email-log.gs into script.google.com, run installTrigger, then backfill. It logs to the Jaclyn Email Log sheet. After that every email with an inbound lead shows on its panel and on the Inbound Flow: when you emailed, and whether they replied. Your CRO can install the same script.' },
+    d: 'Paste apps-script/email-log.gs into script.google.com, run installTrigger, then backfill. It logs to the Jaclyn Email Log sheet: a Sent tab for what you send and a Replies tab for what they send back. After that every email with an inbound lead shows on its panel and on the Inbound Flow: when you emailed, and whether they replied. Your CRO can install the same script.' },
   { t: 'Scanner: ignore barcode matches that aren’t the brand', area: 'Scanner', st: 'next',
     d: 'MANTLE’s 40 barcodes match industrial valve listings, so the scan said “listed, nobody selling.” Reject a barcode match when the Amazon title or brand isn’t theirs, flag it as a barcode conflict instead, then re-check MANTLE.' },
   { t: 'Slide deck for discovery calls', area: 'Sales', st: 'idea', d: 'Walks through what we found, how we partner and next steps, following the call agenda on the Inbound Flow.' },
@@ -1640,7 +1641,7 @@ const IP_FILES = () => [
   { k: 'Mockup', t: 'Future Prospects side panel', d: 'The four-tab brand panel. Built and live.', u: '/mockups/future-prospects-side-panel.html' },
   { k: 'Sheet', t: 'Brand Scanner sheet', d: 'Brands (grades, addresses, revenue), Audit Data (projections), Outbound Flows.', u: DATA?.sheetUrl || '' },
   { k: 'Code', t: 'Sales projection', d: 'True-peer rules, two-year on-ramp, cut-offs.', u: 'https://github.com/Medaltus/Acquisition/blob/main/api/_lib/projection.js' },
-  { k: 'Code', t: 'Gmail email log (Apps Script)', d: 'Logs emails with inbound leads to the Jaclyn Email Log sheet every 15 minutes. Paste into script.google.com.', u: 'https://github.com/Medaltus/Acquisition/blob/main/apps-script/email-log.gs' },
+  { k: 'Code', t: 'Gmail email log (Apps Script)', d: 'Logs emails with inbound leads every 15 minutes: Sent and Replies tabs in the Jaclyn Email Log sheet. Paste into script.google.com.', u: 'https://github.com/Medaltus/Acquisition/blob/main/apps-script/email-log.gs' },
   { k: 'Code', t: 'Prospect grade scale', d: 'Points, hard stops and grade bands.', u: 'https://github.com/Medaltus/Acquisition/blob/main/api/_lib/grade.js' },
   { k: 'Code', t: 'Findings library', d: 'Every finding the analysis can pick, with its wording.', u: 'https://github.com/Medaltus/Acquisition/blob/main/api/_lib/audit.js' },
   { k: 'Code', t: 'Analysis PDF template', d: 'Layout of both pages of the growth and gap analysis.', u: 'https://github.com/Medaltus/Acquisition/blob/main/audit_template.js' },
@@ -4202,13 +4203,14 @@ function emailState(p) {
   const n = dayDiff(new Date(), parseDate(e.last_sent_at));
   return { cls: n >= 3 ? 'st-warn' : 'st-na', text: `Emailed ${shortDay(parseDate(e.last_sent_at))} · no reply${n ? ` in ${n} day${n === 1 ? '' : 's'}` : ' yet'}`, waiting: true };
 }
+const fmtHours = h => { const n = Number(h); return n < 24 ? `${Math.max(1, Math.round(n))} hour${Math.round(n) === 1 ? '' : 's'}` : `${Math.round(n / 24)} day${Math.round(n / 24) === 1 ? '' : 's'}`; };
 function emailLine(p) { const s = emailState(p); return s ? `<div style="margin-top:6px"><span class="pill ${s.cls}">${esc(s.text)}</span></div>` : ''; }
 function emailCard(p) {
   const e = p.email;
   if (!e && !p.inbound_at) return '';
   if (!e) return `<div class="dw-card"><h3>Emails</h3><div class="small muted">No emails with this brand logged yet. Emails show here within 15 minutes of sending, once the Gmail email log is installed.</div></div>`;
   const rows = [...e.recent].reverse().map(m => `<div class="dw-mail"><span class="pill ${m.direction === 'Sent' ? 'st-na' : 'st-ok'}">${m.direction === 'Sent' ? 'You' : 'Them'}</span>
-    <div><a href="${esc(safeUrl(m.gmail_url))}" target="_blank" rel="noopener">${esc(m.subject || '(no subject)')}</a><div class="small muted">${esc(fmtDate(m.sent_at))} · ${esc(m.direction === 'Sent' ? 'to ' + m.to : 'from ' + m.from)}</div></div></div>`).join('');
+    <div><a href="${esc(safeUrl(m.gmail_url))}" target="_blank" rel="noopener">${esc(m.subject || '(no subject)')}</a><div class="small muted">${esc(fmtDate(m.sent_at))} · ${esc(m.direction === 'Sent' ? 'to ' + m.to : 'from ' + m.from)}${m.direction !== 'Sent' && m.hours_to_reply !== '' ? ` · answered in ${esc(fmtHours(m.hours_to_reply))}` : ''}</div>${m.preview ? `<div class="dw-mail-pv">${esc(m.preview)}</div>` : ''}</div></div>`).join('');
   return `<div class="dw-card"><h3>Emails <span class="r">${e.sent} sent · ${e.received} received</span></h3>${emailLine(p)}<div style="margin-top:8px">${rows}</div></div>`;
 }
 
