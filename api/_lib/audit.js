@@ -159,6 +159,13 @@ export function buildFacts(rows) {
     refs: ['name', 'channels', 'amazon_reviews', 'est_monthly_revenue'].map(k => `competitor.${i}.${k}`).filter(k => by[k]),
   })).filter(c => c.name);
 
+  f.projection = {
+    current: num(val('projection.amazon.current_monthly')),
+    m24Low: num(val('projection.amazon.month24_low')), m24Likely: num(val('projection.amazon.month24_likely')),
+    y1Low: num(val('projection.amazon.y1_low')), y1Likely: num(val('projection.amazon.y1_likely')),
+    y2Low: num(val('projection.amazon.y2_low')), y2Likely: num(val('projection.amazon.y2_likely')),
+    basis: val('projection.amazon.basis'), flag: val('projection.amazon.flag'),
+  };
   f.visibility = parseJ(val('visibility.summary'));             // Helium 10 Cerebro summary, when it ran
   f.keywords = live.filter(r => /^visibility\.kw\.\d+\.rank$/.test(r.field)).map(r => ({
     keyword: val(r.field.replace('.rank', '.keyword')), rank: r.value, ref: r.field,
@@ -297,6 +304,39 @@ export const FINDINGS = [
         detail: 'Shoppers who search for you on Amazon find nothing to buy.',
         fix: 'Launch a brand-run Amazon store.',
         step: 'Launch on Amazon',
+      };
+    },
+  },
+  {
+    // Two-year Amazon potential from true peers (inbound leads; Helium 10). Shown as a range, never one number.
+    id: 'amazon_potential', category: 'growth', model: 'either',
+    test: f => {
+      const P = f.projection;
+      if (!P.m24Low || !P.m24Likely || P.flag || f.brandSeller === 'Yes') return null;
+      const k = n => `$${fmtK(Math.round(n))}`;
+      return {
+        big: `${k(P.m24Low)}–${k(P.m24Likely)}`, score: 88,
+        refs: ['projection.amazon.month24_low', 'projection.amazon.month24_likely', 'projection.amazon.y1_low', 'projection.amazon.y1_likely',
+          'projection.amazon.y2_low', 'projection.amazon.y2_likely', 'projection.amazon.basis'].filter(r => f.by[r]),
+        claim: 'a month in Amazon sales within two years.',
+        detail: `Starting from zero reviews: about ${k(P.y1Low)}–${k(P.y1Likely)} in year one and ${k(P.y2Low)}–${k(P.y2Likely)} in year two. Based on ${P.basis}.`,
+        fix: 'A two-year launch: reviews and rank first, then ads.',
+        step: 'Launch on Amazon with a two-year on-ramp',
+      };
+    },
+  },
+  {
+    // Demand that already exists: their products sold on Amazon last month, by other sellers
+    id: 'existing_amazon_demand', category: 'growth', model: '1',
+    test: f => {
+      const c = f.projection.current;
+      if (!c || c < 1000 || f.brandSeller === 'Yes') return null;
+      return {
+        big: `$${fmtK(Math.round(c))}`, score: 92, refs: ['projection.amazon.current_monthly', 'control.brand_seller'],
+        claim: 'of your products sold on Amazon last month, none of it by you.',
+        detail: 'Shoppers already buy you on Amazon. Other sellers set the price and keep the customer.',
+        fix: 'Take over the listings and capture the demand you already have.',
+        step: 'Capture the Amazon sales you already have',
       };
     },
   },

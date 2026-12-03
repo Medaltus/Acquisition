@@ -2,7 +2,7 @@
  * api/inbound-pipeline.js
  *
  * Fast-track scan for website form leads. Runs ONE step per call, then starts the next call:
- *   enrich -> products -> amazon -> contacts -> audit_amazon -> audit_web -> audit_findings -> review
+ *   enrich -> products -> amazon -> contacts -> audit_amazon -> audit_web -> audit_projection -> audit_findings -> review
  * Each step reuses the existing endpoint's code, so inbound brands get exactly the same scan as outbound ones.
  *
  * ?brand_id=<id>          start that brand's current step in the background and answer right away (202)
@@ -64,6 +64,7 @@ async function runStep(brand) {
     }
     case 'audit_amazon':
     case 'audit_web':
+    case 'audit_projection':
     case 'audit_findings': {
       const stage = brand.inbound_step.replace('audit_', '');
       let scanId = '';

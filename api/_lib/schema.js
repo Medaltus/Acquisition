@@ -140,10 +140,11 @@ export const HEADERS = {
   ],
 };
 
-export const AUDIT_STAGES = ['amazon', 'web', 'findings'];
+// 'projection' (Helium 10 sales projection) runs for inbound leads only, between web and findings.
+export const AUDIT_STAGES = ['amazon', 'web', 'projection', 'findings'];
 
 // Inbound fast-track scan, in order. Each step runs in its own function call.
-export const INBOUND_STEPS = ['enrich', 'products', 'amazon', 'contacts', 'audit_amazon', 'audit_web', 'audit_findings'];
+export const INBOUND_STEPS = ['enrich', 'products', 'amazon', 'contacts', 'audit_amazon', 'audit_web', 'audit_projection', 'audit_findings'];
 // Where a lead ends up: review = audit scanned and waiting for Jaclyn; sent = audit sent (follow-up clock running).
 export const INBOUND_DONE = { REVIEW: 'review', SENT: 'sent', NEEDS_WEBSITE: 'needs_website', NOT_A_FIT: 'not_a_fit', FAILED: 'failed' };
 

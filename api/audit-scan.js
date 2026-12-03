@@ -14,6 +14,7 @@ import { lookupCodes, searchBrand, filterBrandHits, getOfferDetails, getCatalogD
 import { askClaude, parseJson } from './_lib/claude.js';
 import { helium10Ready } from './_lib/helium10.js';
 import { scanVisibility, snapshotRows, PAGE1_RANK } from './_lib/cerebro.js';
+import { projectAmazon } from './_lib/projection.js';
 import {
   isNonBeauty, judgeComparison, sellerIsBrand, buildFacts, evaluateFindings, suggestSelections,
   copyIsGrounded, fmtPct, fmtMoney,
@@ -268,6 +269,38 @@ async function stageAmazon(ctx) {
   return { rows, notes, snapshots, summary: `${all.size} listings, ${sellerSummary.size} sellers, brand seller: ${brandSeller}` };
 }
 
+/* ───────────── Stage 2b: Amazon sales projection (Helium 10, inbound leads) ───────────── */
+const BAND_MID = { 'Under $500K': 250000, '$500K to $1M': 750000, '$1M to $5M': 3000000, '$5M to $20M': 12500000, 'Over $20M': 30000000 };
+async function stageProjection(ctx) {
+  const { brand } = ctx;
+  if (!await helium10Ready()) return { rows: [], notes: ['Helium 10 not connected: no projection'], summary: 'skipped' };
+  const products = (await readTab(TABS.PRODUCTS)).rows.filter(p => p.brand_id === brand.brand_id);
+  const est = BAND_MID[answersOf(brand).revenue || brand.est_revenue] || Number(brand.rev_published_high || brand.rev_traffic_annual) || null;
+  const p = await projectAmazon(brand, products, { estAnnualRevenue: est });
+  const src = { source: 'Helium 10 product research (30-day sales estimates)', trusted: true };
+  const check = { ...src, confidence: 'Needs check' };   // a projection is never auto-verified
+  const rows = [];
+  if (p.own.length) {
+    rows.push(dp(ctx, 'Sales projection', 'projection.amazon.current_monthly', 'Their products on Amazon: sales in the last 30 days (all sellers)', p.ownMonthly,
+      { ...src, notes: `${p.own.length} listing${p.own.length === 1 ? '' : 's'}; ${p.own.filter(o => o.monthly > 0).length} with sales` }));
+    rows.push(dp(ctx, 'Sales projection', 'projection.amazon.own_listings', 'Their Amazon listings: 30-day sales', J(p.own), src));
+  }
+  if (p.heroesModeled) {
+    const basis = `${p.heroesModeled} hero product${p.heroesModeled === 1 ? '' : 's'}, ${p.peerCount} comparable products from brands their size`;
+    rows.push(dp(ctx, 'Sales projection', 'projection.amazon.month24_low', 'Monthly Amazon sales by month 24, conservative ($)', p.month24.low, { ...check, notes: basis }));
+    rows.push(dp(ctx, 'Sales projection', 'projection.amazon.month24_likely', 'Monthly Amazon sales by month 24, likely ($)', p.month24.likely, { ...check, notes: basis }));
+    rows.push(dp(ctx, 'Sales projection', 'projection.amazon.y1_low', 'Year one on Amazon, conservative ($)', p.y1.low, { ...check, notes: '0 reviews at launch; ramps from 5% of peer level' }));
+    rows.push(dp(ctx, 'Sales projection', 'projection.amazon.y1_likely', 'Year one on Amazon, likely ($)', p.y1.likely, check));
+    rows.push(dp(ctx, 'Sales projection', 'projection.amazon.y2_low', 'Year two on Amazon, conservative ($)', p.y2.low, check));
+    rows.push(dp(ctx, 'Sales projection', 'projection.amazon.y2_likely', 'Year two on Amazon, likely ($)', p.y2.likely, check));
+    rows.push(dp(ctx, 'Sales projection', 'projection.amazon.basis', 'What the projection is based on', basis, check));
+  }
+  if (p.perProduct.length) rows.push(dp(ctx, 'Sales projection', 'projection.amazon.products', 'Per-product projection and true peers', J(p.perProduct), check));
+  if (p.needsCheck) rows.push(dp(ctx, 'Sales projection', 'projection.amazon.flag', 'Projection flag', p.needsCheck, { ...check, notes: 'Check before using' }));
+  return { rows, notes: [`Helium 10: ${p.calls} call${p.calls === 1 ? '' : 's'}`, ...p.notes],
+    summary: p.heroesModeled ? `month 24: $${p.month24.low}–$${p.month24.likely}/mo` : (p.own.length ? `current $${p.ownMonthly}/mo` : 'no projection') };
+}
+
 /* ───────────── Stage 2: web research (Claude + web search) ───────────── */
 const WEB_SYSTEM = `You research beauty and wellness brands for a marketplace audit. Accuracy matters more than completeness:
 a wrong fact in front of a brand owner costs more than a blank. Only report what you found in a search result,
@@ -477,6 +510,10 @@ export default async function handler(req, res) {
       // Re-running web research on the same scan only adds fields that aren't there yet
       await appendRows(TABS.AUDIT_DATA, dataTab.headers, result.rows.filter(r => !existingFields.has(r.field)));
       await setBrand({ scan_status: 'Scanning: findings' });
+    } else if (stage === 'projection') {
+      const existingFields = new Set(scanRows().map(r => r.field));
+      result = await stageProjection(ctx);
+      await appendRows(TABS.AUDIT_DATA, dataTab.headers, result.rows.filter(r => !existingFields.has(r.field)));
     } else {
       result = await stageFindings(ctx, scanRows(), { polish: b.polish !== false && b.polish !== 'false' });
       const fTab = await readTab(TABS.AUDIT_FINDINGS);
