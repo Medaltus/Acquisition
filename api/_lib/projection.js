@@ -94,16 +94,24 @@ phrase: 1-3 lowercase words that appear in most competing product titles, the pr
 
 /** Keep only candidates that are the same kind of product (a cleansing gel, not a body wash or a cleansing brush). */
 async function sameTypeOnly(hero, phrase, rows) {
-  if (!rows.length) return rows;
-  const reply = await askClaude({
-    model: MODEL, maxTokens: 1500,
-    system: `You compare Amazon listings to one beauty or wellness product and keep only DIRECT substitutes: the same kind of product,
-used the same way on the same body area (a face cleanser is not a body wash; a serum is not a device; a toner is not a mist-only fragrance).
-Respond with ONLY JSON: {"keep": [indexes]}`,
-    prompt: `Product: ${hero.product_title} (${phrase}), $${hero.price}\n\nListings:\n` + rows.map((r, i) => `${i}. ${r.title}`).join('\n'),
-  });
-  const keep = new Set((parseJson(reply)?.keep || []).filter(Number.isInteger));
-  return rows.filter((_, i) => keep.has(i));
+  const kept = [];
+  for (let start = 0; start < rows.length; start += 50) {           // small batches: long lists get cut off
+    const chunk = rows.slice(start, start + 50);
+    let keep = null;
+    for (let attempt = 0; attempt < 2 && !keep; attempt++) {
+      const reply = await askClaude({
+        model: MODEL, maxTokens: 2000,
+        system: `You compare Amazon listings to one beauty or wellness product and keep only DIRECT substitutes: the same kind of product,
+used the same way on the same body area (a face cleanser is not a body wash; a serum is not a device; a face cream is not an eye cream or a body lotion).
+Respond with ONLY JSON, no prose: {"keep": [the index numbers to keep]}`,
+        prompt: `Product: ${hero.product_title} (${phrase}), $${hero.price}\n\nListings:\n` + chunk.map((r, i) => `${i}. ${r.title}`).join('\n'),
+      });
+      const j = parseJson(reply);
+      if (j && Array.isArray(j.keep)) keep = new Set(j.keep.map(Number).filter(Number.isInteger));
+    }
+    if (keep) chunk.forEach((r, i) => { if (keep.has(i)) kept.push(r); });
+  }
+  return kept;
 }
 
 /** True peers for one hero product, and their 30-day sales. */
