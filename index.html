@@ -606,6 +606,19 @@ tr.row.open td{background:var(--navy-dim)}
 .ip-st-idea{background:rgba(60,110,200,.12);color:#2f5fae;}
 .ip-st-prog{background:var(--navy);color:#fff;}
 .ip-area{font-size:10.5px;color:var(--muted);border:1px solid var(--border2);border-radius:999px;padding:2px 8px;}
+.ip-stage{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;overflow:hidden;}
+.ip-stage-hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 16px;background:var(--bg);border-bottom:1px solid var(--border2);}
+.ip-stage-hd b{font-family:var(--font-header);font-weight:500;font-size:14.5px;}
+.ip-stage-hd span{font-size:12px;color:var(--muted);}
+.ip-q{display:grid;grid-template-columns:30px 1fr auto;gap:12px;padding:11px 16px;border-top:1px solid var(--border2);font-size:13px;align-items:start;}
+.ip-q:first-of-type{border-top:none;}
+.ip-q .n{font-family:var(--mono);font-size:11.5px;color:var(--slate);padding-top:2px;}
+.ip-q .s{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;}
+.ip-q .s b{font-family:var(--font-bold);font-weight:400;color:var(--green-ink);}
+.ip-own{font-size:10.5px;font-family:var(--font-bold);padding:3px 9px;border-radius:999px;white-space:nowrap;}
+.ip-own-you{background:var(--green-dim);color:var(--green-ink);}
+.ip-own-cro{background:rgba(60,110,200,.12);color:#2f5fae;}
+.ip-own-both{background:var(--bg2);color:var(--navy);}
 .ip-h2{font-family:var(--font-header);font-size:18px;font-weight:500;margin:28px 0 12px;}
 .ip-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;}
 .ip-file{display:flex;gap:12px;align-items:flex-start;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;text-decoration:none;color:var(--navy);}
@@ -1322,11 +1335,15 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
     <div class="page-hd">
       <div>
         <div class="page-title">In progress</div>
-        <div class="page-sub">What we're building next, what's waiting on a decision, and the files to review or edit.</div>
+        <div class="page-sub">What we're building next, what's waiting on a decision, the open questions for interested brands, and the files to review or edit.</div>
       </div>
     </div>
     <div class="ip-filters" id="ip-filters"></div>
     <div class="ip-grid" id="ip-todos"></div>
+    <h2 class="ip-h2">Open questions for interested brands</h2>
+    <div class="page-sub" style="margin:-6px 0 12px">Grouped by when in the conversation each one comes up, so we know what has to be settled first. Numbers match your list.</div>
+    <div class="ip-filters" id="ip-qfilters"></div>
+    <div id="ip-questions"></div>
     <h2 class="ip-h2">Files to review or edit</h2>
     <div class="ip-files" id="ip-files"></div>
   </section>
@@ -1605,6 +1622,61 @@ const IP_FILES = () => [
   { k: 'Code', t: 'Analysis PDF template', d: 'Layout of both pages of the growth and gap analysis.', u: 'https://github.com/Medaltus/Acquisition/blob/main/audit_template.js' },
   { k: 'Code', t: 'Market facts for the footprint', d: 'The per-channel facts and sources (search MARKET_FACTS). Refresh yearly.', u: 'https://github.com/Medaltus/Acquisition/blob/main/index.html' },
 ].filter(f => f.u);
+
+/* Open questions for interested brands: when each comes up, who decides, and a suggested answer where one is safe. */
+const IP_STAGES = [
+  ['confirm', 'Confirmation email', 'Sent the moment they submit the form'],
+  ['reply', 'First reply (Day 0–1)', 'Answering their ask and pointing to a call'],
+  ['call', 'Discovery call', 'What they will ask before saying yes to a proposal'],
+  ['proposal', 'Proposal', 'The deal terms: settle with the CRO before the first proposal goes out'],
+  ['onboard', 'Onboarding and ongoing', 'What they give us, what they approve, how we report'],
+  ['ladder', 'Channel-specific', 'Comes up when that channel is on the table'],
+  ['exit', 'Exit', 'Usually asked in the proposal, decided once for every contract'],
+  ['site', 'Website and materials', 'Make every public page say the same thing'],
+];
+const IP_OWNERS = { you: ['You', 'ip-own-you'], cro: ['CRO', 'ip-own-cro'], both: ['You + CRO', 'ip-own-both'] };
+const IP_QUESTIONS = [
+  { n: 1, at: 'confirm', who: 'you', q: 'Is the confirmation email sent automatically on submit, or by a person? Who is it signed by?', s: 'Automatic on submit (the HubSpot automated email already does this), signed by you so replies come to a real person.' },
+  { n: 5, at: 'confirm', who: 'you', q: 'Should the email mention what happens after the call (recap and proposal within 24 hours)?', s: 'One line, yes: it shows there is a plan without adding another ask.' },
+  { n: 2, at: 'reply', who: 'you', q: 'What is the timing for the growth and gap analysis: one business day or "a few days"?', s: 'Promise two business days. That matches the verify-by-hand step and is easy to beat.' },
+  { n: 3, at: 'reply', who: 'you', q: 'Does the analysis go out even if they don’t fill in the intake form?', s: 'Yes. The answers sharpen it, but holding it back stalls a warm lead.' },
+  { n: 4, at: 'call', who: 'you', q: 'If they book a call before the analysis is ready, do we hold the call until it is sent, or walk through it on the call?', s: 'Never hold the call. Walk through what we found live; send the full analysis with the recap.' },
+  { n: 15, at: 'call', who: 'you', q: 'What do we promise for reporting: a dashboard, a monthly summary, meetings? How often?', s: 'Show it rather than describe it: this is what the example brand dashboard (on the to-do list) is for.' },
+  { n: 17, at: 'call', who: 'you', q: 'Do they get one dedicated contact (a brand manager)?' },
+  { n: 22, at: 'call', who: 'cro', q: '3PL: pricing structure, minimums and contract term? How do we reconcile "we only earn when you earn" with a fee-based service?' },
+  { n: 6, at: 'proposal', who: 'cro', q: 'What decides whether we own the inventory or take a percentage of sales?' },
+  { n: 7, at: 'proposal', who: 'cro', q: 'In the percentage-of-sales model, is the percentage taken from gross sales or from margin?' },
+  { n: 8, at: 'proposal', who: 'cro', q: 'Who funds ad spend in each model? The site says "we invest our own ad dollars" with no qualifier.' },
+  { n: 9, at: 'proposal', who: 'cro', q: 'If we buy inventory, how is it priced and paid for (off MSRP, payment terms), and is there a minimum first order?' },
+  { n: 10, at: 'proposal', who: 'cro', q: 'Who sets retail price and promotions in each model?' },
+  { n: 12, at: 'proposal', who: 'cro', q: 'If we sell through our account and the partnership ends, what happens to the listings, the reviews and any remaining inventory?' },
+  { n: 13, at: 'proposal', who: 'cro', q: 'Can a brand switch accounts later, from ours to theirs or the other way?' },
+  { n: 14, at: 'onboard', who: 'you', q: 'What is the standard list we need from them?', s: 'Your guess is a good start: catalog and assets, Brand Registry authorization or a letter of authorization, a point of contact, approval turnaround times, and account access if we use their account.' },
+  { n: 16, at: 'onboard', who: 'both', q: 'What does the brand approve before it goes live: listing copy, pricing, promotions, ad budgets?' },
+  { n: 20, at: 'ladder', who: 'cro', q: 'TikTok Shop: who produces content? Who pays for samples? Is there a discount floor to protect DTC pricing?' },
+  { n: 21, at: 'ladder', who: 'you', q: 'Target+: what do we need from the brand to apply, and how do we word "no guaranteed approval"?', s: 'Wording: "Target+ is invite-only and Target makes the final call. As an existing seller we can put your brand forward."' },
+  { n: 23, at: 'ladder', who: 'cro', q: 'Shopify/DTC: do we charge on DTC sales? Do we run their store or advise on it?' },
+  { n: 24, at: 'ladder', who: 'you', q: 'Walmart: can we cite case study #51 (Walmart grew faster than Amazon) to answer the brand-image concern?', s: 'Only once it is published, with the brand described by size rather than named.' },
+  { n: 18, at: 'exit', who: 'cro', q: 'What are the contract length and notice period?' },
+  { n: 19, at: 'exit', who: 'cro', q: 'If we own the inventory and the partnership ends, what happens to the leftover inventory: do we sell it through, or does the brand buy it back?' },
+  { n: 11, at: 'site', who: 'both', q: 'Once decided, do the homepage’s "Fund inventory purchases by placing real Purchase Orders" and every timeline’s "We place an initial purchase order" need softening?' },
+  { n: 25, at: 'site', who: 'both', q: 'What is the official revenue fit? The site says $50K–$50M, the one-pagers say $500K–$20M, and the intake form’s lowest band is "Under $500K."', s: 'The prospect grades use $50K–$50M today. Change it in one place (the grade scale) once decided.' },
+];
+let IP_QFILTER = '';
+function renderQuestions() {
+  const counts = IP_QUESTIONS.reduce((a, x) => (a[x.who] = (a[x.who] || 0) + 1, a), {});
+  $('ip-qfilters').innerHTML = `<button class="${IP_QFILTER ? '' : 'on'}" onclick="IP_QFILTER='';renderQuestions()">All<span class="n">${IP_QUESTIONS.length}</span></button>` +
+    Object.entries(IP_OWNERS).filter(([k]) => counts[k]).map(([k, [l]]) => `<button class="${IP_QFILTER === k ? 'on' : ''}" onclick="IP_QFILTER='${k}';renderQuestions()">${l}<span class="n">${counts[k]}</span></button>`).join('');
+  $('ip-questions').innerHTML = IP_STAGES.map(([id, name, sub]) => {
+    const qs = IP_QUESTIONS.filter(x => x.at === id && (!IP_QFILTER || x.who === IP_QFILTER)).sort((a, b) => a.n - b.n);
+    if (!qs.length) return '';
+    return `<div class="ip-stage"><div class="ip-stage-hd"><b>${esc(name)}</b><span>${esc(sub)}</span></div>${qs.map(x => {
+      const [l, c] = IP_OWNERS[x.who];
+      return `<div class="ip-q"><div class="n">${x.n}</div><div>${esc(x.q)}${x.s ? `<div class="s"><b>Suggested:</b> ${esc(x.s)}</div>` : ''}</div><span class="ip-own ${c}">${l}</span></div>`;
+    }).join('')}</div>`;
+  }).join('');
+}
+
 let IP_FILTER = '';
 function renderProgress() {
   const counts = IP_TODOS.reduce((a, x) => (a[x.st] = (a[x.st] || 0) + 1, a), {});
@@ -1615,6 +1687,7 @@ function renderProgress() {
     const [l, c] = IP_STATUS[x.st];
     return `<div class="ip-card"><h3>${esc(x.t)}</h3><p>${esc(x.d)}</p><div class="meta"><span class="ip-tag ${c}">${l}</span><span class="ip-area">${esc(x.area)}</span></div></div>`;
   }).join('');
+  renderQuestions();
   $('ip-files').innerHTML = IP_FILES().map(f => `<a class="ip-file" href="${esc(f.u)}" target="_blank" rel="noopener"><div><div class="k">${esc(f.k)}</div><b>${esc(f.t)}</b><span class="d">${esc(f.d)}</span></div></a>`).join('');
 }
 
