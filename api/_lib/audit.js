@@ -573,8 +573,13 @@ export const MODEL_COPY = {
   '2': { line: 'We run your accounts. You keep the listings', italic: 'and the customers.', sub: '$0 retainer. We earn a share of the margin we grow.' },
 };
 
+// Findings never suggested automatically: a sales projection is an estimate, not a gap. It shows in the channel
+// footprint, and can still be picked as the headline or a card by hand.
+const NOT_SUGGESTED = new Set(['amazon_potential']);
+
 /** Suggested picks: headline = top finding; cards = best per category, filled from the rest. */
-export function suggestSelections(findings, facts) {
+export function suggestSelections(allFindings, facts) {
+  const findings = allFindings.filter(f => !NOT_SUGGESTED.has(f.finding_id));
   const headline = findings[0]?.finding_id || '';
   const cards = [];
   for (const cat of ['control', 'growth', 'conversion', 'visibility']) {
