@@ -78,6 +78,8 @@ function logSheet_(ss) {
   let sh = ss.getSheetByName(LOG_TAB);
   if (!sh) {
     sh = ss.insertSheet(LOG_TAB);
+    // Only the columns we use: a sheet counts every cell toward its 10 million cell limit, empty or not
+    if (sh.getMaxColumns() > HEADERS.length) sh.deleteColumns(HEADERS.length + 1, sh.getMaxColumns() - HEADERS.length);
     sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');
     sh.setFrozenRows(1);
   }
