@@ -1453,6 +1453,7 @@ const fmtTenure = m => { if (m == null || m < 0) return ''; const y = Math.floor
 const relTime = s => { const d = parseDate(s); if (!d) return ''; const days = Math.floor((Date.now() - d) / 86400000); if (days <= 0) return 'Today'; if (days === 1) return 'Yesterday'; if (days < 30) return `${days} days ago`; return fmtDate(s); };
 const splitList = s => String(s || '').split(' | ').map(x => x.trim()).filter(Boolean);
 const todayIso = () => new Date().toISOString().slice(0, 10);
+const usd0 = v => { const n = parseFloat(v); return Number.isFinite(n) ? '$' + Math.round(n).toLocaleString('en-US') : ''; };
 const money = v => { const n = parseFloat(v); return Number.isFinite(n) ? '$' + n.toFixed(2) : ''; };
 
 function brandMark(name, logo) {
@@ -3211,8 +3212,32 @@ function fmtRowValue(r) {
   if (r.field === 'amazon.missing_products' && j) return missingProductsHtml(j);
   if (r.field === 'amazon.best_rank' && j) return `#${Number(j.rank).toLocaleString('en-US')} in ${esc(j.category)}<span class="sub">${esc(j.product)}</span>`;
   if (r.field === 'visibility.summary' && j) return visSummaryHtml(j);
+  if (r.field === 'projection.amazon.products' && j) return projectionProductsHtml(j);
+  if (r.field === 'projection.amazon.own_listings' && j) return ownListingsHtml(j);
+  if (/^projection\.amazon\.(current_monthly|month24_|y1_|y2_)/.test(r.field)) return `${usd0(v)}<span class="sub">${esc(r.notes || '')}</span>`;
   if (Array.isArray(j)) return j.length ? esc(j.join(', ')) : '<span class="muted">None</span>';
   return esc(v);
+}
+/* Sales projection: per hero product, the true peers it's based on (the detail for the "not on Amazon yet" follow-up) */
+function projectionProductsHtml(list) {
+  return list.map(p => {
+    const peers = p.peers || [];
+    const head = `<b>${esc(p.product)}</b> · ${usd0(p.price)} · searched as “${esc(p.phrase)}”`;
+    const nums = p.low === null ? `<span class="muted">Only ${p.peerCount} true peers, so no number</span>`
+      : `Peer sales a month: <b>${usd0(p.low)}</b> (25th percentile) to <b>${usd0(p.likely)}</b> (median), ${p.peerCount} peers${p.recentOnly ? ', listings under 3 years old' : ''}`;
+    const dropped = p.dropped ? Object.entries(p.dropped).filter(([, n]) => n).map(([k, n]) => `${n} ${({ leader: 'category leaders', mega: 'household names', pack: 'kits / minis / other uses', own: 'their own', notSameType: 'not the same product' })[k] || k}`).join(', ') : '';
+    return `<div style="margin:0 0 14px">${head}<div class="small" style="margin:4px 0">${nums}</div>
+      ${dropped ? `<div class="small muted">Left out: ${esc(dropped)}</div>` : ''}
+      ${peers.length ? `<table class="data-table plain" style="margin-top:6px"><thead><tr><th>Peer</th><th>Price</th><th>30-day sales</th><th>Reviews</th><th>Age</th></tr></thead><tbody>${peers.map(x =>
+        `<tr><td><a href="https://www.amazon.com/dp/${esc(x.asin)}" target="_blank" rel="noopener">${esc(x.brand)}</a><div class="small muted">${esc(x.title)}</div></td>
+         <td class="nowrap">${usd0(x.price)}</td><td class="nowrap">${usd0(x.monthly)}</td><td>${Number(x.reviews).toLocaleString('en-US')}</td>
+         <td class="nowrap">${x.ageMonths ? x.ageMonths + ' mo' : '—'}</td></tr>`).join('')}</tbody></table>` : ''}</div>`;
+  }).join('');
+}
+function ownListingsHtml(list) {
+  return `<table class="data-table plain"><thead><tr><th>Their listing</th><th>30-day sales</th><th>Units</th><th>Sellers</th></tr></thead><tbody>${list.map(x =>
+    `<tr><td><a href="https://www.amazon.com/dp/${esc(x.asin)}" target="_blank" rel="noopener">${esc(x.asin)}</a><div class="small muted">${esc(x.title)}</div></td>
+     <td class="nowrap">${usd0(x.monthly)}</td><td>${Number(x.units).toLocaleString('en-US')}</td><td>${x.sellers}</td></tr>`).join('')}</tbody></table>`;
 }
 /* Missing-on-Amazon products: summary line + a click-to-open list with links to each product on the brand's site */
 function missingProductsHtml(j, forceOpen = false) {
@@ -3228,7 +3253,7 @@ function missingProductsHtml(j, forceOpen = false) {
       const u = safeUrl(i.url);
       const name = `${esc(i.title) || '<span class="muted">Untitled product</span>'}${i.variant ? `<div class="small muted">${esc(i.variant)}</div>` : ''}`;
       return `<tr><td>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${name}</a>` : name}</td>
-        <td class="nowrap">${money(i.price)}</td>
+        <td class="nowrap">${usd0(i.price)}</td>
         <td class="small" style="font-family:var(--mono)">${esc(i.upc)}</td>
         <td class="nowrap"><a class="small" href="https://www.amazon.com/s?k=${encodeURIComponent(i.upc)}" target="_blank" rel="noopener">Search Amazon</a></td></tr>`;
     }).join('')}</tbody></table></div>`;
@@ -3278,6 +3303,9 @@ function shortValue(r) {
   if (r.field === 'amazon.missing_products' && j) return `${j.missing} of ${j.checked} not on Amazon`;
   if (r.field === 'amazon.best_rank' && j) return `#${Number(j.rank).toLocaleString('en-US')} in ${esc(j.category)}`;
   if (r.field === 'visibility.summary' && j) return `Page 1 for ${j.page1Count} of ${j.top10Count} top keywords`;
+  if (r.field === 'projection.amazon.products' && j) return esc(j.map(p => p.low === null ? `${p.product}: no number` : `${p.product}: ${usd0(p.low)}–${usd0(p.likely)}/mo`).join(' · ').slice(0, 90));
+  if (r.field === 'projection.amazon.own_listings' && j) return `${j.length} listing${j.length === 1 ? '' : 's'}, ${usd0(j.reduce((a, x) => a + x.monthly, 0))} in 30 days`;
+  if (/^projection\.amazon\.(current_monthly|month24_|y1_|y2_)/.test(r.field)) return usd0(v);
   if (Array.isArray(j)) return j.length ? `${j.length} item${j.length === 1 ? '' : 's'}` : '<span class="muted">None</span>';
   const s = String(v);
   return esc(s.length > 70 ? s.slice(0, 68) + '…' : s);
