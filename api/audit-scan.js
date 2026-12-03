@@ -511,9 +511,12 @@ export default async function handler(req, res) {
       await appendRows(TABS.AUDIT_DATA, dataTab.headers, result.rows.filter(r => !existingFields.has(r.field)));
       await setBrand({ scan_status: 'Scanning: findings' });
     } else if (stage === 'projection') {
-      const existingFields = new Set(scanRows().map(r => r.field));
+      // Re-running replaces the projection (it's always 'Needs check', so nothing verified is lost)
+      const existing = new Map(scanRows().map(r => [r.field, r]));
       result = await stageProjection(ctx);
-      await appendRows(TABS.AUDIT_DATA, dataTab.headers, result.rows.filter(r => !existingFields.has(r.field)));
+      const upd = result.rows.filter(r => existing.has(r.field)).map(r => ({ row: existing.get(r.field)._row, data: r }));
+      if (upd.length) await updateRows(TABS.AUDIT_DATA, dataTab.headers, upd);
+      await appendRows(TABS.AUDIT_DATA, dataTab.headers, result.rows.filter(r => !existing.has(r.field)));
     } else {
       result = await stageFindings(ctx, scanRows(), { polish: b.polish !== false && b.polish !== 'false' });
       const fTab = await readTab(TABS.AUDIT_FINDINGS);

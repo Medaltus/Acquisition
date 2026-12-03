@@ -92,6 +92,20 @@ phrase: 1-3 lowercase words that appear in most competing product titles, the pr
   return (parseJson(reply)?.products || []).filter(x => Number.isInteger(x.i) && x.phrase);
 }
 
+/** Keep only candidates that are the same kind of product (a cleansing gel, not a body wash or a cleansing brush). */
+async function sameTypeOnly(hero, phrase, rows) {
+  if (!rows.length) return rows;
+  const reply = await askClaude({
+    model: MODEL, maxTokens: 1500,
+    system: `You compare Amazon listings to one beauty or wellness product and keep only DIRECT substitutes: the same kind of product,
+used the same way on the same body area (a face cleanser is not a body wash; a serum is not a device; a toner is not a mist-only fragrance).
+Respond with ONLY JSON: {"keep": [indexes]}`,
+    prompt: `Product: ${hero.product_title} (${phrase}), $${hero.price}\n\nListings:\n` + rows.map((r, i) => `${i}. ${r.title}`).join('\n'),
+  });
+  const keep = new Set((parseJson(reply)?.keep || []).filter(Number.isInteger));
+  return rows.filter((_, i) => keep.has(i));
+}
+
 /** True peers for one hero product, and their 30-day sales. */
 async function peersFor(hero, desc, isOwnBrand) {
   const price = Number(hero.price);
@@ -104,8 +118,9 @@ async function peersFor(hero, desc, isOwnBrand) {
     },
   });
   const heroPack = PACK.test(hero.product_title), heroSide = SIDE.test(hero.product_title);
-  const dropped = { leader: 0, mega: 0, pack: 0, own: 0 };
+  const dropped = { leader: 0, mega: 0, pack: 0, own: 0, notSameType: 0 };
   const byBrand = new Map();
+  const candidates = [];
   for (const r of productsOf(out)) {
     const brand = String(r.brand || '').trim();
     const subTop = Math.min(...(r.subcategories_best_sellers_rank || []).map(s => Number(s.best_sellers_rank) || Infinity), Infinity);
@@ -115,6 +130,11 @@ async function peersFor(hero, desc, isOwnBrand) {
     if (isOwnBrand(brand) || isOwnBrand(r.title)) { dropped.own++; continue; }
     const rev = (Number(r.child_monthly_revenue) || 0) / 100;
     if (rev <= 0) continue;
+    candidates.push({ r, brand, rev, title: String(r.title || '') });
+  }
+  const same = await sameTypeOnly(hero, desc.phrase, candidates.slice(0, 150));
+  dropped.notSameType = Math.min(candidates.length, 150) - same.length;
+  for (const { r, brand, rev } of same) {
     const peer = { asin: r.amazon_standard_identification_number, brand, title: String(r.title || '').slice(0, 120),
       price: (Number(r.price) || 0) / 100, monthly: Math.round(rev), reviews: Number(r.review_count) || 0,
       rank: Number(r.sales_rank) || null, ageMonths: Number(r.age_in_months) || null };
