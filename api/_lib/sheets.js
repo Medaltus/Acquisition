@@ -50,10 +50,10 @@ export async function getGoogleToken() {
   return tokenCache.token;
 }
 
-async function gfetch(path, options = {}) {
+async function gfetch(path, options = {}, sheet = '') {
   const token = await getGoogleToken();
   for (let attempt = 1; attempt <= 4; attempt++) {
-    const res = await fetch(`${API}/${sheetId()}${path}`, {
+    const res = await fetch(`${API}/${sheet || sheetId()}${path}`, {
       ...options,
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...(options.headers || {}) },
     });
@@ -75,8 +75,8 @@ export function colLetter(index) {
 }
 
 /** Read a tab. Returns { headers, rows } where each row is an object keyed by header, plus _row (sheet row number). */
-export async function readTab(tab) {
-  const data = await gfetch(`/values/${rangeOf(tab)}?valueRenderOption=FORMATTED_VALUE`);
+export async function readTab(tab, { sheet = '' } = {}) {
+  const data = await gfetch(`/values/${rangeOf(tab)}?valueRenderOption=FORMATTED_VALUE`, {}, sheet);
   const values = data.values || [];
   const headers = (values[0] || []).map(h => String(h).trim());
   const rows = values.slice(1).map((r, i) => {

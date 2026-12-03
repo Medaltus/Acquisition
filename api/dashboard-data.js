@@ -4,7 +4,7 @@
  * Dashboard: all data for Current Brands, Retired Brands, and Future Prospects in one call.
  * Auth: x-dashboard-key header must equal DASHBOARD_PASSWORD.
  */
-import { TABS, STATUS, OUTREACH_STAGES, OUTREACH_CLOSED } from './_lib/schema.js';
+import { TABS, STATUS, OUTREACH_STAGES, OUTREACH_CLOSED, EMAIL_LOG_SHEET_ID } from './_lib/schema.js';
 import { readTab } from './_lib/sheets.js';
 import { isDashboardAuthorized } from './_lib/util.js';
 import { gradeBrand } from './_lib/grade.js';
@@ -43,7 +43,7 @@ export default async function handler(req, res) {
       readTab(TABS.INBOUND).catch(() => ({ rows: [] })),
       readTab(TABS.CASES).catch(() => ({ rows: [] })),
       readTab(TABS.FLOWS).catch(() => ({ rows: [] })),
-      readTab(TABS.EMAILS).catch(() => ({ rows: [] })),
+      readTab(TABS.EMAILS, { sheet: EMAIL_LOG_SHEET_ID }).catch(() => ({ rows: [] })),
     ]);
     // Emails with each brand (from the Gmail script): counts, last sent, last reply, and the latest few
     const emailsBy = {};

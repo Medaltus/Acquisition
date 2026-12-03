@@ -23,8 +23,11 @@ export const TABS = {
   RANKS: 'Rank Snapshots',
   CASES: 'Case Studies',
   FLOWS: 'Outbound Flows',
-  EMAILS: 'Email Log',             // written by apps-script/email-log.gs from Gmail
+  EMAILS: 'Email Log',             // in its own sheet (EMAIL_LOG_SHEET_ID), written by apps-script/email-log.gs
 };
+
+// Emails with inbound leads live in their own sheet so the scanner sheet keeps its room
+export const EMAIL_LOG_SHEET_ID = (process.env.EMAIL_LOG_SHEET_ID || '1XY5fAKDoTyIe-9ZCg2n4CnncZGzJmySnF9THx7vpRSw').trim();
 
 export const HEADERS = {
   [TABS.SOURCES]: [
