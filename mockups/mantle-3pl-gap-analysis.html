@@ -1,0 +1,191 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>MANTLE · Medaltus Growth &amp; Gap Analysis (3PL mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'GTW';src:url("/GT%20Walsheim%20Pro%20Light.ttf") format('truetype');font-weight:300;}
+@font-face{font-family:'GTW';src:url("/GT%20Walsheim%20Pro%20Medium.ttf") format('truetype');font-weight:500;}
+@font-face{font-family:'GTW';src:url("/GT%20Walsheim%20Pro%20Bold.ttf") format('truetype');font-weight:700;}
+@font-face{font-family:'Plantin';src:url("/Monotype%20-%20PlantinMTPro-Italic.otf") format('opentype');font-style:italic;}
+@page{size:letter;margin:0;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:#E9E6E2;}
+body{font-family:'GTW','DM Sans',system-ui,sans-serif;font-weight:300;color:#001F60;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.page > *{flex-shrink:0;}
+.page{width:8.5in;height:11in;background:#FAF6F2;position:relative;overflow:hidden;padding:.56in .6in .5in;display:flex;flex-direction:column;margin:0 auto 24px;}
+@media print{html,body{background:#FAF6F2;}.page{margin:0;page-break-after:always;break-after:page;}.page:last-child{page-break-after:auto;break-after:auto;}}
+.serif{font-family:'Plantin',Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;}
+.hd{display:flex;justify-content:space-between;align-items:center;}
+.logo{font-weight:700;font-size:21px;letter-spacing:-.4px;color:#001F60;}
+.logo span{color:#6B7BA2;}
+.eyebrow{font-size:10px;font-weight:500;letter-spacing:.17em;text-transform:uppercase;color:#4F5F86;}
+.prep{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-top:.58in;}
+.prospect-logo{height:44px;max-width:150px;object-fit:contain;object-position:right center;}
+h1{font-weight:500;font-size:52px;line-height:1.02;letter-spacing:-1.4px;margin-top:12px;max-width:6.2in;}
+h1 .serif{font-size:1.04em;letter-spacing:-.5px;}
+.lede{font-size:15.5px;line-height:1.55;color:#33467A;margin-top:18px;max-width:5.6in;}
+.headline{position:relative;overflow:hidden;background:#001F60;border-radius:20px;color:#fff;margin-top:.42in;padding:34px 40px 34px 44px;display:flex;gap:30px;align-items:center;min-height:2.2in;}
+.headline::after{content:'';position:absolute;right:-70px;top:-80px;width:240px;height:240px;border-radius:50%;background:rgba(36,233,163,.09);}
+.headline .big{color:#24E9A3;line-height:.9;flex-shrink:0;min-width:78px;text-align:center;}
+.headline .eyebrow{color:rgba(255,255,255,.62);}
+.headline .line{font-weight:500;font-size:25px;line-height:1.22;margin-top:8px;letter-spacing:-.3px;}
+.headline .sub{font-size:14px;line-height:1.5;color:rgba(255,255,255,.82);margin-top:12px;max-width:4.9in;}
+.fp-hd{display:flex;justify-content:space-between;align-items:baseline;margin-top:.4in;margin-bottom:12px;}
+.fp-hd h2{font-weight:500;font-size:22px;letter-spacing:-.3px;}
+.legend{display:flex;gap:16px;font-size:11px;color:#33467A;align-items:center;}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0;}
+.fp{background:#fff;border:1px solid #EDE5DD;border-radius:16px;overflow:hidden;}
+.fp-row{display:grid;grid-template-columns:1.55in 1.6in 1fr;align-items:center;padding:15px 26px;border-top:1px solid #F1EAE3;font-size:13px;}
+.fp-row:first-child{border-top:none;}
+.fp-row .ch{font-weight:500;font-size:14px;}
+.fp-row .det{color:#33467A;line-height:1.4;}
+.fp.wide .fp-row{grid-template-columns:1.35in 1fr 1.45in;gap:18px;align-items:start;}
+.fp-row .chcol .pill{margin-top:7px;}
+.fp-row .why{margin-top:6px;font-size:11.5px;line-height:1.4;color:#16714B;}
+.fp-row .why b{font-weight:500;}
+.fp-row .pot{text-align:right;}
+.fp-row .pot .amt{font-size:21px;line-height:1.05;color:#001F60;white-space:nowrap;}
+.fp-row .pot .per{font-size:10.5px;color:#4F5F86;margin-top:3px;line-height:1.3;}
+.fp-row .pot .none{font-size:11px;color:#9AA3BD;}
+.fp-row.gap{background:#FBFEFC;}
+.fp-hd .pot-hd{font-size:10px;font-weight:500;letter-spacing:.17em;text-transform:uppercase;color:#4F5F86;}
+.foot .src{font-size:9px;line-height:1.35;color:#7A86A6;margin-top:6px;}
+.pill{display:inline-block;font-size:11px;font-weight:500;padding:4px 12px;border-radius:999px;}
+.pill-run{background:#DDF8EE;color:#127A55;}
+.pill-others{background:#F4DFD0;color:#8A4B1F;}
+.pill-absent{background:#fff;color:#001F60;border:1px solid #001F60;padding:3px 11px;}
+.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;font-size:11px;line-height:1.45;color:#4F5F86;padding-top:16px;}
+.foot > div:first-child{flex:1;min-width:0;max-width:5.2in;}
+.foot > div:last-child{white-space:nowrap;flex-shrink:0;}
+/* Auto-fit: fitPages() adds these one at a time until the page fits, so nothing runs off the bottom. */
+.fit1 .prep{margin-top:.4in;} .fit1 h1{font-size:46px;} .fit1 .lede{margin-top:14px;font-size:14.5px;}
+.fit1 .headline{margin-top:.3in;min-height:1.75in;padding:26px 34px;} .fit1 .fp-hd{margin-top:.3in;}
+.fit1 .fp-row{padding:11px 22px;} .fit1 .fp-row .det{font-size:12.5px;line-height:1.36;}
+.fit2 .prep{margin-top:.3in;} .fit2 h1{font-size:40px;} .fit2 .lede{font-size:13.5px;margin-top:10px;}
+.fit2 .headline{min-height:1.45in;padding:20px 30px;} .fit2 .headline .line{font-size:21px;} .fit2 .headline .sub{font-size:13px;margin-top:8px;}
+.fit2 .fp-hd{margin-top:.22in;} .fit2 .fp-row{padding:8px 20px;} .fit2 .fp-row .det{font-size:11.5px;line-height:1.32;}
+.fit3 .fp-row{grid-template-columns:1.25in 1.35in 1fr;font-size:12px;} .fit3 .fp-row .ch{font-size:13px;} .fit3 .fp-row .det{font-size:10.8px;}
+.fit3 .cards .det{font-size:12px;} .fit3 .card{padding:16px 16px 14px;} .fit3 .partner{padding:18px 26px;}
+.foot .rule{display:inline-block;width:34px;height:2px;background:#24E9A3;vertical-align:middle;margin-right:12px;}
+.foot .serif{font-size:13px;color:#001F60;}
+h2.p2{font-weight:500;font-size:40px;letter-spacing:-1px;margin-top:.3in;}
+h2.p2 .serif{font-size:1.06em;letter-spacing:-.3px;}
+.cards{display:grid;gap:14px;margin-top:.24in;}
+.card{background:#fff;border:1px solid #EDE5DD;border-radius:16px;padding:20px 20px 18px;display:flex;flex-direction:column;}
+.card .big{line-height:1;margin-top:10px;}
+.card .claim{font-weight:500;font-size:15px;line-height:1.32;margin-top:12px;}
+.card .det{font-size:13px;line-height:1.5;color:#33467A;margin-top:10px;}
+.card .fix{margin-top:auto;padding-top:12px;border-top:1px solid #EDE5DD;font-size:12.5px;line-height:1.45;}
+.card .fix-wrap{margin-top:14px;flex:1;display:flex;flex-direction:column;justify-content:flex-end;}
+.card .fix b{font-weight:500;}
+.row2{display:grid;gap:14px;margin-top:14px;}
+.callout{background:#F4DFD0;border-radius:16px;padding:20px 24px;}
+.callout .eyebrow{color:#8A4B1F;}
+.callout .t{font-weight:500;font-size:19px;line-height:1.3;margin-top:10px;}
+.callout .t .serif{font-size:1.18em;}
+.callout .s{font-size:13px;line-height:1.5;color:#4A3A30;margin-top:10px;}
+.opp{background:#fff;border:1px solid #EDE5DD;border-radius:16px;padding:20px 24px;}
+.opp-hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+.opp-hd .est{font-size:11px;color:#4F5F86;}
+.opp .basis{font-size:11.5px;line-height:1.45;color:#4F5F86;margin-top:10px;}
+.row2 > *{display:flex;flex-direction:column;}
+.bar{display:grid;grid-template-columns:1.05in 1fr .95in;align-items:center;gap:12px;padding:6px 0;font-size:13px;}
+.bar .n{font-weight:500;}
+.bar .track{height:8px;background:#EEF0F5;border-radius:4px;position:relative;}
+.bar .fill{position:absolute;top:0;bottom:0;border-radius:4px;}
+.bar .v{text-align:right;color:#33467A;}
+.partner{position:relative;overflow:hidden;background:#001F60;color:#fff;border-radius:20px;margin-top:14px;padding:24px 32px;display:grid;gap:32px;}
+.partner::before{content:'';position:absolute;left:-60px;bottom:-110px;width:230px;height:230px;border-radius:50%;background:rgba(255,255,255,.06);}
+.partner > *{position:relative;}
+.partner .eyebrow{color:#24E9A3;}
+.partner .ln{font-weight:500;font-size:22px;line-height:1.25;margin-top:8px;letter-spacing:-.3px;}
+.partner .ln .serif{font-size:1.08em;}
+.partner .sb{font-size:13px;color:rgba(255,255,255,.78);margin-top:10px;}
+.partner .steps-hd{color:rgba(255,255,255,.62);}
+.partner ol{list-style:none;margin-top:6px;}
+.partner li{display:flex;gap:14px;align-items:baseline;font-size:13.5px;line-height:1.4;padding:5px 0;}
+.partner li .serif{color:#24E9A3;font-size:22px;width:14px;flex-shrink:0;}
+.cta{display:flex;justify-content:space-between;align-items:center;margin-top:16px;}
+.cta .q{font-weight:500;font-size:16px;}
+.cta a{background:#24E9A3;color:#001F60;text-decoration:none;font-weight:500;font-size:14px;padding:12px 26px;border-radius:999px;}
+</style><style>.cmp{background:#fff;border:1px solid #EDE5DD;border-radius:16px;overflow:hidden;margin-top:4px;}
+.cmp-row{display:grid;grid-template-columns:1.45in 1fr 1fr;border-top:1px solid #F1EAE3;font-size:13px;}
+.cmp-row:first-child{border-top:none;}
+.cmp-row > div{padding:13px 20px;line-height:1.42;}
+.cmp-row .lbl{font-weight:500;color:#001F60;}
+.cmp-row .now{color:#33467A;}
+.cmp-row .us{background:#F3FCF8;color:#0E5A3E;}
+.cmp-hd > div{font-size:10px;font-weight:500;letter-spacing:.17em;text-transform:uppercase;color:#4F5F86;padding:12px 20px;}
+.cmp-hd .us{color:#16714B;}
+.where{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:12.5px;color:#33467A;}
+.where .pin{display:inline-block;padding:4px 12px;border-radius:999px;background:#fff;border:1px solid #EDE5DD;}
+.unlock{background:#fff;border:1px solid #EDE5DD;border-radius:16px;padding:18px 22px;margin-top:14px;}
+.unlock-grid{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:14px;margin-top:10px;}
+.u{border-left:2px solid #EDE5DD;padding-left:12px;}
+.u.hi{border-left-color:#24E9A3;}
+.u .n{font-weight:500;font-size:13px;}
+.u .amt{font-size:24px;line-height:1.05;margin-top:4px;}
+.u .p{font-size:11px;color:#4F5F86;margin-top:3px;line-height:1.35;}
+.chk{list-style:none;margin-top:8px;}
+.fit1 .cmp-row > div{padding:9px 18px;} .fit1 .where{margin-top:8px;} .fit2 .cmp-row{font-size:12px;} .fit2 .card .claim{font-size:14px;} .fit2 .unlock{padding:14px 18px;} .fit2 .card .det{font-size:12px;}
+.chk li{display:flex;gap:10px;font-size:12.5px;line-height:1.4;padding:4px 0;color:#33467A;}
+.chk li i{flex-shrink:0;width:14px;height:14px;border:1.5px solid #6B7BA2;border-radius:4px;margin-top:2px;}
+</style></head><body>
+<section class="page">
+  <div class="hd"><div class="logo">medalt<span>us.</span></div><div class="eyebrow">Growth &amp; gap analysis &middot; December 2026</div></div>
+  <div class="prep"><div>
+    <div class="eyebrow">Prepared for MANTLE</div>
+    <h1>Bringing MANTLE <span class="serif">closer to your US customers.</span></h1>
+  </div></div>
+  <p class="lede">How US shoppers get MANTLE today, what changes when your stock sits in the US, and what it opens up next.</p>
+  <div class="where"><span class="pin">Ships from: Stockholm, Sweden</span><span class="pin">Ships to: Europe, Norway, UK and USA</span><span class="pin">136 products</span></div>
+  <div class="headline">
+    <div class="big serif" style="font-size:92px">5 days</div>
+    <div><div class="eyebrow">The headline</div>
+      <div class="line">before a US order even leaves Sweden.</div>
+      <div class="sub">Orders are processed within up to five business days, then travel internationally and clear US customs one parcel at a time. US shoppers expect their order in two to five days.</div></div>
+  </div>
+  <div class="fp-hd"><h2>Your US delivery, today vs from the US</h2></div>
+  <div class="cmp">
+    <div class="cmp-row cmp-hd"><div></div><div>Today, from Sweden</div><div class="us">From our US warehouse</div></div>
+    <div class="cmp-row"><div class="lbl">Leaves the warehouse</div><div class="now">Within up to 5 business days</div><div class="us">Same day on orders placed by 1 PM ET</div></div>
+    <div class="cmp-row"><div class="lbl">Customs</div><div class="now">Every parcel clears US customs on its own. The US duty-free allowance for low-value parcels is suspended.</div><div class="us">Cleared once, per bulk shipment into the US</div></div>
+    <div class="cmp-row"><div class="lbl">Free shipping</div><div class="now">Over €95</div><div class="us">A US threshold in dollars, set by you</div></div>
+    <div class="cmp-row"><div class="lbl">Returns</div><div class="now">Email the team, then ship back to Sweden</div><div class="us">Back to our US warehouse, checked and restocked</div></div>
+    <div class="cmp-row"><div class="lbl">Storage</div><div class="now">—</div><div class="us">Temperature-controlled, 68–72°F, lot and expiry tracked</div></div>
+  </div>
+  <div class="foot"><div><span class="rule"></span>A <span class="serif">trusted</span> partner for your brand &middot; Est. 1997<div class="src">Sources: mantleskin.com shipping policy and FAQ (December 2026); US Customs and Border Protection, de minimis suspension (Federal Register, June 2026).</div></div><div>1 / 2</div></div>
+</section>
+<section class="page">
+  <div class="hd"><div class="logo">medalt<span>us.</span></div><div class="eyebrow">MANTLE &middot; Growth &amp; gap analysis</div></div>
+  <h2 class="p2">Three things <span class="serif">worth knowing.</span></h2>
+  <div class="cards" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="card"><div class="eyebrow" style="color:#16714B">US demand</div><div class="big serif" style="font-size:52px">59K</div>
+      <div class="claim">Instagram followers, and US creators already talking about you.</div>
+      <div class="det">Paid creator posts like #MantlePartner reach US shoppers, but every order they drive ships from Sweden.</div>
+      <div class="fix-wrap"><div class="fix"><b>What we’d do:</b> Put your best-sellers in the US so that demand converts faster.</div></div></div>
+    <div class="card"><div class="eyebrow" style="color:#8A4B1F">Amazon readiness</div><div class="big serif" style="font-size:52px">40</div>
+      <div class="claim">of your barcodes are attached to someone else’s Amazon listings.</div>
+      <div class="det">Your Swedish product codes currently point to industrial valve listings from another seller. That blocks you from listing under your own codes.</div>
+      <div class="fix-wrap"><div class="fix"><b>What we’d do:</b> Prove barcode ownership and register your brand before anything lists.</div></div></div>
+    <div class="card"><div class="eyebrow" style="color:#4F5F86">US readiness</div><div class="big serif" style="font-size:52px">4</div>
+      <div class="claim">things to confirm before your first US shipment.</div>
+      <ul class="chk"><li><i></i>FDA facility registration and product listing</li><li><i></i>US labels: ounces and ingredient lists</li><li><i></i>Importer of record for bulk shipments</li><li><i></i>Lot numbers and expiry dates on file</li></ul>
+      <div class="fix-wrap"><div class="fix"><b>What we’d do:</b> Walk through each one on our call.</div></div></div>
+  </div>
+  <div class="unlock">
+    <div class="opp-hd"><div class="eyebrow">What US stock opens up next</div><div class="est">Estimates and market facts</div></div>
+    <div class="unlock-grid">
+      <div class="u hi"><div class="n">Amazon</div><div class="amt serif">$1.4K–$5.6K</div><div class="p">a month by year two, starting from zero reviews. Based on 152 comparable products.</div></div>
+      <div class="u"><div class="n">Walmart</div><div class="amt serif">1 in 10</div><div class="p">sellers compared with Amazon. Far less competition.</div></div>
+      <div class="u"><div class="n">TikTok Shop</div><div class="amt serif">$4.4B</div><div class="p">US health and beauty sales, more than doubling in a year.</div></div>
+      <div class="u"><div class="n">Target+</div><div class="amt serif">Invite-only</div><div class="p">As an existing seller, we can apply for you.</div></div>
+    </div>
+  </div>
+  <div class="partner" style="grid-template-columns:1.1fr 1fr">
+    <div><div class="eyebrow">How we’d work together</div><div class="ln">We store and ship. <span class="serif">You run the brand.</span></div><div class="sb">Your US orders flow to us automatically and ship the same day. Add marketplaces whenever you’re ready.</div></div>
+    <div><div class="eyebrow steps-hd">Next steps</div><ol><li><span class="serif">1</span><span>A 20-minute call about volume and timing <a style="color:#24E9A3">Book a time</a></span></li><li><span class="serif">2</span><span>Plan your first US shipment</span></li><li><span class="serif">3</span><span>Connect your store and go live</span></li></ol></div>
+  </div>
+  <div class="foot"><div>Sales ranges are estimates from comparable products, not guarantees. Market facts: Euromonitor, NIQ, Marketplace Pulse, Walmart, Target. Regulatory items are a checklist, not legal advice.</div><div>hello@medaltus.com &middot; 2 / 2</div></div>
+</section>
+<script>
+document.querySelectorAll('.page').forEach(p => { for (const c of ['fit1','fit2','fit3']) { if (p.scrollHeight <= p.clientHeight + 1) break; p.classList.add(c); } });
+</script></body></html>

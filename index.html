@@ -619,6 +619,15 @@ tr.row.open td{background:var(--navy-dim)}
 .ip-own-you{background:var(--green-dim);color:var(--green-ink);}
 .ip-own-cro{background:rgba(60,110,200,.12);color:#2f5fae;}
 .ip-own-both{background:var(--bg2);color:var(--navy);}
+.ip-var{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;}
+.ip-v{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;font-size:12.5px;}
+.ip-v .svc{font-size:10.5px;font-family:var(--font-bold);letter-spacing:.04em;text-transform:uppercase;color:var(--slate);}
+.ip-v h3{font-family:var(--font-header);font-size:15px;font-weight:500;margin:3px 0 8px;}
+.ip-v dl{display:grid;grid-template-columns:70px 1fr;gap:6px 10px;margin:0;}
+.ip-v dt{font-family:var(--font-bold);color:var(--navy);font-size:11.5px;}
+.ip-v dd{margin:0;color:var(--muted);line-height:1.45;}
+.ip-v a{display:inline-block;margin-top:10px;font-size:12px;color:var(--green-ink);font-family:var(--font-bold);}
+.ip-v .none{display:inline-block;margin-top:10px;font-size:12px;color:var(--slate);}
 .ip-h2{font-family:var(--font-header);font-size:18px;font-weight:500;margin:28px 0 12px;}
 .ip-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;}
 .ip-file{display:flex;gap:12px;align-items:flex-start;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;text-decoration:none;color:var(--navy);}
@@ -1340,6 +1349,9 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
     </div>
     <div class="ip-filters" id="ip-filters"></div>
     <div class="ip-grid" id="ip-todos"></div>
+    <h2 class="ip-h2">How the analysis changes by what they asked for</h2>
+    <div class="page-sub" style="margin:-6px 0 12px">Same two pages every time. The form page they filled in decides the headline, what page 2 talks about and how we close. The headline is always the biggest gap, never the projection unless we choose it.</div>
+    <div class="ip-var" id="ip-variants"></div>
     <h2 class="ip-h2">Open questions for interested brands</h2>
     <div class="page-sub" style="margin:-6px 0 12px">Grouped by when in the conversation each one comes up, so we know what has to be settled first. Numbers match your list.</div>
     <div class="ip-filters" id="ip-qfilters"></div>
@@ -1595,8 +1607,10 @@ const IP_STATUS = { prog: ['In progress', 'ip-st-prog'], next: ['Next up', 'ip-s
 const IP_TODOS = [
   { t: 'Rework the growth and gap analysis so it grows with the conversation', area: 'Analysis', st: 'idea',
     d: 'CRO feedback: too much for a warm lead. Idea: one page before the call (headline gap, footprint, calendar link), the deck on the call, the full analysis with the recap and proposal.' },
-  { t: '3PL version of the growth and gap analysis', area: 'Analysis', st: 'idea',
-    d: 'For leads like MANTLE: US delivery today, cost per US order (duty-free allowance suspended), US demand already there, US readiness checklist, what US stock unlocks. Lead type from the form page. Needs ironing out.' },
+  { t: 'Build the analysis versions by what they asked for', area: 'Analysis', st: 'next',
+    d: 'Mockups done with MANTLE as the example: 3PL and Amazon (not on Amazon yet). Next: pick the version from the form page they filled in, then the Walmart, TikTok Shop, Target+ and DTC versions. See “How the analysis changes” below.' },
+  { t: 'Scanner: ignore barcode matches that aren’t the brand', area: 'Scanner', st: 'next',
+    d: 'MANTLE’s 40 barcodes match industrial valve listings, so the scan said “listed, nobody selling.” Reject a barcode match when the Amazon title or brand isn’t theirs, flag it as a barcode conflict instead, then re-check MANTLE.' },
   { t: 'Slide deck for discovery calls', area: 'Sales', st: 'idea', d: 'Walks through what we found, how we partner and next steps, following the call agenda on the Inbound Flow.' },
   { t: 'Example brand dashboard to show our reporting', area: 'Sales', st: 'idea', d: 'A sample brand (no real client names or numbers) so prospects see what reporting looks like.' },
   { t: 'Josh: what decides buying inventory vs the service model', area: 'Sales', st: 'wait',
@@ -1615,6 +1629,8 @@ const IP_TODOS = [
 ];
 const IP_FILES = () => [
   { k: 'Whiteboard', t: 'Inbound Response Map', d: 'Steps once a brand replies, the call agenda and the expansion ladder. Edit right on the board.', u: 'https://claude.ai/artifact/8mkXKuhHXokh44jWXJgJjH' },
+  { k: 'Mockup', t: 'MANTLE: 3PL growth and gap analysis', d: 'Example for a 3PL lead based outside the US: delivery today vs from the US, readiness checklist, what US stock opens up.', u: '/mockups/mantle-3pl-gap-analysis.html' },
+  { k: 'Mockup', t: 'MANTLE: Amazon growth and gap analysis', d: 'Same brand, as if they had asked about Amazon: barcode conflict headline, footprint with potential, two-year on-ramp, both partnership models.', u: '/mockups/mantle-amazon-gap-analysis.html' },
   { k: 'Mockup', t: 'Growth and gap analysis: channel footprint', d: 'Page 1 with "what you’re missing" per channel. Built and live.', u: '/mockups/gap-analysis-channel-footprint.png' },
   { k: 'Mockup', t: 'Future Prospects side panel', d: 'The four-tab brand panel. Built and live.', u: '/mockups/future-prospects-side-panel.html' },
   { k: 'Sheet', t: 'Brand Scanner sheet', d: 'Brands (grades, addresses, revenue), Audit Data (projections), Outbound Flows.', u: DATA?.sheetUrl || '' },
@@ -1624,6 +1640,45 @@ const IP_FILES = () => [
   { k: 'Code', t: 'Analysis PDF template', d: 'Layout of both pages of the growth and gap analysis.', u: 'https://github.com/Medaltus/Acquisition/blob/main/audit_template.js' },
   { k: 'Code', t: 'Market facts for the footprint', d: 'The per-channel facts and sources (search MARKET_FACTS). Refresh yearly.', u: 'https://github.com/Medaltus/Acquisition/blob/main/index.html' },
 ].filter(f => f.u);
+
+/* How the growth and gap analysis changes by the form page they filled in. Same two pages, different story. */
+const IP_VARIANTS = [
+  { svc: '3PL fulfillment', ex: '/mockups/mantle-3pl-gap-analysis.html',
+    title: 'Getting product to their customers faster',
+    head: 'Their delivery gap: days before an order ships, where it ships from, customs per parcel.',
+    p1: 'Delivery today vs from our warehouse: ship time, customs, free-shipping threshold, returns, storage.',
+    p2: 'US demand already there · Amazon or marketplace readiness · US readiness checklist (FDA, labels, importer).',
+    opp: 'What US stock opens up next: marketplaces, small and secondary.',
+    close: 'We store and ship, you run the brand. Marketplaces whenever they’re ready.' },
+  { svc: 'Amazon: not on it yet', ex: '/mockups/mantle-amazon-gap-analysis.html',
+    title: 'Launching on Amazon the right way',
+    head: 'Whatever blocks a launch: barcode conflicts, someone else selling their name, no US stock. If nothing blocks it, the gap is the potential itself.',
+    p1: 'Channel footprint with “why it matters” and potential per channel. Amazon row is the highlighted one.',
+    p2: 'Brand protection (Brand Registry, lookalike names) · getting stock here · reviews from zero.',
+    opp: 'Two-year on-ramp: year 1, year 2, month 24, by quarter. High level, no per-product numbers.',
+    close: 'Both models: we buy and sell, or we run their account. No retainer.' },
+  { svc: 'Amazon: already on it', ex: '',
+    title: 'Taking back control of Amazon',
+    head: 'The biggest problem we found: resellers on the Buy Box, prices below their site, listings with nobody selling, weak listings.',
+    p1: 'Channel footprint plus who sells their products on Amazon today.',
+    p2: 'Seller control · listing quality (images, A+, video, reviews) · keywords they don’t show up for.',
+    opp: 'Their current Amazon sales vs what comparable brands do. Only if we verified their numbers.',
+    close: 'Lead with the model that fixes control: usually we buy and become the one seller.' },
+  { svc: 'Walmart, TikTok Shop or Target+', ex: '',
+    title: 'Opening the channel they asked about',
+    head: 'What stands between them and that channel: approval, catalog readiness, lookalike sellers, fulfillment speed.',
+    p1: 'Channel footprint with that channel highlighted and its market fact.',
+    p2: 'Approval or invitation steps · catalog (UPCs, images, attributes) · how Amazon feeds the new channel.',
+    opp: 'Potential for that channel once we have projections for it; until then, market facts only.',
+    close: 'We already sell there and can apply or list for them.' },
+  { svc: 'Shopify / DTC or not sure', ex: '',
+    title: 'Where their next growth comes from',
+    head: 'The single biggest gap across every channel, picked from the findings, not the projection.',
+    p1: 'Full channel footprint with potential.',
+    p2: 'The three strongest findings, whatever channel they’re in.',
+    opp: 'The ladder: which channel first, which next.',
+    close: 'A call to pick the first channel.' },
+];
 
 /* Open questions for interested brands: when each comes up, who decides, and a suggested answer where one is safe. */
 const IP_STAGES = [
@@ -1690,6 +1745,9 @@ function renderProgress() {
     return `<div class="ip-card"><h3>${esc(x.t)}</h3><p>${esc(x.d)}</p><div class="meta"><span class="ip-tag ${c}">${l}</span><span class="ip-area">${esc(x.area)}</span></div></div>`;
   }).join('');
   renderQuestions();
+  $('ip-variants').innerHTML = IP_VARIANTS.map(v => `<div class="ip-v"><div class="svc">${esc(v.svc)}</div><h3>${esc(v.title)}</h3><dl>
+    <dt>Headline</dt><dd>${esc(v.head)}</dd><dt>Page 1</dt><dd>${esc(v.p1)}</dd><dt>Page 2</dt><dd>${esc(v.p2)}</dd><dt>Potential</dt><dd>${esc(v.opp)}</dd><dt>Close</dt><dd>${esc(v.close)}</dd></dl>
+    ${v.ex ? `<a href="${esc(v.ex)}" target="_blank" rel="noopener">See the MANTLE example →</a>` : '<span class="none">No mockup yet</span>'}</div>`).join('');
   $('ip-files').innerHTML = IP_FILES().map(f => `<a class="ip-file" href="${esc(f.u)}" target="_blank" rel="noopener"><div><div class="k">${esc(f.k)}</div><b>${esc(f.t)}</b><span class="d">${esc(f.d)}</span></div></a>`).join('');
 }
 
