@@ -1,0 +1,225 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>MANTLE · Medaltus Growth &amp; Gap Analysis (TikTok Shop mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'GTW';src:url("/GT%20Walsheim%20Pro%20Light.ttf") format('truetype');font-weight:300;}
+@font-face{font-family:'GTW';src:url("/GT%20Walsheim%20Pro%20Medium.ttf") format('truetype');font-weight:500;}
+@font-face{font-family:'GTW';src:url("/GT%20Walsheim%20Pro%20Bold.ttf") format('truetype');font-weight:700;}
+@font-face{font-family:'Plantin';src:url("/Monotype%20-%20PlantinMTPro-Italic.otf") format('opentype');font-style:italic;}
+@page{size:letter;margin:0;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:#E9E6E2;}
+body{font-family:'GTW','DM Sans',system-ui,sans-serif;font-weight:300;color:#001F60;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.page > *{flex-shrink:0;}
+.page{width:8.5in;height:11in;background:#FAF6F2;position:relative;overflow:hidden;padding:.56in .6in .5in;display:flex;flex-direction:column;margin:0 auto 24px;}
+@media print{html,body{background:#FAF6F2;}.page{margin:0;page-break-after:always;break-after:page;}.page:last-child{page-break-after:auto;break-after:auto;}}
+.serif{font-family:'Plantin',Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;}
+.hd{display:flex;justify-content:space-between;align-items:center;}
+.logo{font-weight:700;font-size:21px;letter-spacing:-.4px;color:#001F60;}
+.logo span{color:#6B7BA2;}
+.eyebrow{font-size:10px;font-weight:500;letter-spacing:.17em;text-transform:uppercase;color:#4F5F86;}
+.prep{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-top:.58in;}
+.prospect-logo{height:44px;max-width:150px;object-fit:contain;object-position:right center;}
+h1{font-weight:500;font-size:52px;line-height:1.02;letter-spacing:-1.4px;margin-top:12px;max-width:6.2in;}
+h1 .serif{font-size:1.04em;letter-spacing:-.5px;}
+.lede{font-size:15.5px;line-height:1.55;color:#33467A;margin-top:18px;max-width:5.6in;}
+.headline{position:relative;overflow:hidden;background:#001F60;border-radius:20px;color:#fff;margin-top:.42in;padding:34px 40px 34px 44px;display:flex;gap:30px;align-items:center;min-height:2.2in;}
+.headline::after{content:'';position:absolute;right:-70px;top:-80px;width:240px;height:240px;border-radius:50%;background:rgba(36,233,163,.09);}
+.headline .big{color:#24E9A3;line-height:.9;flex-shrink:0;min-width:78px;text-align:center;}
+.headline .eyebrow{color:rgba(255,255,255,.62);}
+.headline .line{font-weight:500;font-size:25px;line-height:1.22;margin-top:8px;letter-spacing:-.3px;}
+.headline .sub{font-size:14px;line-height:1.5;color:rgba(255,255,255,.82);margin-top:12px;max-width:4.9in;}
+.fp-hd{display:flex;justify-content:space-between;align-items:baseline;margin-top:.4in;margin-bottom:12px;}
+.fp-hd h2{font-weight:500;font-size:22px;letter-spacing:-.3px;}
+.legend{display:flex;gap:16px;font-size:11px;color:#33467A;align-items:center;}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0;}
+.fp{background:#fff;border:1px solid #EDE5DD;border-radius:16px;overflow:hidden;}
+.fp-row{display:grid;grid-template-columns:1.55in 1.6in 1fr;align-items:center;padding:15px 26px;border-top:1px solid #F1EAE3;font-size:13px;}
+.fp-row:first-child{border-top:none;}
+.fp-row .ch{font-weight:500;font-size:14px;}
+.fp-row .det{color:#33467A;line-height:1.4;}
+.fp.wide .fp-row{grid-template-columns:1.3in 1fr 1.75in;gap:18px;align-items:start;}
+.fp-row .chcol .pill{margin-top:7px;}
+.fp-row .why{margin-top:6px;font-size:11.5px;line-height:1.4;color:#16714B;}
+.fp-row .why b{font-weight:500;}
+.fp-row .pot{text-align:right;}
+.fp-row .pot .amt{font-size:21px;line-height:1.05;color:#001F60;white-space:nowrap;}
+.fp-row .pot .per{font-size:10.5px;color:#4F5F86;margin-top:3px;line-height:1.3;}
+.fp-row .pot .aud{font-size:11.5px;font-weight:500;color:#001F60;margin-top:6px;line-height:1.3;}
+.fp-row .pot .none{font-size:11px;color:#9AA3BD;}
+.fp-row.gap{background:#FBFEFC;}
+.fp-hd .pot-hd{font-size:10px;font-weight:500;letter-spacing:.17em;text-transform:uppercase;color:#4F5F86;}
+.foot .src{font-size:9px;line-height:1.35;color:#7A86A6;margin-top:6px;}
+.pill{display:inline-block;font-size:11px;font-weight:500;padding:4px 12px;border-radius:999px;}
+.pill-run{background:#DDF8EE;color:#127A55;}
+.pill-others{background:#F4DFD0;color:#8A4B1F;}
+.pill-absent{background:#fff;color:#001F60;border:1px solid #001F60;padding:3px 11px;}
+.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;font-size:11px;line-height:1.45;color:#4F5F86;padding-top:16px;}
+.foot > div:first-child{flex:1;min-width:0;max-width:5.2in;}
+.foot > div:last-child{white-space:nowrap;flex-shrink:0;}
+/* Auto-fit: fitPages() adds these one at a time until the page fits, so nothing runs off the bottom. */
+.fit1 .prep{margin-top:.4in;} .fit1 h1{font-size:46px;} .fit1 .lede{margin-top:14px;font-size:14.5px;}
+.fit1 .headline{margin-top:.3in;min-height:1.75in;padding:26px 34px;} .fit1 .fp-hd{margin-top:.3in;}
+.fit1 .fp-row{padding:11px 22px;} .fit1 .fp-row .det{font-size:12.5px;line-height:1.36;}
+.fit2 .prep{margin-top:.3in;} .fit2 h1{font-size:40px;} .fit2 .lede{font-size:13.5px;margin-top:10px;}
+.fit2 .headline{min-height:1.45in;padding:20px 30px;} .fit2 .headline .line{font-size:21px;} .fit2 .headline .sub{font-size:13px;margin-top:8px;}
+.fit2 .fp-hd{margin-top:.22in;} .fit2 .fp-row{padding:8px 20px;} .fit2 .fp-row .det{font-size:11.5px;line-height:1.32;}
+.fit3 .fp-row{grid-template-columns:1.25in 1.35in 1fr;font-size:12px;} .fit3 .fp-row .ch{font-size:13px;} .fit3 .fp-row .det{font-size:10.8px;}
+.fit3 .cards .det{font-size:12px;} .fit3 .card{padding:16px 16px 14px;} .fit3 .partner{padding:18px 26px;}
+.foot .rule{display:inline-block;width:34px;height:2px;background:#24E9A3;vertical-align:middle;margin-right:12px;}
+.foot .serif{font-size:13px;color:#001F60;}
+h2.p2{font-weight:500;font-size:40px;letter-spacing:-1px;margin-top:.3in;}
+h2.p2 .serif{font-size:1.06em;letter-spacing:-.3px;}
+.cards{display:grid;gap:14px;margin-top:.24in;}
+.card{background:#fff;border:1px solid #EDE5DD;border-radius:16px;padding:20px 20px 18px;display:flex;flex-direction:column;}
+.card .big{line-height:1;margin-top:10px;}
+.card .claim{font-weight:500;font-size:15px;line-height:1.32;margin-top:12px;}
+.card .det{font-size:13px;line-height:1.5;color:#33467A;margin-top:10px;}
+.card .fix{margin-top:auto;padding-top:12px;border-top:1px solid #EDE5DD;font-size:12.5px;line-height:1.45;}
+.card .fix-wrap{margin-top:14px;flex:1;display:flex;flex-direction:column;justify-content:flex-end;}
+.card .fix b{font-weight:500;}
+.row2{display:grid;gap:14px;margin-top:14px;}
+.callout{background:#F4DFD0;border-radius:16px;padding:20px 24px;}
+.callout .eyebrow{color:#8A4B1F;}
+.callout .t{font-weight:500;font-size:19px;line-height:1.3;margin-top:10px;}
+.callout .t .serif{font-size:1.18em;}
+.callout .s{font-size:13px;line-height:1.5;color:#4A3A30;margin-top:10px;}
+.opp{background:#fff;border:1px solid #EDE5DD;border-radius:16px;padding:20px 24px;}
+.opp-hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+.opp-hd .est{font-size:11px;color:#4F5F86;}
+.opp .basis{font-size:11.5px;line-height:1.45;color:#4F5F86;margin-top:10px;}
+.row2 > *{display:flex;flex-direction:column;}
+.bar{display:grid;grid-template-columns:1.05in 1fr .95in;align-items:center;gap:12px;padding:6px 0;font-size:13px;}
+.bar .n{font-weight:500;}
+.bar .track{height:8px;background:#EEF0F5;border-radius:4px;position:relative;}
+.bar .fill{position:absolute;top:0;bottom:0;border-radius:4px;}
+.bar .v{text-align:right;color:#33467A;}
+.partner{position:relative;overflow:hidden;background:#001F60;color:#fff;border-radius:20px;margin-top:14px;padding:24px 32px;display:grid;gap:32px;}
+.partner::before{content:'';position:absolute;left:-60px;bottom:-110px;width:230px;height:230px;border-radius:50%;background:rgba(255,255,255,.06);}
+.partner > *{position:relative;}
+.partner .eyebrow{color:#24E9A3;}
+.partner .ln{font-weight:500;font-size:22px;line-height:1.25;margin-top:8px;letter-spacing:-.3px;}
+.partner .ln .serif{font-size:1.08em;}
+.partner .sb{font-size:13px;color:rgba(255,255,255,.78);margin-top:10px;}
+.partner .steps-hd{color:rgba(255,255,255,.62);}
+.partner ol{list-style:none;margin-top:6px;}
+.partner li{display:flex;gap:14px;align-items:baseline;font-size:13.5px;line-height:1.4;padding:5px 0;}
+.partner li .serif{color:#24E9A3;font-size:22px;width:14px;flex-shrink:0;}
+.cta{display:flex;justify-content:space-between;align-items:center;margin-top:16px;}
+.cta .q{font-weight:500;font-size:16px;}
+.cta a{background:#24E9A3;color:#001F60;text-decoration:none;font-weight:500;font-size:14px;padding:12px 26px;border-radius:999px;}
+</style><style>.cmp{background:#fff;border:1px solid #EDE5DD;border-radius:16px;overflow:hidden;margin-top:4px;}
+.cmp-row{display:grid;grid-template-columns:1.45in 1fr 1fr;border-top:1px solid #F1EAE3;font-size:13px;}
+.cmp-row:first-child{border-top:none;}
+.cmp-row > div{padding:13px 20px;line-height:1.42;}
+.cmp-row .lbl{font-weight:500;color:#001F60;}
+.cmp-row .now{color:#33467A;}
+.cmp-row .us{background:#F3FCF8;color:#0E5A3E;}
+.cmp-hd > div{font-size:10px;font-weight:500;letter-spacing:.17em;text-transform:uppercase;color:#4F5F86;padding:12px 20px;}
+.cmp-hd .us{color:#16714B;}
+.where{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:12.5px;color:#33467A;}
+.where .pin{display:inline-block;padding:4px 12px;border-radius:999px;background:#fff;border:1px solid #EDE5DD;}
+.unlock{background:#fff;border:1px solid #EDE5DD;border-radius:16px;padding:18px 22px;margin-top:14px;}
+.unlock-grid{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:14px;margin-top:10px;}
+.u{border-left:2px solid #EDE5DD;padding-left:12px;}
+.u.hi{border-left-color:#24E9A3;}
+.u .n{font-weight:500;font-size:13px;}
+.u .amt{font-size:24px;line-height:1.05;margin-top:4px;}
+.u .p{font-size:11px;color:#4F5F86;margin-top:3px;line-height:1.35;}
+.chk{list-style:none;margin-top:8px;}
+.fit1 .cmp-row > div{padding:9px 18px;} .fit1 .where{margin-top:8px;} .fit2 .cmp-row{font-size:12px;} .fit2 .card .claim{font-size:14px;} .fit2 .unlock{padding:14px 18px;} .fit2 .card .det{font-size:12px;}
+.chk li{display:flex;gap:10px;font-size:12.5px;line-height:1.4;padding:4px 0;color:#33467A;}
+.chk li i{flex-shrink:0;width:14px;height:14px;border:1.5px solid #6B7BA2;border-radius:4px;margin-top:2px;}
+</style><style>
+.unlock .basis{font-size:11px;line-height:1.45;color:#4F5F86;margin-top:10px;}
+.ramp{display:grid;grid-template-columns:1.55in 1fr;gap:22px;align-items:end;margin-top:6px;}
+.ramp .tot > div{padding:2px 0;border-top:1px solid #F1EAE3;} .ramp .tot > div:first-child{border-top:none;}
+.ramp .tot .l{font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#4F5F86;}
+.ramp .tot .a{font-size:20px;line-height:1.1;margin-top:2px;}
+.qbars{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;align-items:end;height:.95in;}
+.qb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;}
+.qb .stack{width:100%;display:flex;flex-direction:column;justify-content:flex-end;border-radius:5px 5px 0 0;overflow:hidden;}
+.qb .lk{background:#BFF3DF;} .qb .lo{background:#24E9A3;}
+.qb .q{font-size:10px;color:#4F5F86;margin-top:5px;} .qb .v{font-size:10px;color:#33467A;margin-bottom:3px;white-space:nowrap;}
+.yr{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#4F5F86;margin-top:2px;border-top:1px solid #EDE5DD;padding-top:4px;}
+.yr span{width:50%;text-align:center;}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px;}
+.two > div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 14px;}
+.two b{font-weight:500;font-size:13.5px;display:block;}
+.two p{font-size:11.5px;line-height:1.4;color:rgba(255,255,255,.8);margin-top:4px;}
+.fit1 .qbars{height:.85in;} .fit1 .card{padding:16px 18px 14px;} .fit1 .partner{padding:18px 26px;} .fit2 .ramp .tot .a{font-size:19px;} .fit2 .card .big{font-size:44px !important;}
+</style><style>
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:8px;}
+.stats > div{border-top:2px solid #24E9A3;padding-top:8px;}
+.stats .n{font-size:27px;line-height:1.05;color:#001F60;}
+.stats .t{font-size:11.5px;line-height:1.35;color:#33467A;margin-top:4px;}
+.chk{list-style:none;padding:0;margin:8px 0 0;font-size:11.5px;line-height:1.35;color:#33467A;}
+.chk li{display:grid;grid-template-columns:16px 1fr;gap:6px;padding:2px 0;}
+.chk .y{color:#16714B;font-weight:600;} .chk .x{color:#B4441F;font-weight:600;}
+.chk li.miss{color:#001F60;font-weight:500;}
+</style></head><body>
+<section class="page">
+  <div class="hd"><div class="logo">medalt<span>us.</span></div><div class="eyebrow">Growth &amp; gap analysis &middot; December 2026</div></div>
+  <div class="prep"><div>
+    <div class="eyebrow">Prepared for MANTLE</div>
+    <h1>Turning MANTLE’s creators <span class="serif">into TikTok sales.</span></h1>
+  </div></div>
+  <p class="lede">Where MANTLE sells in the US today, what TikTok Shop needs before you can open, and what the channel looks like for skincare right now.</p>
+  <div class="where"><span class="pin">Based in Stockholm, Sweden</span><span class="pin">4,137 TikTok followers</span><span class="pin">Sells to adults only</span></div>
+  <div class="headline">
+    <div class="big serif" style="font-size:104px">0</div>
+    <div><div class="eyebrow">The headline</div>
+      <div class="line">places to buy MANTLE on TikTok.</div>
+      <div class="sub">Creators already post about MANTLE, but there’s no shop to link to. Shoppers who search “Mantle” on TikTok Shop find another brand’s serum instead.</div></div>
+  </div>
+  <div class="fp-hd"><h2>Your US channel footprint</h2><div class="pot-hd">Potential</div></div>
+  <div class="fp wide">
+    <div class="fp-row"><div class="chcol"><div class="ch">Own website</div><span class="pill pill-run">Brand-run</span></div><div class="det">Shopify store with 136 products, shipping to the US from Sweden.</div><div class="pot"><div class="none">Your base</div></div></div>
+    <div class="fp-row gap"><div class="chcol"><div class="ch">TikTok Shop</div><span class="pill pill-absent">Not selling</span></div><div class="det">An account with 4,137 followers and no shop. “Mantle” there is another brand’s serum.<div class="why"><b>Why it matters:</b> skincare is TikTok Shop’s biggest beauty category, $844M in a year and more than doubling.</div></div><div class="pot"><div class="amt serif">$980M</div><div class="per">US beauty sales, Q2 2026</div><div class="aud">1 in 3 US adults shop it</div></div></div>
+    <div class="fp-row gap"><div class="chcol"><div class="ch">Amazon</div><span class="pill pill-absent">Not selling</span></div><div class="det">No MANTLE listings. 40 of your barcodes are tied to another seller’s listings.<div class="why"><b>Why it matters:</b> many TikTok viewers check Amazon before they buy.</div></div><div class="pot"><div class="aud">201M Prime members in the US</div><div class="none" style="margin-top:4px">Alongside TikTok</div></div></div>
+    <div class="fp-row gap"><div class="chcol"><div class="ch">Walmart</div><span class="pill pill-absent">Not selling</span></div><div class="det">Searches for “Mantle” return Acid Mantle, an unrelated brand.<div class="why"><b>Why it matters:</b> about 1 seller for every 10 on Amazon.</div></div><div class="pot"><div class="aud">500M+ visits to Walmart.com a month</div><div class="none" style="margin-top:4px">Later</div></div></div>
+    <div class="fp-row gap"><div class="chcol"><div class="ch">Target+</div><span class="pill pill-absent">Not selling</span></div><div class="det">Invite-only marketplace.<div class="why"><b>Why it matters:</b> as an existing seller, we can apply for you.</div></div><div class="pot"><div class="none">Later</div></div></div>
+  </div>
+  <div class="foot"><div><span class="rule"></span>A <span class="serif">trusted</span> partner for your brand &middot; Est. 1997<div class="src">Sources: Beauty Independent with Charm.io data (TikTok Shop beauty, July 2026); NIQ and CivicScience via eMarketer (TikTok Shop); Euromonitor via GCI and CIRP (Amazon); Marketplace Pulse and Similarweb (Walmart); Target (July 2026).</div></div><div>1 / 2</div></div>
+</section>
+<section class="page">
+  <div class="hd"><div class="logo">medalt<span>us.</span></div><div class="eyebrow">MANTLE &middot; Growth &amp; gap analysis</div></div>
+  <h2 class="p2" style="margin-top:.22in">Three things <span class="serif">worth knowing.</span></h2>
+  <div class="cards" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="card"><div class="eyebrow" style="color:#4F5F86">TikTok’s rules</div><div class="big serif" style="font-size:52px">US only</div>
+      <div class="claim">TikTok Shop US sellers need a US company and US stock.</div>
+      <ul class="chk">
+        <li class="miss"><span class="x">✕</span><span>US company and US representative</span></li>
+        <li class="miss"><span class="x">✕</span><span>Orders shipped from inside the US</span></li>
+        <li><span class="y">✓</span><span>Brand content and products ready</span></li>
+        <li><span class="y">✓</span><span>Creators already posting</span></li>
+      </ul>
+      <div class="fix-wrap"><div class="fix"><b>What we’d do:</b> Sell as your US seller from our US warehouse. No US company needed.</div></div></div>
+    <div class="card"><div class="eyebrow" style="color:#16714B">Your creators</div><div class="big serif" style="font-size:30px !important;line-height:1.45;white-space:nowrap">#MantlePartner</div>
+      <div class="claim">posts are already running, with nowhere on TikTok to buy.</div>
+      <div class="det">Every view today sends shoppers to search, where they find another brand.</div>
+      <div class="fix-wrap"><div class="fix"><b>What we’d do:</b> Open the shop and add your creators as affiliates, paid per sale.</div></div></div>
+    <div class="card"><div class="eyebrow" style="color:#8A4B1F">Your audience</div><div class="big serif" style="font-size:52px">18+</div>
+      <div class="claim">is who MANTLE sells to. TikTok skews younger.</div>
+      <div class="det">Your retinol and active-ingredient products need adult viewers.</div>
+      <div class="fix-wrap"><div class="fix"><b>What we’d do:</b> Choose creators whose followers are adults, and keep actives off youth-facing content.</div></div></div>
+  </div>
+  <div class="unlock">
+    <div class="opp-hd"><div class="eyebrow">TikTok Shop beauty by the numbers</div></div>
+    <div class="stats">
+      <div><div class="n serif">$980M</div><div class="t">US beauty sales in Q2 2026, up 82% in a year</div></div>
+      <div><div class="n serif">$844M</div><div class="t">skincare in the year to June 2026, the top beauty category</div></div>
+      <div><div class="n serif">851K</div><div class="t">affiliate creators who earn per sale</div></div>
+      <div><div class="n serif">1 in 3</div><div class="t">US adults have shopped TikTok Shop</div></div>
+    </div>
+    <div class="basis">We size MANTLE’s TikTok potential with you on the call, starting from what your creator posts already bring in.</div>
+  </div>
+  <div class="partner" style="grid-template-columns:1.25fr 1fr">
+    <div><div class="eyebrow">Two ways to work together</div><div class="ln">No retainer. <span class="serif">We earn when you sell.</span></div>
+      <div class="two" style="margin-top:10px"><div><b>We buy and sell</b><p>We buy your inventory and run the TikTok Shop as your US seller.</p></div><div><b>We run your shop</b><p>Your own TikTok Shop, stocked from our US warehouse, with creators managed for you.</p></div></div></div>
+    <div><div class="eyebrow steps-hd">Next steps</div><ol><li><span class="serif">1</span><span>A 20-minute call to pick the model <a style="color:#24E9A3">Book a time</a></span></li><li><span class="serif">2</span><span>Send your first US shipment to our warehouse</span></li><li><span class="serif">3</span><span>Open the shop and brief your creators</span></li></ol></div>
+  </div>
+  <div class="foot" style="padding-top:10px"><div>Market facts: Charm.io via Beauty Independent, NIQ, CivicScience via eMarketer.</div><div>hello@medaltus.com &middot; 2 / 2</div></div>
+</section>
+<script>
+document.querySelectorAll('.page').forEach(p => { for (const c of ['fit1','fit2','fit3']) { if (p.scrollHeight <= p.clientHeight + 1) break; p.classList.add(c); } });
+</script></body></html>

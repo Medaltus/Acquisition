@@ -630,6 +630,7 @@ tr.row.open td{background:var(--navy-dim)}
 .ip-v dl{display:grid;grid-template-columns:70px 1fr;gap:6px 10px;margin:0;}
 .ip-v dt{font-family:var(--font-bold);color:var(--navy);font-size:11.5px;}
 .ip-v dd{margin:0;color:var(--muted);line-height:1.45;}
+.ip-scan{margin:0;padding-left:16px;} .ip-scan li{margin:1px 0;}
 .ip-v a{display:inline-block;margin-top:10px;font-size:12px;color:var(--green-ink);font-family:var(--font-bold);}
 .ip-v .none{display:inline-block;margin-top:10px;font-size:12px;color:var(--slate);}
 .ip-h2{font-family:var(--font-header);font-size:18px;font-weight:500;margin:28px 0 12px;}
@@ -1354,7 +1355,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
     <div class="ip-filters" id="ip-filters"></div>
     <div class="ip-grid" id="ip-todos"></div>
     <h2 class="ip-h2">How the analysis changes by what they asked for</h2>
-    <div class="page-sub" style="margin:-6px 0 12px">Same two pages every time. The form page they filled in decides the headline, what page 2 talks about and how we close. The headline is always the biggest gap, never the projection unless we choose it.</div>
+    <div class="page-sub" style="margin:-6px 0 12px">Same two pages every time. The form page they filled in decides what the scan looks for, the headline, what page 2 talks about and how we close. The headline is always the biggest gap, never the projection unless we choose it.</div>
     <div class="ip-var" id="ip-variants"></div>
     <h2 class="ip-h2">Open questions for interested brands</h2>
     <div class="page-sub" style="margin:-6px 0 12px">Grouped by when in the conversation each one comes up, so we know what has to be settled first. Numbers match your list.</div>
@@ -1611,8 +1612,12 @@ const IP_STATUS = { prog: ['In progress', 'ip-st-prog'], next: ['Next up', 'ip-s
 const IP_TODOS = [
   { t: 'Rework the growth and gap analysis so it grows with the conversation', area: 'Analysis', st: 'idea',
     d: 'CRO feedback: too much for a warm lead. Idea: one page before the call (headline gap, footprint, calendar link), the deck on the call, the full analysis with the recap and proposal.' },
+  { t: 'Tailor the scan to the form page they filled in', area: 'Scanner', st: 'next',
+    d: 'Read the form page (3PL, Amazon, Walmart, TikTok Shop, Target+, DTC) and run only that version’s checks, listed under “Scan for” on each card below. Helium 10 credits only go to Amazon and TikTok leads.' },
+  { t: 'Let us pick the headline and the three cards', area: 'Analysis', st: 'next',
+    d: 'The scan suggests a headline and three “worth knowing” cards for the lead type; the Analysis Builder lets us swap any of them for another finding before it goes out.' },
   { t: 'Build the analysis versions by what they asked for', area: 'Analysis', st: 'next',
-    d: 'Mockups done with MANTLE as the example: 3PL and Amazon (not on Amazon yet). Next: pick the version from the form page they filled in, then the Walmart, TikTok Shop, Target+ and DTC versions. See “How the analysis changes” below.' },
+    d: 'Mockups done with MANTLE as the example: 3PL, Amazon (not on it yet), Walmart and TikTok Shop. Still to mock up: Amazon (already on it), Target+ and DTC. See “How the analysis changes” below.' },
   { t: 'Install the Gmail email log', area: 'Tracking', st: 'wait',
     d: 'Paste apps-script/email-log.gs into script.google.com, run installTrigger, then backfill. It logs to the Jaclyn Email Log sheet: a Sent tab for what you send and a Replies tab for what they send back. After that every email with an inbound lead shows on its panel and on the Inbound Flow: when you emailed, and whether they replied. Your CRO can install the same script.' },
   { t: 'Scanner: ignore barcode matches that aren’t the brand', area: 'Scanner', st: 'next',
@@ -1637,6 +1642,7 @@ const IP_FILES = () => [
   { k: 'Mockup', t: 'MANTLE: 3PL growth and gap analysis', d: 'Example for a 3PL lead based outside the US: delivery today vs from the US, readiness checklist, what US stock opens up.', u: '/mockups/mantle-3pl-gap-analysis.html' },
   { k: 'Mockup', t: 'MANTLE: Amazon growth and gap analysis', d: 'Same brand, as if they had asked about Amazon: barcode conflict headline, footprint with potential, two-year on-ramp, both partnership models.', u: '/mockups/mantle-amazon-gap-analysis.html' },
   { k: 'Mockup', t: 'MANTLE: Walmart growth and gap analysis', d: 'Same brand, as if they had asked about Walmart: the US-warehouse rule as the headline, Walmart’s seller checklist, Walmart by the numbers.', u: '/mockups/mantle-walmart-gap-analysis.html' },
+  { k: 'Mockup', t: 'MANTLE: TikTok Shop growth and gap analysis', d: 'Same brand, as if they had asked about TikTok Shop: no place to buy as the headline, TikTok’s seller rules, creators, an adults-only audience.', u: '/mockups/mantle-tiktok-gap-analysis.html' },
   { k: 'Mockup', t: 'Growth and gap analysis: channel footprint', d: 'Page 1 with "what you’re missing" per channel. Built and live.', u: '/mockups/gap-analysis-channel-footprint.png' },
   { k: 'Mockup', t: 'Future Prospects side panel', d: 'The four-tab brand panel. Built and live.', u: '/mockups/future-prospects-side-panel.html' },
   { k: 'Sheet', t: 'Brand Scanner sheet', d: 'Brands (grades, addresses, revenue), Audit Data (projections), Outbound Flows.', u: DATA?.sheetUrl || '' },
@@ -1654,37 +1660,65 @@ const IP_VARIANTS = [
     title: 'Getting product to their customers faster',
     head: 'Their delivery gap: days before an order ships, where it ships from, customs per parcel.',
     p1: 'Delivery today vs from our warehouse: ship time, customs, free-shipping threshold, returns, storage.',
-    p2: 'US demand already there · Amazon or marketplace readiness · US readiness checklist (FDA, labels, importer).',
+    p2: 'US demand already there · marketplace readiness · US readiness checklist (FDA, labels, importer).',
     opp: 'What US stock opens up next: marketplaces, small and secondary.',
-    close: 'We store and ship, you run the brand. Marketplaces whenever they’re ready.' },
+    close: 'We store and ship, you run the brand. Marketplaces whenever they’re ready.',
+    scan: ['Where they ship from, and ship times and free-shipping threshold (shipping policy)', 'Returns policy and where returns go', 'Customs exposure per parcel (duty-free allowance suspended)', 'Storage needs: temperature, lot and expiry', 'US retail and wholesale already in place', 'FDA registration, US labels, importer of record'],
+    skip: 'Amazon sales projections (no Helium 10 credits), listing audits, creator research' },
   { svc: 'Amazon: not on it yet', ex: '/mockups/mantle-amazon-gap-analysis.html',
     title: 'Launching on Amazon the right way',
     head: 'Whatever blocks a launch: barcode conflicts, someone else selling their name, no US stock. If nothing blocks it, the gap is the potential itself.',
     p1: 'Channel footprint with “why it matters” and potential per channel. Amazon row is the highlighted one.',
     p2: 'Brand protection (Brand Registry, lookalike names) · getting stock here · reviews from zero.',
-    opp: 'Two-year on-ramp: year 1, year 2, month 24, by quarter. High level, no per-product numbers.',
-    close: 'Both models: we buy and sell, or we run their account. No retainer.' },
+    opp: 'Two-year on-ramp: year 1, year 2, month 24, by quarter. Conservative and likely, no per-product numbers.',
+    close: 'Both models: we buy and sell, or we run their account. No retainer.',
+    scan: ['Barcode matches on Amazon, and whether those listings are really theirs', 'Who already uses their name on Amazon', 'Sales projection from comparable products (Helium 10)', 'Trademark for Brand Registry', 'Whether they have US stock'],
+    skip: '3PL ship-time and storage details, Walmart and TikTok deep dives' },
   { svc: 'Amazon: already on it', ex: '',
     title: 'Taking back control of Amazon',
     head: 'The biggest problem we found: resellers on the Buy Box, prices below their site, listings with nobody selling, weak listings.',
     p1: 'Channel footprint plus who sells their products on Amazon today.',
     p2: 'Seller control · listing quality (images, A+, video, reviews) · keywords they don’t show up for.',
     opp: 'Their current Amazon sales vs what comparable brands do. Only if we verified their numbers.',
-    close: 'Lead with the model that fixes control: usually we buy and become the one seller.' },
-  { svc: 'Walmart, TikTok Shop or Target+', ex: '/mockups/mantle-walmart-gap-analysis.html',
-    title: 'Opening the channel they asked about',
-    head: 'What stands between them and that channel: approval, catalog readiness, lookalike sellers, fulfillment speed. For Walmart, a brand shipping from outside the US fails its US-warehouse rule.',
-    p1: 'Channel footprint with that channel highlighted and its market fact.',
-    p2: 'The channel’s own requirements as a checklist · their name on that channel · what the channel wants right now (e.g. Walmart’s premium beauty push).',
-    opp: 'Channel by the numbers until we have projections for it; we size it with their order history on the call.',
-    close: 'We already sell there and can apply or list for them.' },
+    close: 'Lead with the model that fixes control: usually we buy and become the one seller.',
+    scan: ['Every seller on each listing and who wins the Buy Box', 'Amazon price vs their site', 'Listing quality: images, A+, video, reviews', 'Current Amazon sales (Helium 10 Xray, manual)', 'Keywords they don’t rank for'],
+    skip: '3PL details, the two-year on-ramp' },
+  { svc: 'Walmart', ex: '/mockups/mantle-walmart-gap-analysis.html',
+    title: 'Opening Walmart',
+    head: 'Whatever keeps Walmart from approving them. For brands outside the US, its US-warehouse rule.',
+    p1: 'Channel footprint with Walmart highlighted: marketplace growth and Walmart.com visits.',
+    p2: 'Walmart’s 7 seller requirements as a checklist · who shows up for their name on Walmart · Walmart’s premium beauty push.',
+    opp: 'Walmart by the numbers; we size it with their order history on the call.',
+    close: 'We buy and sell as an approved seller (no application for them), or run their account from our warehouse.',
+    scan: ['Walmart’s 7 seller requirements against what’s public', 'Walmart search for their name, and who sells their products there', 'GS1 barcodes', 'Where they ship from'],
+    skip: 'Amazon projections, creator research, storage details' },
+  { svc: 'TikTok Shop', ex: '/mockups/mantle-tiktok-gap-analysis.html',
+    title: 'Turning creators into TikTok sales',
+    head: 'The gap between attention and checkout: followers and creator posts with no shop, or a shop that doesn’t sell.',
+    p1: 'Channel footprint with TikTok Shop highlighted: US beauty sales and how many adults shop it.',
+    p2: 'TikTok’s seller rules (US company, US stock) · their creators · who their audience is (age, fit).',
+    opp: 'TikTok Shop beauty by the numbers; we size it from what their creator posts already bring in.',
+    close: 'We sell as their US seller, or run their shop with creators managed.',
+    scan: ['Their TikTok account and followers', 'Creator posts about them (#ad, partner tags)', 'TikTok Shop search for their name', 'US company and US stock', 'Age-restricted products', 'Comparable brands’ TikTok sales (Helium 10)'],
+    skip: 'Amazon projections, 3PL storage details' },
+  { svc: 'Target+', ex: '',
+    title: 'Getting invited to Target+',
+    head: 'What Target looks for and what’s missing: brand fit, catalog readiness, other marketplaces running well.',
+    p1: 'Channel footprint with Target+ highlighted.',
+    p2: 'Invitation steps · catalog (UPCs, images, attributes) · how their other channels support the application.',
+    opp: 'Target+ facts; no projection until we have one.',
+    close: 'We already sell on Target+ and can apply for them.',
+    scan: ['Brand fit with Target’s beauty assortment', 'Catalog readiness: UPCs, images, attributes', 'Their other marketplaces'],
+    skip: 'Amazon projections, 3PL details' },
   { svc: 'Shopify / DTC or not sure', ex: '',
     title: 'Where their next growth comes from',
     head: 'The single biggest gap across every channel, picked from the findings, not the projection.',
     p1: 'Full channel footprint with potential.',
     p2: 'The three strongest findings, whatever channel they’re in.',
     opp: 'The ladder: which channel first, which next.',
-    close: 'A call to pick the first channel.' },
+    close: 'A call to pick the first channel.',
+    scan: ['A light pass on every channel', 'Their website: speed, product pages, reviews'],
+    skip: 'Deep dives until the call tells us which channel' },
 ];
 
 /* Open questions for interested brands: when each comes up, who decides, and a suggested answer where one is safe. */
@@ -1753,7 +1787,8 @@ function renderProgress() {
   }).join('');
   renderQuestions();
   $('ip-variants').innerHTML = IP_VARIANTS.map(v => `<div class="ip-v"><div class="svc">${esc(v.svc)}</div><h3>${esc(v.title)}</h3><dl>
-    <dt>Headline</dt><dd>${esc(v.head)}</dd><dt>Page 1</dt><dd>${esc(v.p1)}</dd><dt>Page 2</dt><dd>${esc(v.p2)}</dd><dt>Potential</dt><dd>${esc(v.opp)}</dd><dt>Close</dt><dd>${esc(v.close)}</dd></dl>
+    <dt>Headline</dt><dd>${esc(v.head)}</dd><dt>Page 1</dt><dd>${esc(v.p1)}</dd><dt>Page 2</dt><dd>${esc(v.p2)}</dd><dt>Potential</dt><dd>${esc(v.opp)}</dd><dt>Close</dt><dd>${esc(v.close)}</dd>
+    <dt>Scan for</dt><dd><ul class="ip-scan">${v.scan.map(x => `<li>${esc(x)}</li>`).join('')}</ul></dd><dt>Skip</dt><dd>${esc(v.skip)}</dd></dl>
     ${v.ex ? `<a href="${esc(v.ex)}" target="_blank" rel="noopener">See the MANTLE example →</a>` : '<span class="none">No mockup yet</span>'}</div>`).join('');
   $('ip-files').innerHTML = IP_FILES().map(f => `<a class="ip-file" href="${esc(f.u)}" target="_blank" rel="noopener"><div><div class="k">${esc(f.k)}</div><b>${esc(f.t)}</b><span class="d">${esc(f.d)}</span></div></a>`).join('');
 }
