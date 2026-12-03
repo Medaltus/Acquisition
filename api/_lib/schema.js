@@ -23,6 +23,7 @@ export const TABS = {
   RANKS: 'Rank Snapshots',
   CASES: 'Case Studies',
   FLOWS: 'Outbound Flows',
+  EMAILS: 'Email Log',             // written by apps-script/email-log.gs from Gmail
 };
 
 export const HEADERS = {
@@ -113,6 +114,8 @@ export const HEADERS = {
   // One row per brand set up for outbound outreach on the dashboard. flow = the choices made in Set up outreach (JSON),
   // events = sends, opens and replies once sending is connected (JSON), outcome = yes | notnow | notint.
   [TABS.FLOWS]: ['brand_id', 'brand_name', 'flow', 'outcome', 'events', 'saved_at', 'updated_at'],
+  [TABS.EMAILS]: ['message_id', 'thread_id', 'brand_id', 'brand_name', 'direction', 'sent_at', 'from', 'to', 'cc',
+    'subject', 'gmail_url', 'logged_by', 'logged_at'],
   // Scanner-managed secrets and connection state (values encrypted). Don't edit by hand.
   [TABS.SETTINGS]: ['key', 'value', 'updated_at'],
   [TABS.INBOUND]: [

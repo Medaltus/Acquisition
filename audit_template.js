@@ -24,6 +24,8 @@
   const PILL = {
     'Brand-run': 'pill-run', 'Sold by others': 'pill-others', 'Listed, not selling': 'pill-others', Absent: 'pill-absent',
   };
+  // What the prospect reads: "Absent" is our internal status
+  const SHOW = { Absent: 'Not selling' };
   const BAR_COLORS = { Amazon: '#001F60', 'TikTok Shop': '#24E9A3', Walmart: '#6B7BA2', 'Target+': '#C87D2F' };
   const NUMS = ['One', 'Two', 'Three'];
 
@@ -66,13 +68,14 @@ h1 .serif{font-size:1.04em;letter-spacing:-.5px;}
 .fp-row:first-child{border-top:none;}
 .fp-row .ch{font-weight:500;font-size:14px;}
 .fp-row .det{color:#33467A;line-height:1.4;}
-.fp.wide .fp-row{grid-template-columns:1.35in 1fr 1.45in;gap:18px;align-items:start;}
+.fp.wide .fp-row{grid-template-columns:1.3in 1fr 1.75in;gap:18px;align-items:start;}
 .fp-row .chcol .pill{margin-top:7px;}
 .fp-row .why{margin-top:6px;font-size:11.5px;line-height:1.4;color:#16714B;}
 .fp-row .why b{font-weight:500;}
 .fp-row .pot{text-align:right;}
 .fp-row .pot .amt{font-size:21px;line-height:1.05;color:#001F60;white-space:nowrap;}
 .fp-row .pot .per{font-size:10.5px;color:#4F5F86;margin-top:3px;line-height:1.3;}
+.fp-row .pot .aud{font-size:11.5px;font-weight:500;color:#001F60;margin-top:6px;line-height:1.3;}
 .fp-row .pot .none{font-size:11px;color:#9AA3BD;}
 .fp-row.gap{background:#FBFEFC;}
 .fp-hd .pot-hd{font-size:10px;font-weight:500;letter-spacing:.17em;text-transform:uppercase;color:#4F5F86;}
@@ -158,20 +161,21 @@ h2.p2 .serif{font-size:1.06em;letter-spacing:-.3px;}
     <div><div class="eyebrow">The headline</div><div class="line">${esc(m.headline.line)}</div>${m.headline.sub ? `<div class="sub">${esc(m.headline.sub)}</div>` : ''}</div>
   </div>` : ''}
   <div class="fp-hd"><h2>Your channel footprint</h2>${(m.channels || []).some(c => c.potential) ? '' : ''}
-    <div class="legend"><span><i class="dot" style="background:#24E9A3"></i>Brand-run</span><span><i class="dot" style="background:#C88A5E"></i>Sold by others</span><span><i class="dot" style="border:1px solid #6B7BA2"></i>Absent</span></div>
+    <div class="legend"><span><i class="dot" style="background:#24E9A3"></i>Brand-run</span><span><i class="dot" style="background:#C88A5E"></i>Sold by others</span><span><i class="dot" style="border:1px solid #6B7BA2"></i>Not selling</span></div>
   </div>
   ${(() => {
     // Wide layout when any channel carries a market fact or a potential range: what they're missing, per channel
     const wide = (m.channels || []).some(c => c.why || c.potential);
     if (!wide) return `<div class="fp">${(m.channels || []).map(c => `
-    <div class="fp-row"><div class="ch">${esc(c.name)}</div><div><span class="pill ${PILL[c.status] || 'pill-absent'}">${esc(c.status)}</span></div><div class="det">${esc(c.detail)}</div></div>`).join('')}
+    <div class="fp-row"><div class="ch">${esc(c.name)}</div><div><span class="pill ${PILL[c.status] || 'pill-absent'}">${esc(SHOW[c.status] || c.status)}</span></div><div class="det">${esc(c.detail)}</div></div>`).join('')}
   </div>`;
     return `<div class="fp wide">${(m.channels || []).map(c => {
       const gap = c.status !== 'Brand-run';
-      const pot = c.potential && c.potential.low ? `<div class="amt serif">${esc(money(c.potential.low))}–${esc(money(c.potential.high))}</div><div class="per">${esc(c.potential.label || 'a month by year two')}</div>`
+      const aud = gap && c.audience ? `<div class="aud">${esc(c.audience)}</div>` : '';
+      const pot = (c.potential && c.potential.low ? `<div class="amt serif">${esc(money(c.potential.low))}–${esc(money(c.potential.high))}</div><div class="per">${esc(c.potential.label || 'a month by year two')}</div>`
         : gap && c.stat ? `<div class="amt serif">${esc(c.stat.big)}</div><div class="per">${esc(c.stat.label)}</div>`
-        : gap ? '<div class="none">&nbsp;</div>' : '<div class="none">You run it</div>';
-      return `<div class="fp-row${gap ? ' gap' : ''}"><div class="chcol"><div class="ch">${esc(c.name)}</div><span class="pill ${PILL[c.status] || 'pill-absent'}">${esc(c.status)}</span></div>
+        : gap ? '<div class="none">&nbsp;</div>' : '<div class="none">You run it</div>') + aud;
+      return `<div class="fp-row${gap ? ' gap' : ''}"><div class="chcol"><div class="ch">${esc(c.name)}</div><span class="pill ${PILL[c.status] || 'pill-absent'}">${esc(SHOW[c.status] || c.status)}</span></div>
         <div><div class="det">${esc(c.detail)}</div>${gap && c.why ? `<div class="why">${esc(c.why)}</div>` : ''}</div>
         <div class="pot">${pot}</div></div>`;
     }).join('')}</div>`;

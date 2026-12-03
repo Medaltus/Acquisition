@@ -619,6 +619,9 @@ tr.row.open td{background:var(--navy-dim)}
 .ip-own-you{background:var(--green-dim);color:var(--green-ink);}
 .ip-own-cro{background:rgba(60,110,200,.12);color:#2f5fae;}
 .ip-own-both{background:var(--bg2);color:var(--navy);}
+.dw-mail{display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:start;padding:7px 0;border-top:1px solid var(--border2);font-size:12.5px;}
+.dw-mail:first-child{border-top:none;}
+.dw-mail a{color:var(--navy);font-family:var(--font-bold);}
 .ip-var{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;}
 .ip-v{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;font-size:12.5px;}
 .ip-v .svc{font-size:10.5px;font-family:var(--font-bold);letter-spacing:.04em;text-transform:uppercase;color:var(--slate);}
@@ -1609,6 +1612,8 @@ const IP_TODOS = [
     d: 'CRO feedback: too much for a warm lead. Idea: one page before the call (headline gap, footprint, calendar link), the deck on the call, the full analysis with the recap and proposal.' },
   { t: 'Build the analysis versions by what they asked for', area: 'Analysis', st: 'next',
     d: 'Mockups done with MANTLE as the example: 3PL and Amazon (not on Amazon yet). Next: pick the version from the form page they filled in, then the Walmart, TikTok Shop, Target+ and DTC versions. See “How the analysis changes” below.' },
+  { t: 'Install the Gmail email log', area: 'Tracking', st: 'wait',
+    d: 'Paste apps-script/email-log.gs into script.google.com, run installTrigger, then backfill. After that every email with a brand shows on its panel and on the Inbound Flow: when you emailed, and whether they replied. Your CRO can install the same script.' },
   { t: 'Scanner: ignore barcode matches that aren’t the brand', area: 'Scanner', st: 'next',
     d: 'MANTLE’s 40 barcodes match industrial valve listings, so the scan said “listed, nobody selling.” Reject a barcode match when the Amazon title or brand isn’t theirs, flag it as a barcode conflict instead, then re-check MANTLE.' },
   { t: 'Slide deck for discovery calls', area: 'Sales', st: 'idea', d: 'Walks through what we found, how we partner and next steps, following the call agenda on the Inbound Flow.' },
@@ -1635,6 +1640,7 @@ const IP_FILES = () => [
   { k: 'Mockup', t: 'Future Prospects side panel', d: 'The four-tab brand panel. Built and live.', u: '/mockups/future-prospects-side-panel.html' },
   { k: 'Sheet', t: 'Brand Scanner sheet', d: 'Brands (grades, addresses, revenue), Audit Data (projections), Outbound Flows.', u: DATA?.sheetUrl || '' },
   { k: 'Code', t: 'Sales projection', d: 'True-peer rules, two-year on-ramp, cut-offs.', u: 'https://github.com/Medaltus/Acquisition/blob/main/api/_lib/projection.js' },
+  { k: 'Code', t: 'Gmail email log (Apps Script)', d: 'Logs emails with brands to the Email Log tab every 15 minutes. Paste into script.google.com.', u: 'https://github.com/Medaltus/Acquisition/blob/main/apps-script/email-log.gs' },
   { k: 'Code', t: 'Prospect grade scale', d: 'Points, hard stops and grade bands.', u: 'https://github.com/Medaltus/Acquisition/blob/main/api/_lib/grade.js' },
   { k: 'Code', t: 'Findings library', d: 'Every finding the analysis can pick, with its wording.', u: 'https://github.com/Medaltus/Acquisition/blob/main/api/_lib/audit.js' },
   { k: 'Code', t: 'Analysis PDF template', d: 'Layout of both pages of the growth and gap analysis.', u: 'https://github.com/Medaltus/Acquisition/blob/main/audit_template.js' },
@@ -2876,7 +2882,7 @@ function drawerOverview(p) {
       ${p.amazon_notes ? `<ul class="signals" style="margin-top:10px">${splitNotes(p.amazon_notes).map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</div>`;
   const signals = splitList(p.signals);
   const about = signals.length ? `<div class="dw-card"><h3>Signals <span class="r">${esc(p.discovery_status || '')}</span></h3><ul class="signals">${signals.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
-  return kpis + where + why + two + amazon + about;
+  return kpis + emailCard(p) + where + why + two + amazon + about;
 }
 function drawerEdit(p) {
   const id = esc(p.brand_id);
@@ -4016,12 +4022,12 @@ function auditBlockers() {
 }
 /* Market facts for the channel footprint ("what they're missing"). Refresh once a year; sources in MARKET_SOURCES. */
 const MARKET_FACTS = {
-  amazon: { why: 'Just under half of all US online beauty sales happen on Amazon, still growing 14% a year.', stat: { big: '~47%', label: 'of US online beauty sales' } },
-  walmart: { why: 'Far fewer sellers competing for the same shoppers, and marketplace sales grew 30%+ four quarters running.', stat: { big: '1 in 10', label: 'sellers compared with Amazon' } },
-  tiktok_shop: { why: 'Beauty sales more than doubled last year, and beauty is its top-selling category.', stat: { big: '$4.4B', label: 'US health and beauty sales' } },
+  amazon: { why: 'Just under half of all US online beauty sales happen on Amazon, still growing 14% a year.', stat: { big: '~47%', label: 'of US online beauty sales' }, audience: '201M Prime members in the US' },
+  walmart: { why: 'Far fewer sellers competing for the same shoppers, and marketplace sales grew 30%+ four quarters running.', stat: { big: '1 in 10', label: 'sellers compared with Amazon' }, audience: '500M+ visits to Walmart.com a month' },
+  tiktok_shop: { why: 'Beauty sales more than doubled last year, and beauty is its top-selling category.', stat: { big: '$4.4B', label: 'US health and beauty sales' }, audience: '1 in 3 US adults shop it' },
   target_plus: { why: 'Target hand-picks every brand. As an existing Target+ seller, we can apply for you.', stat: { big: 'Invite-only', label: 'curated by Target' } },
 };
-const MARKET_SOURCES = 'Market facts: Euromonitor (US online beauty, 2025); NIQ (TikTok Shop, 52 weeks to Dec 27, 2025); Marketplace Pulse and Walmart (2025); Target (July 2026). Sales ranges are estimates from comparable products, not guarantees.';
+const MARKET_SOURCES = 'Market facts: Euromonitor (US online beauty, 2025); CIRP (US Prime members, Dec 2025); NIQ (TikTok Shop, 52 weeks to Dec 27, 2025); CivicScience via eMarketer (TikTok Shop use, 2026); Marketplace Pulse, Similarweb and Walmart (2025); Target (July 2026). Sales ranges are estimates from comparable products, not guarantees.';
 function auditModel() {
   const d = AUD.data, s = AUD.sel, b = d.brand;
   const h = copyOf(s.headline);
@@ -4044,7 +4050,7 @@ function auditModel() {
       const c = { name: k === 'shopify' && sitePlatform === 'Shopify' ? 'Shopify' : label, status, detail: audRow(`channel.${k}.detail`)?.value || '' };
       const mk = MARKET_FACTS[k];
       if (s.include.market && mk && status !== 'Brand-run') {
-        c.why = mk.why; c.stat = mk.stat;
+        c.why = mk.why; c.stat = mk.stat; c.audience = mk.audience || '';
         // Amazon: the brand's own two-year projection, only once both numbers are verified
         const lo = audRow('projection.amazon.month24_low'), hi = audRow('projection.amazon.month24_likely');
         if (k === 'amazon' && lo?.verified === 'Y' && hi?.verified === 'Y' && Number(lo.value) > 0)
@@ -4157,7 +4163,8 @@ function ibDueCell(p) {
   const txt = d.overdue ? `Overdue ${-d.left} day${d.left === -1 ? '' : 's'}` : d.left === 0 ? 'Due today' : `Due ${shortDay(d.due)}`;
   return `<span class="pill ${cls}">${txt}</span>`;
 }
-function ibStatusCell(p) {
+function ibStatusCell(p) { return ibStepCell(p) + emailLine(p); }
+function ibStepCell(p) {
   const step = p.inbound_step || '';
   if (IB_SCAN.includes(step)) {
     const i = IB_SCAN.indexOf(step);
@@ -4185,6 +4192,23 @@ function ibActions(p) {
   if (step === 'not_a_fit') return btn('Scan anyway', `ibRescan('${id}', 'products')`) + ans;
   if (step === 'sent') return ans + btn('Open audit', `buildAudit('${id}')`) + cs + `<button class="btn-link small" onclick="ibUnsend('${id}')">Undo sent</button>`;
   return ans;
+}
+
+/* Emails with a brand, from the Gmail script's Email Log tab. */
+function emailState(p) {
+  const e = p.email;
+  if (!e) return null;
+  if (e.last_direction === 'Received') return { cls: 'st-ok', text: `Replied ${shortDay(parseDate(e.last_reply_at))}`, waiting: false };
+  const n = dayDiff(new Date(), parseDate(e.last_sent_at));
+  return { cls: n >= 3 ? 'st-warn' : 'st-na', text: `Emailed ${shortDay(parseDate(e.last_sent_at))} · no reply${n ? ` in ${n} day${n === 1 ? '' : 's'}` : ' yet'}`, waiting: true };
+}
+function emailLine(p) { const s = emailState(p); return s ? `<div style="margin-top:6px"><span class="pill ${s.cls}">${esc(s.text)}</span></div>` : ''; }
+function emailCard(p) {
+  const e = p.email;
+  if (!e) return `<div class="dw-card"><h3>Emails</h3><div class="small muted">No emails with this brand logged yet. Emails show here within 15 minutes of sending, once the Gmail email log is installed.</div></div>`;
+  const rows = [...e.recent].reverse().map(m => `<div class="dw-mail"><span class="pill ${m.direction === 'Sent' ? 'st-na' : 'st-ok'}">${m.direction === 'Sent' ? 'You' : 'Them'}</span>
+    <div><a href="${esc(safeUrl(m.gmail_url))}" target="_blank" rel="noopener">${esc(m.subject || '(no subject)')}</a><div class="small muted">${esc(fmtDate(m.sent_at))} · ${esc(m.direction === 'Sent' ? 'to ' + m.to : 'from ' + m.from)}</div></div></div>`).join('');
+  return `<div class="dw-card"><h3>Emails <span class="r">${e.sent} sent · ${e.received} received</span></h3>${emailLine(p)}<div style="margin-top:8px">${rows}</div></div>`;
 }
 
 function setIbSeg(k) { UI.ibSeg = k; renderInbound(); }
