@@ -43,7 +43,7 @@ const Y1 = RAMP.slice(0, 12).reduce((a, b) => a + b, 0);
 const Y2 = RAMP.slice(12).reduce((a, b) => a + b, 0);
 
 // Household names that would make any projection look rosier than a new brand could match
-const MEGA = /^(olaplex|cerave|cetaphil|neutrogena|la roche-posay|the ordinary|aveda|bumble and bumble\.?|redken|kerastase|k[ée]rastase|nexxus|pantene|dove|loreal|l'or[ée]al( paris)?|garnier|olay|sol de janeiro|medicube|cosrx|drunk elephant|tatcha|kiehl'?s|clinique|estee lauder|est[ée]e lauder|paula'?s choice|first aid beauty|briogeo|ouai|living proof|moroccanoil|amika|function of beauty|maybelline|e\.l\.f\.?|elf|nyx|revlon|burt'?s bees|aveeno|eucerin|vanicream|nivea|shea moisture|sheamoisture|cantu|palmer'?s|mielle|not your mother'?s)$/i;
+const MEGA = /^(olaplex|cerave|cetaphil|neutrogena|la roche-posay|the ordinary|aveda|bumble and bumble\.?|redken|kerastase|k[ée]rastase|nexxus|pantene|dove|loreal|l'or[ée]al( paris)?|garnier|olay|sol de janeiro|medicube|cosrx|drunk elephant|tatcha|kiehl'?s|clinique|estee lauder|est[ée]e lauder|paula'?s choice|first aid beauty|briogeo|ouai|living proof|moroccanoil|amika|function of beauty|maybelline|e\.l\.f\.?|elf|nyx|revlon|burt'?s bees|aveeno|eucerin|vanicream|nivea|shea moisture|sheamoisture|cantu|palmer'?s|mielle|not your mother'?s|dior|chanel|lanc[oô]me|sk-ii|la mer|shiseido|clarins|guerlain|yves saint laurent|ysl|tom ford|charlotte tilbury|fenty( beauty)?|rare beauty|glow recipe|summer fridays|laneige|peter thomas roth|murad|dermalogica|skinceuticals|obagi( medical)?|skinmedica)$/i;
 const PACK = /\b(kit|set|bundle|duo|trio|pack of|\d+[- ]?pack|mini|travel|sample|trial|gift)\b/i;
 const SIDE = /\b(beard|kids?|baby|dog|pet|men'?s|for men)\b/i;
 
