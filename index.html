@@ -590,6 +590,30 @@ button.dw-name{cursor:pointer}button.dw-name:hover{text-decoration:underline;tex
 tr.row.open td{background:var(--navy-dim)}
 .dw .products-box{overflow-x:auto}
 
+/* ── In progress ── */
+.ip-filters{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 16px;}
+.ip-filters button{border:1px solid var(--border);background:var(--white);border-radius:999px;padding:6px 14px;font-size:12px;font-family:var(--font-header);color:var(--navy);cursor:pointer;}
+.ip-filters button.on{background:var(--navy);color:#fff;border-color:var(--navy);}
+.ip-filters .n{opacity:.6;margin-left:6px;}
+.ip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.ip-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:flex;flex-direction:column;gap:6px;}
+.ip-card h3{font-family:var(--font-header);font-size:14.5px;font-weight:500;margin:0;line-height:1.3;}
+.ip-card p{font-size:12.5px;color:var(--muted);margin:0;line-height:1.5;}
+.ip-card .meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:6px;}
+.ip-tag{font-size:10.5px;font-family:var(--font-bold);padding:3px 9px;border-radius:999px;}
+.ip-st-next{background:var(--green-dim);color:var(--green-ink);}
+.ip-st-wait{background:rgba(200,125,47,.14);color:var(--warn);}
+.ip-st-idea{background:rgba(60,110,200,.12);color:#2f5fae;}
+.ip-st-prog{background:var(--navy);color:#fff;}
+.ip-area{font-size:10.5px;color:var(--muted);border:1px solid var(--border2);border-radius:999px;padding:2px 8px;}
+.ip-h2{font-family:var(--font-header);font-size:18px;font-weight:500;margin:28px 0 12px;}
+.ip-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;}
+.ip-file{display:flex;gap:12px;align-items:flex-start;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;text-decoration:none;color:var(--navy);}
+.ip-file:hover{border-color:var(--navy);}
+.ip-file .k{font-size:10.5px;font-family:var(--font-bold);letter-spacing:.04em;text-transform:uppercase;color:var(--slate);}
+.ip-file b{display:block;font-family:var(--font-header);font-weight:500;font-size:13.5px;margin:2px 0;}
+.ip-file span.d{font-size:12px;color:var(--muted);line-height:1.45;}
+
 .fl-tabs{display:flex;gap:6px;}
 .gp-wrap[hidden],.ob-wrap[hidden],.rp[hidden]{display:none;}
 .fl-mail{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--white);}
@@ -1021,6 +1045,10 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
     <button class="nav-btn" data-page="audit" onclick="showPage('audit')">
       <svg viewBox="0 0 16 16"><path d="M4 1.5h5.5L13 5v9.5H4z"/><path d="M9.5 1.5V5H13M6.5 8.5h4M6.5 11h4"/></svg>Analysis Builder
     </button>
+    <div class="nav-section">Working on</div>
+    <button class="nav-btn" data-page="progress" onclick="showPage('progress')">
+      <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M8 4v4l2.5 2.5"/></svg>In progress<span class="nav-badge" id="nb-progress">–</span>
+    </button>
     <div class="nav-section">Marketing</div>
     <button class="nav-btn" data-page="website" onclick="showPage('website')">
       <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c1.8 1.8 2.7 4 2.7 6.5S9.8 12.7 8 14.5C6.2 12.7 5.3 10.5 5.3 8S6.2 3.3 8 1.5z"/></svg>Website<span class="nav-badge" id="nb-website">–</span>
@@ -1166,7 +1194,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
         <span>· their service drives steps 1–4; the ladder starts at the first channel they're missing.</span>
       </div>
       <div class="rp-steps">
-        <div class="rp-step"><span class="n">1</span><h3>Answer their ask</h3><div class="t">Day 0–1 after the reply</div><dl><dt>Send</dt><dd>A reply about the service they picked, with their growth and gap analysis.</dd><dt>Goal</dt><dd>Prove we listened; book a call.</dd></dl></div>
+        <div class="rp-step"><span class="n">1</span><h3>Answer their ask</h3><div class="t">Day 0–1 after the reply</div><dl><dt>Send</dt><dd>A reply about the service they picked. Marketplace leads: their growth and gap analysis. 3PL leads: a short reply with questions and a call link (3PL analysis in progress).</dd><dt>Goal</dt><dd>Prove we listened; book a call.</dd></dl></div>
         <div class="rp-step"><span class="n">2</span><h3>Discovery call</h3><div class="t">30 minutes · agenda below</div><dl><dt>Send</dt><dd>Pre-call email with the agenda.</dd><dt>Goal</dt><dd>Qualify them and learn what success means to them.</dd></dl></div>
         <div class="rp-step"><span class="n">3</span><h3>Recap + proposal</h3><div class="t">Within 24 hours of the call</div><dl><dt>Send</dt><dd>Recap and a proposal for their first service, plus one line: “we noticed you're not on Amazon / Walmart.”</dd><dt>Goal</dt><dd>Win the first service; plant the gap.</dd></dl></div>
         <div class="rp-step"><span class="n">4</span><h3>Onboard + first win</h3><div class="t">First 30–60 days</div><dl><dt>Send</dt><dd>Kickoff, setup checklist, early results report.</dd><dt>Goal</dt><dd>Deliver on what they asked for and earn trust.</dd></dl></div>
@@ -1180,7 +1208,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
             <li><span class="m">3 min</span><span><b>Intros + why they reached out.</b> Restate the service they asked about, in their words.</span></li>
             <li><span class="m">7 min</span><span><b>Their brand today.</b> Best sellers, price points, channels, monthly volume, who runs ops and fulfillment now.</span></li>
             <li><span class="m">5 min</span><span><b>Their goals.</b> 12-month revenue goal, what isn't working, what a win looks like.</span></li>
-            <li><span class="m">8 min</span><span><b>Their growth and gap analysis.</b> Their service first, then the channels they're missing.</span></li>
+            <li><span class="m">8 min</span><span><b>What we found.</b> Their service first, then the channels they're missing. Walk through the growth and gap analysis if they have it, or the call deck.</span></li>
             <li><span class="m">4 min</span><span><b>How we partner.</b> $0 retainer; we only earn when they sell.</span></li>
             <li><span class="m">3 min</span><span><b>Next steps.</b> Data we need, who signs off, proposal date.</span></li>
           </ol>
@@ -1190,7 +1218,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
           <h4>Expansion ladder (step 5)</h4>
           <div class="sub">One channel at a time. Skip any they're already on.</div>
           <div class="rp-ladder">
-            <div class="rp-rung"><b class="h">① Amazon first</b><span class="k">Why:</span> biggest audience; builds awareness and a customer base that also lifts DTC.<br><span class="k">Send:</span> search demand, top competitors' sales, who lists their products now.<br><span class="k">Goal:</span> launch on Amazon.</div>
+            <div class="rp-rung"><b class="h">① Amazon first</b><span class="k">Why:</span> biggest audience; builds awareness and a customer base that also lifts DTC.<br><span class="k">Send:</span> their two-year sales projection (from true peers, never category leaders), who lists their products now.<br><span class="k">Goal:</span> launch on Amazon.</div>
             <div class="rp-rung"><b class="h">② Walmart fit check</b><span class="k">Why:</span> Walmart.com is changing to compete with Amazon; less competition means more organic sales and cheaper ads.<br><span class="k">Send:</span> which top competitors already sell there. Luxury? Answer the brand-image worry with data.<br><span class="k">Goal:</span> a clear yes or no.</div>
             <div class="rp-rung opt"><b class="h">③ Target+</b><span class="k">Why:</span> still close to invite-only, never auto-approved. We already sell there, so we can apply for them.<br><span class="k">Send:</span> fit summary and what the application needs. Never promise approval.<br><span class="k">Goal:</span> application in, if they want it.</div>
             <div class="rp-rung opt"><b class="h">④ TikTok Shop</b><span class="k">Why:</span> creator-driven discovery for brands that want it.<br><span class="k">Send:</span> category demand on TikTok and a creator / content plan.<br><span class="k">Goal:</span> launch if it fits the brand.</div>
@@ -1290,6 +1318,19 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
 
 
   <!-- ══ SPAM REVIEW ══ -->
+  <section class="page" id="page-progress">
+    <div class="page-hd">
+      <div>
+        <div class="page-title">In progress</div>
+        <div class="page-sub">What we're building next, what's waiting on a decision, and the files to review or edit.</div>
+      </div>
+    </div>
+    <div class="ip-filters" id="ip-filters"></div>
+    <div class="ip-grid" id="ip-todos"></div>
+    <h2 class="ip-h2">Files to review or edit</h2>
+    <div class="ip-files" id="ip-files"></div>
+  </section>
+
   <section class="page" id="page-spam">
     <div class="page-hd">
       <div>
@@ -1417,7 +1458,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
 const KEY_STORE = 'medaltus_portfolio_key';
 let DATA = null;
 const UI = { currentRows: [], retiredRows: [], stage: '', az: '', grade: '', shown: 60, open: null, productCache: {}, missingOnly: {}, dtab: 'ov', currentSort: 'sign_date' };
-const PAGE_TITLES = { plan: 'Growth Plan', current: 'Current Brands', retired: 'Retired Brands', inbound: 'Inbound Leads', flow: 'Inbound Flow', oflow: 'Outbound Flow', oleads: 'Outbound Leads', prospects: 'Future Prospects', audit: 'Analysis Builder', website: 'Website', spam: 'Spam review' };
+const PAGE_TITLES = { plan: 'Growth Plan', current: 'Current Brands', retired: 'Retired Brands', inbound: 'Inbound Leads', flow: 'Inbound Flow', oflow: 'Outbound Flow', oleads: 'Outbound Leads', prospects: 'Future Prospects', audit: 'Analysis Builder', website: 'Website', spam: 'Spam review', progress: 'In progress' };
 
 // rank = order for "Sort: best fit" (best prospects first)
 const AZ = [
@@ -1494,6 +1535,7 @@ async function load(manual = false) {
     $('nb-retired').textContent = DATA.retired.length;
     $('nb-prospects').textContent = DATA.prospects.filter(p => p.discovery_status !== 'Not a Fit').length;
     $('nb-inbound').textContent = DATA.prospects.filter(p => p.inbound_at && IB_NEEDS_YOU.includes(p.inbound_step)).length;
+    $('nb-progress').textContent = IP_TODOS.filter(x => x.st === 'wait').length;
     $('sb-updated').textContent = 'Updated ' + new Date(DATA.generatedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
     if (DATA.sheetUrl) { $('sheet-link').href = DATA.sheetUrl; $('sheet-link').hidden = false; }
     buildProspectFilters();
@@ -1524,9 +1566,57 @@ function showPage(page) {
   if (page === 'oleads') renderOLeads();
   if (page === 'website') renderWebsite();
   if (page === 'spam') renderSpam();
+  if (page === 'progress') renderProgress();
   document.querySelector('.main').scrollTop = 0;
 }
 
+
+
+/* ───────────── In progress (to-dos and files to review) ─────────────
+   Edit this list as work moves: st = prog (in progress) | next | wait (waiting on Jaclyn) | idea */
+const IP_STATUS = { prog: ['In progress', 'ip-st-prog'], next: ['Next up', 'ip-st-next'], wait: ['Waiting on you', 'ip-st-wait'], idea: ['Idea', 'ip-st-idea'] };
+const IP_TODOS = [
+  { t: 'Rework the growth and gap analysis so it grows with the conversation', area: 'Analysis', st: 'idea',
+    d: 'CRO feedback: too much for a warm lead. Idea: one page before the call (headline gap, footprint, calendar link), the deck on the call, the full analysis with the recap and proposal.' },
+  { t: '3PL version of the growth and gap analysis', area: 'Analysis', st: 'idea',
+    d: 'For leads like MANTLE: US delivery today, cost per US order (duty-free allowance suspended), US demand already there, US readiness checklist, what US stock unlocks. Lead type from the form page. Needs ironing out.' },
+  { t: 'Slide deck for discovery calls', area: 'Sales', st: 'idea', d: 'Walks through what we found, how we partner and next steps, following the call agenda on the Inbound Flow.' },
+  { t: 'Example brand dashboard to show our reporting', area: 'Sales', st: 'idea', d: 'A sample brand (no real client names or numbers) so prospects see what reporting looks like.' },
+  { t: 'Response maps for each starting service', area: 'Flows', st: 'next', d: 'From the base Inbound Response Map: one map each for 3PL, Amazon, Walmart, TikTok Shop, Target+, Shopify / DTC and growth marketing leads.' },
+  { t: 'Walmart sales projections', area: 'Analysis', st: 'next', d: 'Same true-peer method as Amazon, using Walmart data, once you have reviewed the Amazon numbers.' },
+  { t: 'Send outbound emails from Gmail (free) instead of HubSpot', area: 'Outbound', st: 'wait', d: 'Sends each step from your inbox, stops the drip when they reply, tracks opens. Needs your go-ahead and a one-time Google sign-in.' },
+  { t: 'Require brand name and website on the Webflow forms', area: 'Website', st: 'wait', d: 'Which forms (all three types, or the homepage/service form first), and the Webflow Designer open with the MCP Bridge app. The scanner already reads the new fields.' },
+  { t: '301 redirects for old addresses and fix 58 misspelled service links', area: 'Website', st: 'wait', d: '/about, /contact, /careers, /shop, /terms… and the /marektplace-services/ links on the six channel pages. Needs your OK.' },
+  { t: 'Publish the site to refresh the sitemap', area: 'Website', st: 'wait', d: 'The blog and case study pages are unpublished; the sitemap still lists them until the next publish.' },
+  { t: 'Search Console: "page indexed without content"', area: 'Website', st: 'wait', d: 'Send the URLs listed under that reason (or export the report). /contact-us is the likely one.' },
+  { t: 'Blog and Case Studies hub pages', area: 'Website', st: 'idea', d: 'When the articles and stories go live: /blog and /case-studies pages (mockup first).' },
+  { t: 'Check 42 "Not on Amazon" brands by hand', area: 'Scanner', st: 'wait', d: 'They have no UPCs on their site, so the name search is all we have. Notes say "check Amazon by hand".' },
+  { t: 'Spam scoring for traffic from outside the US', area: 'Website', st: 'wait', d: 'Full 50 points only for foreign Google Ads traffic, 25 for other sources, so real foreign brands land in review instead of spam.' },
+  { t: 'Resume partial product scans', area: 'Scanner', st: 'idea', d: 'When a store rate-limits the scan, pick up where it stopped instead of starting over.' },
+];
+const IP_FILES = () => [
+  { k: 'Whiteboard', t: 'Inbound Response Map', d: 'Steps once a brand replies, the call agenda and the expansion ladder. Edit right on the board.', u: 'https://claude.ai/artifact/8mkXKuhHXokh44jWXJgJjH' },
+  { k: 'Mockup', t: 'Growth and gap analysis: channel footprint', d: 'Page 1 with "what you’re missing" per channel. Built and live.', u: '/mockups/gap-analysis-channel-footprint.png' },
+  { k: 'Mockup', t: 'Future Prospects side panel', d: 'The four-tab brand panel. Built and live.', u: '/mockups/future-prospects-side-panel.html' },
+  { k: 'Sheet', t: 'Brand Scanner sheet', d: 'Brands (grades, addresses, revenue), Audit Data (projections), Outbound Flows.', u: DATA?.sheetUrl || '' },
+  { k: 'Code', t: 'Sales projection', d: 'True-peer rules, two-year on-ramp, cut-offs.', u: 'https://github.com/Medaltus/Acquisition/blob/main/api/_lib/projection.js' },
+  { k: 'Code', t: 'Prospect grade scale', d: 'Points, hard stops and grade bands.', u: 'https://github.com/Medaltus/Acquisition/blob/main/api/_lib/grade.js' },
+  { k: 'Code', t: 'Findings library', d: 'Every finding the analysis can pick, with its wording.', u: 'https://github.com/Medaltus/Acquisition/blob/main/api/_lib/audit.js' },
+  { k: 'Code', t: 'Analysis PDF template', d: 'Layout of both pages of the growth and gap analysis.', u: 'https://github.com/Medaltus/Acquisition/blob/main/audit_template.js' },
+  { k: 'Code', t: 'Market facts for the footprint', d: 'The per-channel facts and sources (search MARKET_FACTS). Refresh yearly.', u: 'https://github.com/Medaltus/Acquisition/blob/main/index.html' },
+].filter(f => f.u);
+let IP_FILTER = '';
+function renderProgress() {
+  const counts = IP_TODOS.reduce((a, x) => (a[x.st] = (a[x.st] || 0) + 1, a), {});
+  $('ip-filters').innerHTML = `<button class="${IP_FILTER ? '' : 'on'}" onclick="IP_FILTER='';renderProgress()">All<span class="n">${IP_TODOS.length}</span></button>` +
+    Object.entries(IP_STATUS).filter(([k]) => counts[k]).map(([k, [l]]) => `<button class="${IP_FILTER === k ? 'on' : ''}" onclick="IP_FILTER='${k}';renderProgress()">${l}<span class="n">${counts[k]}</span></button>`).join('');
+  const order = ['prog', 'next', 'wait', 'idea'];
+  $('ip-todos').innerHTML = IP_TODOS.filter(x => !IP_FILTER || x.st === IP_FILTER).sort((a, b) => order.indexOf(a.st) - order.indexOf(b.st)).map(x => {
+    const [l, c] = IP_STATUS[x.st];
+    return `<div class="ip-card"><h3>${esc(x.t)}</h3><p>${esc(x.d)}</p><div class="meta"><span class="ip-tag ${c}">${l}</span><span class="ip-area">${esc(x.area)}</span></div></div>`;
+  }).join('');
+  $('ip-files').innerHTML = IP_FILES().map(f => `<a class="ip-file" href="${esc(f.u)}" target="_blank" rel="noopener"><div><div class="k">${esc(f.k)}</div><b>${esc(f.t)}</b><span class="d">${esc(f.d)}</span></div></a>`).join('');
+}
 
 /* ───────────── Growth Plan (discussion view) ───────────── */
 // s: 0 not started · 1 in progress · 2 working. meter: 0–4 progress toward "could be".

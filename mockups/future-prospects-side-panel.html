@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Future Prospects Mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#001F60;--slate:#6B7BA2;--green:#24E9A3;--green-ink:#139a6b;--green-dim:rgba(36,233,163,.13);--white:#fff;--bg:#F5F6F9;--bg2:#ECEEF4;--border:rgba(0,31,96,.10);--border2:rgba(0,31,96,.06);--muted:#6B7BA2;--warn:#C87D2F;--danger:#db372d;--blue:#2f5fae;--blue-dim:rgba(60,110,200,.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',system-ui,sans-serif;font-weight:300;color:var(--navy);background:var(--bg);font-size:13px;line-height:1.5}
+b,strong{font-weight:700}
+.note{background:#FFF7E8;border-bottom:1px solid #F0DDB8;padding:10px 24px;font-size:12.5px}
+.note b{font-weight:700}
+.shell{display:grid;grid-template-columns:minmax(0,1fr) 760px;min-height:calc(100vh - 41px)}
+/* list */
+.list{padding:24px;overflow:hidden}
+.list h1{font-weight:500;font-size:26px;margin-bottom:14px}
+.row{display:grid;grid-template-columns:1.6fr 1fr 1fr;align-items:center;gap:10px;background:var(--white);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.row.sel{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset}
+.bm{display:flex;gap:10px;align-items:center}
+.logo{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;font-weight:500;background:var(--white);flex-shrink:0}
+.nm{font-weight:500;font-size:13.5px}.dom{font-size:11px;color:var(--muted)}
+.gr{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:3px 9px 3px 3px;border-radius:999px;white-space:nowrap}
+.gr i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font-size:11px}
+.gr-A{background:var(--green-dim);color:var(--green-ink)}.gr-A i{background:var(--green-ink)}
+.gr-B{background:var(--blue-dim);color:var(--blue)}.gr-B i{background:var(--blue)}
+.gr-C{background:rgba(200,125,47,.14);color:var(--warn)}.gr-C i{background:var(--warn)}
+.gr-D{background:var(--bg2);color:var(--muted)}.gr-D i{background:var(--muted)}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:10px;white-space:nowrap}
+.p-red{background:rgba(219,55,45,.10);color:var(--danger)}.p-green{background:var(--green-dim);color:var(--green-ink)}.p-grey{background:var(--bg2);color:var(--muted)}.p-warn{background:rgba(200,125,47,.14);color:var(--warn)}
+/* drawer */
+.drawer{background:var(--white);border-left:1px solid var(--border);box-shadow:-12px 0 32px rgba(0,31,96,.08);display:flex;flex-direction:column;min-width:0}
+.dh{padding:20px 24px 0;position:sticky;top:0;background:var(--white);z-index:2;border-bottom:1px solid var(--border)}
+.dh-top{display:flex;gap:14px;align-items:flex-start}
+.dh-top .logo{width:48px;height:48px;font-size:18px}
+.dh-name{font-size:22px;font-weight:500;line-height:1.2}
+.dh-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--muted)}
+.chip{display:inline-block;font-size:11px;background:var(--bg2);border-radius:999px;padding:2px 9px}
+.x{margin-left:auto;border:1px solid var(--border);background:var(--white);border-radius:8px;width:30px;height:30px;font-size:16px;color:var(--muted);cursor:pointer}
+.act{display:flex;gap:8px;align-items:center;margin:16px 0 14px;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:var(--white);border-radius:8px;padding:7px 12px;font-size:12px;font-weight:500;color:var(--navy);cursor:pointer;font-family:inherit}
+.btn-p{background:var(--green);border-color:var(--green);font-weight:700}
+.sel-st{border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-family:inherit;font-size:12px;color:var(--navy);background:var(--white)}
+.next{display:flex;gap:10px;align-items:center;background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:12.5px}
+.next .lbl{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--slate)}
+.dots{display:flex;gap:3px;margin-left:auto}.dots span{width:16px;height:5px;border-radius:3px;background:var(--bg2)}.dots span.on{background:var(--green)}
+.tabs{display:flex;gap:2px}
+.tabs button{border:none;background:none;padding:10px 12px;font-family:inherit;font-size:12.5px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;cursor:pointer}
+.tabs button.on{color:var(--navy);border-bottom-color:var(--navy)}
+.tabs .n{font-size:10.5px;background:var(--bg2);border-radius:8px;padding:0 6px;margin-left:4px}
+.db{padding:20px 24px 40px;display:flex;flex-direction:column;gap:16px}
+.tab{display:none;flex-direction:column;gap:16px}.tab.on{display:flex}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.kpi .l{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--slate)}
+.kpi .v{font-size:22px;font-weight:500;margin:4px 0 2px}
+.kpi .s{font-size:11.5px;color:var(--muted)}
+.card{border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.card h3{font-size:14px;font-weight:500;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h3 .r{margin-left:auto;font-size:11.5px;font-weight:400;color:var(--muted)}
+.why{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;font-size:12.5px}
+.why div{display:flex;gap:8px}.why .pt{min-width:28px;text-align:right;font-weight:700}
+.why .z{color:var(--muted)}
+.ch{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.chn{border-radius:8px;padding:10px;font-size:12px;border:1px solid var(--border2)}
+.chn b{display:block;font-size:12.5px;margin-bottom:4px;font-weight:500}
+.chn.gap{background:var(--green-dim);border-color:transparent}
+.chn .st{font-size:11px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:12.5px}
+.kv dt{color:var(--muted)}
+.addr{font-size:13px;line-height:1.55}
+.person{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--border2)}
+.person:first-of-type{border-top:none}
+.person .av{width:34px;height:34px;border-radius:50%;background:var(--bg2);display:grid;place-items:center;font-weight:500}
+.person .t{font-size:11.5px;color:var(--muted)}
+.lk{font-size:12px;color:var(--navy);text-decoration:underline;text-underline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--slate);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--border)}
+td{padding:8px;border-bottom:1px solid var(--border2)}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fg label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted)}
+.fg label.full{grid-column:1/-1}
+.in{border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-family:inherit;font-size:12.5px;color:var(--navy)}
+.tl{list-style:none;font-size:12.5px}
+.tl li{display:flex;gap:10px;padding:6px 0}
+.tl li span.d{color:var(--muted);min-width:56px}
+.anno{font-size:11px;color:var(--warn);font-style:italic}
+@media (max-width:1200px){.shell{grid-template-columns:1fr}.list{display:none}}
+@media (max-width:700px){.kpis,.ch,.two,.why,.fg{grid-template-columns:1fr}.dh,.db{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+<div class="note"><b>Mockup.</b> Clicking a brand opens a side panel instead of expanding the row, so the list stays in view. Everything the current expanded row shows is still here, grouped into four tabs. The sample brand is made up.</div>
+<div class="shell">
+  <div class="list">
+    <h1>Future Prospects</h1>
+    <div class="row sel"><div class="bm"><div class="logo">G</div><div><div class="nm">Glow Lab</div><div class="dom">glowlab.com</div></div></div><div><span class="gr gr-A"><i>A</i>Ideal 90</span></div><div><span class="pill p-red">Listed, nobody selling</span></div></div>
+    <div class="row"><div class="bm"><div class="logo">R</div><div><div class="nm">Rowan Botanics</div><div class="dom">rowanbotanics.com</div></div></div><div><span class="gr gr-B"><i>B</i>Strong 68</span></div><div><span class="pill p-warn">Resellers only</span></div></div>
+    <div class="row"><div class="bm"><div class="logo">S</div><div><div class="nm">Saltmere</div><div class="dom">saltmere.co</div></div></div><div><span class="gr gr-C"><i>C</i>Nurture 51</span></div><div><span class="pill p-green">Not on Amazon</span></div></div>
+    <div class="row"><div class="bm"><div class="logo">L</div><div><div class="nm">Lumen &amp; Leaf</div><div class="dom">lumenleaf.com</div></div></div><div><span class="gr gr-D"><i>D</i>Not a fit 34</span></div><div><span class="pill p-grey">Brand only</span></div></div>
+  </div>
+
+  <aside class="drawer">
+    <div class="dh">
+      <div class="dh-top">
+        <div class="logo">G</div>
+        <div>
+          <div class="dh-name">Glow Lab</div>
+          <div class="dh-meta"><a class="lk" href="#">glowlab.com</a> · <span class="chip">skincare</span> <span class="chip">Shopify</span> · found Nov 1 at Credo, Detox Market</div>
+        </div>
+        <button class="x" aria-label="Close">×</button>
+      </div>
+      <div class="act">
+        <span class="gr gr-A"><i>A</i>Ideal 90</span>
+        <span class="pill p-red">Listed, nobody selling</span>
+        <span style="flex:1"></span>
+        <select class="sel-st"><option>Researching</option></select>
+        <button class="btn">Owner: Jaclyn</button>
+        <button class="btn btn-p">Open in Analysis Builder</button>
+      </div>
+      <div class="next"><span class="lbl">Next</span><span><b>LinkedIn connect</b> to Dana Reyes, Dec 3</span><div class="dots"><span class="on"></span><span class="on"></span><span></span><span></span><span></span><span></span></div></div>
+      <div class="tabs" id="tabs">
+        <button class="on" data-t="ov">Overview</button>
+        <button data-t="ct">Contacts<span class="n">3</span></button>
+        <button data-t="pr">Products<span class="n">40</span></button>
+        <button data-t="ed">Outreach &amp; notes</button>
+      </div>
+    </div>
+
+    <div class="db">
+      <!-- OVERVIEW -->
+      <div class="tab on" id="t-ov">
+        <div class="kpis">
+          <div class="kpi"><div class="l">Grade</div><div class="v">90 <span style="font-size:13px;color:var(--muted)">of 100</span></div><div class="s">Ideal partner. Start the manual review here.</div></div>
+          <div class="kpi"><div class="l">Est. revenue</div><div class="v">$1.2M</div><div class="s">a year · website traffic estimate</div></div>
+          <div class="kpi"><div class="l">Amazon</div><div class="v">31 of 40</div><div class="s">products listed, no one selling</div></div>
+        </div>
+
+        <div class="card">
+          <h3>Where they sell <span class="r">green = an opening for us</span></h3>
+          <div class="ch">
+            <div class="chn"><b>Own site</b><span class="st">Shopify, 40 products</span></div>
+            <div class="chn gap"><b>Amazon</b><span class="st">Listed, nobody selling</span></div>
+            <div class="chn gap"><b>Walmart</b><span class="st">Not found</span></div>
+            <div class="chn gap"><b>Target+</b><span class="st">Not found</span></div>
+            <div class="chn"><b>TikTok Shop</b><span class="st">Selling</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Why they're an A <span class="r">hover a grade anywhere to see this</span></h3>
+          <div class="why">
+            <div><span class="pt">+30</span>About $1.2M a year</div>
+            <div><span class="pt">+15</span>Based in the US (TX)</div>
+            <div><span class="pt">+15</span>Category: skincare</div>
+            <div><span class="pt">+15</span>Missing Amazon, Walmart, Target+</div>
+            <div><span class="pt">+10</span>Listed on Amazon, nobody selling</div>
+            <div><span class="pt">+5</span>40 products</div>
+            <div class="z"><span class="pt">+0</span>45% have UPCs</div>
+          </div>
+        </div>
+
+        <div class="two">
+          <div class="card">
+            <h3>Revenue <span class="r"><a class="lk" href="#">Add manual numbers</a></span></h3>
+            <dl class="kv">
+              <dt>Using</dt><dd><b>$1.2M a year</b> · traffic estimate</dd>
+              <dt>Traffic</dt><dd>155,000 visits/month × 2% × $32</dd>
+              <dt>Published</dt><dd>None found</dd>
+              <dt>Amazon (Xray)</dt><dd style="color:var(--muted)">Add in manual review</dd>
+            </dl>
+          </div>
+          <div class="card">
+            <h3>Business address <span class="r"><a class="lk" href="#">Copy for a mailer</a></span></h3>
+            <div class="addr">12 Main St, Suite 4<br>Austin, TX 78701<br>United States</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:6px">From their terms of service page</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Amazon details</h3>
+          <dl class="kv">
+            <dt>Listed as</dt><dd>Glow Lab</dd>
+            <dt>UPC matches</dt><dd>31 of 40</dd>
+            <dt>Most sellers</dt><dd>0 on any listing</dd>
+            <dt>Price vs site</dt><dd>—</dd>
+            <dt>Checked</dt><dd>Dec 1, 2026</dd>
+          </dl>
+        </div>
+      </div>
+
+      <!-- CONTACTS -->
+      <div class="tab" id="t-ct">
+        <div class="card">
+          <h3>People <span class="r">Primary contact gets the emails</span></h3>
+          <div class="person"><div class="av">D</div><div><b>Dana Reyes</b> <span class="pill p-green">Primary</span><div class="t">Founder &amp; CEO · dana@glowlab.com · verified</div></div><a class="lk" href="#">LinkedIn</a></div>
+          <div class="person"><div class="av">M</div><div><b>Marcus Hill</b><div class="t">VP Ecommerce · email not published</div></div><a class="lk" href="#">Find email</a></div>
+          <div class="person"><div class="av">P</div><div><b>Priya Shah</b><div class="t">Marketing Manager · priya@glowlab.com</div></div><a class="lk" href="#">LinkedIn</a></div>
+        </div>
+        <div class="card"><h3>Warm intros</h3><div style="font-size:12.5px">Josh is connected to Marcus Hill on LinkedIn.</div></div>
+      </div>
+
+      <!-- PRODUCTS -->
+      <div class="tab" id="t-pr">
+        <div class="card">
+          <h3>Products on their website <span class="r"><label><input type="checkbox"> Only missing on Amazon</label></span></h3>
+          <table><thead><tr><th>Product</th><th>Price</th><th>UPC</th><th>Amazon</th></tr></thead><tbody>
+            <tr><td>Barrier Repair Cream</td><td>$38</td><td>810034…</td><td><span class="pill p-red">No offers</span></td></tr>
+            <tr><td>Vitamin C Serum</td><td>$42</td><td>810034…</td><td><span class="pill p-red">No offers</span></td></tr>
+            <tr><td>Gentle Gel Cleanser</td><td>$24</td><td>—</td><td><span class="pill p-grey">No UPC</span></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <!-- OUTREACH & NOTES -->
+      <div class="tab" id="t-ed">
+        <div class="card">
+          <h3>Outbound flow <span class="r"><a class="lk" href="#">View flow</a></span></h3>
+          <ul class="tl"><li><span class="d">Dec 3</span>LinkedIn connect (scheduled)</li><li><span class="d">Dec 2</span>Email 1 sent: “Search visibility”</li></ul>
+        </div>
+        <div class="card">
+          <h3>Outreach</h3>
+          <div class="fg">
+            <label>Next step<input class="in" value="Send LinkedIn note after connect"></label>
+            <label>Owner<input class="in" value="Jaclyn"></label>
+            <label class="full">Notes<textarea class="in" rows="3">Came in through Credo. Founder-led, strong reviews.</textarea></label>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Settings</h3>
+          <div class="fg">
+            <label>Brand's Amazon seller ID<input class="in" placeholder="A2S14XZ2NR1V9Q"></label>
+            <label>Brand name on Amazon<input class="in" value="Glow Lab"></label>
+            <label>Amazon, last 30 days (Xray)<input class="in" placeholder="$"></label>
+            <label>Website, per month (StoreCensus)<input class="in" placeholder="$"></label>
+          </div>
+          <div style="text-align:right;margin-top:10px"><button class="btn btn-p">Save</button></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+<script>
+document.getElementById('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.id === 't-' + b.dataset.t));
+});
+</script>
+</body>
+</html>
