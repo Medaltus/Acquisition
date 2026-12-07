@@ -5860,7 +5860,7 @@ function bpChannels(p) {
   const id = p.brand_id, d = BP.audit[id], s = p.stats, prods = UI.productCache[id] || [];
   const SHOWN = { Absent: 'Not selling' };
   const row = (name, k, fallback, fbDetail) => {
-    const st = d ? bpVal(id, `channel.${k}.status`) : '', det = (d ? bpVal(id, `channel.${k}.detail`) : '').replace(/Target\.com (or|and) Target Plus/gi, 'Target.com (where Target+ items are sold)');
+    const st = d ? bpVal(id, `channel.${k}.status`) : '', det = (d ? bpVal(id, `channel.${k}.detail`) : '').replace(/Target\.com (or|and) Target ?(Plus|\+)/gi, 'Target.com');
     const label = st ? (SHOWN[st] || st) : fallback;
     const cls = /Brand-run|Selling/.test(label) ? 'st-ok' : /Sold by others|Listed/.test(label) ? 'st-warn' : 'st-na';
     return `<div class="bp-ch"><b>${name}</b><span><span class="pill ${cls}">${esc(label)}</span></span><span>${esc((det || fbDetail || '').slice(0, 220))}</span></div>`;
