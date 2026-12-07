@@ -1,16 +1,18 @@
 /**
  * apps-script/email-log.gs
  *
- * Logs every email between you and an inbound lead to the Jaclyn Email Log sheet: what you send goes on the
+ * Logs every email between you and a lead (inbound, or an outbound prospect we've started on) to the Jaclyn Email Log sheet: what you send goes on the
  * "Sent" tab, what they send back goes on the "Replies" tab (with how many hours they took to answer),
- * so the dashboard shows when you emailed a lead and whether they replied. Inbound leads (and their contacts)
+ * so the dashboard shows when you emailed a lead and whether they replied. Leads (and their contacts)
  * are read from the Brand Scanner sheet; nothing is written there.
  *
  * Runs in YOUR Gmail account (Apps Script runs as whoever installs it), every 15 minutes.
  * Anyone else who emails brands (e.g. your CRO) can install the same script in their account:
  * messages are logged once, by Gmail message ID, so a thread you're both on isn't doubled.
  *
- * A message is logged when someone outside medaltus.com on it matches an inbound lead by:
+ * Which brands count: every inbound lead, plus outbound prospects with an outreach status past "Not Contacted" or an
+ * outbound flow set up on the dashboard. Current partners are left out on purpose (day-to-day mail would fill the log).
+ * A message is logged when someone outside medaltus.com on it matches one of those brands by:
  *   - email domain = the brand's website domain (e.g. victoire@mantleskin.com -> mantleskin.com), or
  *   - the exact address in the brand's contact_email / role_emails, or the Contacts tab
  *     (needed for people writing from gmail.com, outlook.com and similar).
@@ -123,7 +125,7 @@ function tab_(book, def) {
 function ids_(sh) { return sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(r => String(r[0])) : []; }
 function append_(sh, rows) { if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows); }
 
-/** Inbound leads in the Brands tab, plus their people in the Contacts tab -> lookups by website domain and exact email. */
+/** Leads in the Brands tab (inbound, or outbound we've started on), plus their people in the Contacts tab -> lookups by website domain and exact email. */
 function brandIndex_(ss) {
   const byDomain = {}, byEmail = {};
   const read = name => {
@@ -133,8 +135,10 @@ function brandIndex_(ss) {
     return v.slice(1).map(r => Object.fromEntries(h.map((k, i) => [k, r[i]])));
   };
   const names = {};
+  const flowIds = new Set(read('Outbound Flows').map(f => String(f.brand_id)));
+  const started = b => b.inbound_at || flowIds.has(String(b.brand_id)) || !['', 'Not Contacted'].includes(String(b.outreach_status || '').trim());
   read('Brands').forEach(b => {
-    if (!b.brand_id || !b.inbound_at || b.discovery_status === 'Duplicate') return;   // inbound leads only
+    if (!b.brand_id || !started(b) || b.discovery_status === 'Duplicate') return;   // leads we're talking to only
     const brand = { id: String(b.brand_id), name: String(b.brand_name) };
     names[brand.id] = brand.name;
     const d = siteDomain_(b.website_url);

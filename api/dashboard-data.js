@@ -36,7 +36,7 @@ const pick = (row, fields) => Object.fromEntries(fields.map(f => [f, row[f] ?? '
 export default async function handler(req, res) {
   if (!isDashboardAuthorized(req)) return res.status(401).json({ error: 'Wrong or missing dashboard password' });
   try {
-    const [partners, brands, products, contacts, inbound, cases, flows, sentMail, replyMail, notesTab] = await Promise.all([
+    const [partners, brands, products, contacts, inbound, cases, flows, sentMail, replyMail, notesTab, dncTab] = await Promise.all([
       readTab(TABS.PARTNERS).catch(() => ({ rows: [] })),
       readTab(TABS.BRANDS),
       readTab(TABS.PRODUCTS),
@@ -47,6 +47,7 @@ export default async function handler(req, res) {
       readTab(TABS.EMAILS_SENT, { sheet: EMAIL_LOG_SHEET_ID }).catch(() => ({ rows: [] })),
       readTab(TABS.EMAILS_REPLIES, { sheet: EMAIL_LOG_SHEET_ID }).catch(() => ({ rows: [] })),
       readTab(TABS.NOTES).catch(() => ({ rows: [] })),
+      readTab(TABS.DNC).catch(() => ({ rows: [] })),
     ]);
     const notesBy = {};
     for (const n of notesTab.rows) if (n.brand_id && n.text && n.kind !== 'deleted') (notesBy[n.brand_id] ||= []).push({ id: n.note_id, kind: n.kind, text: n.text, at: n.created_at });
@@ -117,6 +118,7 @@ export default async function handler(req, res) {
 
     res.setHeader('Cache-Control', 'no-store');
     res.status(200).json({
+      dnc: dncTab.rows.filter(r => r.value && !r.removed_at).map(r => ({ value: String(r.value).toLowerCase(), brand_id: r.brand_id, reason: r.reason, added_at: r.added_at })),
       ok: true,
       generatedAt: new Date().toISOString(),
       sheetUrl: sheetId ? `https://docs.google.com/spreadsheets/d/${sheetId}/edit` : '',

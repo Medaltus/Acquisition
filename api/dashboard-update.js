@@ -14,6 +14,7 @@
  * { type: 'flow', brand_id, action: 'outcome', outcome: 'yes' | 'notnow' | 'notint' | '' }
  * { type: 'note', action: 'add', brand_id, brand_name, kind: 'note' | 'call' | 'decision', text }
  * { type: 'note', action: 'delete', note_id }
+ * { type: 'dnc', action: 'add' | 'remove', values: [email or domain], brand_id?, brand_name?, reason? }
  * { type: 'inbound', brand_id, action: 'stage', stage }
  * Setting a prospect to "Signed" adds it to Partner Brands (sign_date = today) if it isn't there yet.
  */
@@ -182,6 +183,26 @@ export default async function handler(req, res) {
       if (!b) return res.status(404).json({ error: `Brand ${body.brand_id} not found` });
       const out = await inboundAction(req, body, brands, b);
       return res.status(out.status || 200).json(out);
+    }
+
+    if (body.type === 'dnc') {
+      const list = await readTab(TABS.DNC);
+      const values = [...new Set((Array.isArray(body.values) ? body.values : [body.value]).map(v => String(v || '').trim().toLowerCase().replace(/^@/, '')).filter(Boolean))];
+      if (!values.length) return res.status(400).json({ error: 'Nothing to add' });
+      if (body.action === 'add') {
+        const have = new Set(list.rows.filter(r => !r.removed_at).map(r => String(r.value).toLowerCase()));
+        const at = nowIso();
+        const rows = values.filter(v => !have.has(v)).map(v => ({ value: v, brand_id: String(body.brand_id || ''), brand_name: String(body.brand_name || ''),
+          reason: String(body.reason || '').slice(0, 300), added_at: at, removed_at: '' }));
+        if (rows.length) await appendRows(TABS.DNC, list.headers, rows);
+        return res.status(200).json({ ok: true, added: rows.length, added_at: at });
+      }
+      if (body.action === 'remove') {
+        const hits = list.rows.filter(r => !r.removed_at && values.includes(String(r.value).toLowerCase()));
+        if (hits.length) await updateRows(TABS.DNC, list.headers, hits.map(r => ({ row: r._row, data: { removed_at: nowIso() } })));
+        return res.status(200).json({ ok: true, removed: hits.length });
+      }
+      return res.status(400).json({ error: 'Unknown do-not-contact action' });
     }
 
     if (body.type === 'note') {

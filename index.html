@@ -1102,6 +1102,15 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
 .rp-re-steps .rp-step:last-child{background:var(--bg)}
 .rp-re-who{font-size:12px;color:var(--muted);margin-top:10px}
 @media (max-width:900px){.rp-re-steps{grid-template-columns:1fr 1fr}}
+/* Today */
+.td-card{padding:14px 18px;margin-bottom:14px}
+.td-hd{display:flex;gap:8px;align-items:baseline;margin-bottom:4px}.td-hd h3{margin:0;font-family:var(--font-header);font-size:15px;font-weight:500}
+.td-row{display:grid;grid-template-columns:minmax(200px,1.2fr) 100px 2fr 130px auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--border2)}
+.td-row:nth-child(2){border-top:none}
+.td-what{font-family:var(--font-bold);font-weight:500;font-size:13px}
+.td-act{display:flex;gap:6px;justify-content:flex-end}
+@media (max-width:900px){.td-row{grid-template-columns:1fr auto}.td-row>div:nth-child(2){display:none}.td-row>div:nth-child(3){grid-column:1/-1}.td-act{grid-column:1/-1;justify-content:flex-start}}
+.bp-dnc{margin-top:12px;background:rgba(219,55,45,.08);border:1px solid rgba(219,55,45,.3);color:var(--danger);border-radius:var(--radius);padding:10px 16px;font-size:13px}
 </style>
 </head>
 <body>
@@ -1146,6 +1155,9 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
       <svg viewBox="0 0 16 16"><circle cx="3" cy="8" r="1.8"/><circle cx="8" cy="8" r="1.8"/><path d="M4.8 8h1.4M9.8 8h4.2M12 5.8L14.2 8 12 10.2"/></svg>Outbound Flow
     </button>
     <div class="nav-section">Pipeline</div>
+    <button class="nav-btn" data-page="today" onclick="showPage('today')">
+      <svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/><path d="M5.5 10l1.8 1.8L10.8 8.5"/></svg>Today<span class="nav-badge" id="nb-today">–</span>
+    </button>
     <button class="nav-btn" data-page="inbound" onclick="showPage('inbound')">
       <svg viewBox="0 0 16 16"><path d="M1.5 9.5h3.5l1 2h4l1-2h3.5"/><path d="M1.5 9.5L3.5 3h9l2 6.5v4a1 1 0 01-1 1h-11a1 1 0 01-1-1z"/></svg>Inbound Leads<span class="nav-badge" id="nb-inbound">–</span>
     </button>
@@ -1486,6 +1498,13 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
     <div id="sp-body"><div class="ws-empty"><strong>Loading…</strong></div></div>
   </section>
 
+  <!-- ══ TODAY (every lead's next step that's due) ══ -->
+  <section class="page" id="page-today">
+    <div class="page-hd"><div><div class="page-title">Today</div>
+      <div class="page-sub">Every lead's next step that's due or overdue, inbound and outbound, in one list. Brands on the do-not-contact list are left off.</div></div></div>
+    <div id="td-body"><div class="loading">Loading…</div></div>
+  </section>
+
   <!-- ══ BRAND PAGE (one brand: audit, website visit, location, emails, notes) ══ -->
   <section class="page" id="page-brand"><div id="bp"></div></section>
 
@@ -1606,7 +1625,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
 const KEY_STORE = 'medaltus_portfolio_key';
 let DATA = null;
 const UI = { currentRows: [], retiredRows: [], stage: '', az: '', grade: '', shown: 60, open: null, productCache: {}, missingOnly: {}, dtab: 'ov', currentSort: 'sign_date' };
-const PAGE_TITLES = { plan: 'Growth Plan', current: 'Current Brands', retired: 'Retired Brands', inbound: 'Inbound Leads', flow: 'Inbound Flow', oflow: 'Outbound Flow', oleads: 'Outbound Leads', prospects: 'Future Prospects', audit: 'Analysis Builder', website: 'Website', spam: 'Spam review', progress: 'In progress', brand: 'Brand' };
+const PAGE_TITLES = { plan: 'Growth Plan', current: 'Current Brands', retired: 'Retired Brands', inbound: 'Inbound Leads', flow: 'Inbound Flow', oflow: 'Outbound Flow', oleads: 'Outbound Leads', prospects: 'Future Prospects', audit: 'Analysis Builder', website: 'Website', spam: 'Spam review', progress: 'In progress', brand: 'Brand', today: 'Today' };
 
 // rank = order for "Sort: best fit" (best prospects first)
 const AZ = [
@@ -1698,7 +1717,7 @@ async function load(manual = false) {
     }
   }
 }
-function renderAll() { if ($('page-plan').classList.contains('active')) renderGrowth(); renderCurrent(); renderRetired(); renderInbound(); renderOLeads(); oxBadge(); renderPipeline(); renderAzSeg(); renderProspects(); if ($('page-brand')?.classList.contains('active')) renderBrand(); renderReengage(); }
+function renderAll() { if ($('page-plan').classList.contains('active')) renderGrowth(); renderCurrent(); renderRetired(); renderInbound(); renderOLeads(); oxBadge(); renderPipeline(); renderAzSeg(); renderProspects(); if ($('page-brand')?.classList.contains('active')) renderBrand(); renderReengage(); renderToday(); }
 
 /* ───────────── Navigation ───────────── */
 function showPage(page) {
@@ -1716,6 +1735,7 @@ function showPage(page) {
   if (page === 'spam') renderSpam();
   if (page === 'progress') renderProgress();
   if (page === 'brand') renderBrand();
+  if (page === 'today' && DATA) renderToday();
   if (page === 'inbound' && DATA) renderInbound();
   document.querySelector('.main').scrollTop = 0;
 }
@@ -1728,18 +1748,12 @@ const IP_STATUS = { prog: ['In progress', 'ip-st-prog'], next: ['Next up', 'ip-s
 const IP_TODOS = [
   { t: 'Rework the growth and gap analysis so it grows with the conversation', area: 'Analysis', st: 'idea',
     d: 'CRO feedback: too much for a warm lead. Idea: one page before the call (headline gap, footprint, calendar link), the deck on the call, the full analysis with the recap and proposal.' },
-  { t: 'Replace HubSpot: copy its companies and contacts into the sheet', area: 'Replace HubSpot', st: 'next',
-    d: 'One-time copy of HubSpot’s 27 companies and 78 contacts (and the one deal) into Brands and Contacts. HubSpot stays as a free archive; nothing is deleted. Then the hourly HubSpot sync can stop.' },
-  { t: 'Replace HubSpot: do-not-contact list', area: 'Replace HubSpot', st: 'next',
-    d: 'A list every email checks before it sends, plus a one-click “remove me” on a brand. Needed before any email goes out automatically (US email law).' },
-  { t: 'Replace HubSpot: send emails through Unsend from Jaclyn’s address', area: 'Replace HubSpot', st: 'next',
-    d: 'Dashboard drafts the email, Jaclyn reviews, one click sends it from jrisser@medaltus.com through Unsend (same account as reports@). Each send is written to the Sent log and BCC’d to Jaclyn. To check first: Unsend can send as jrisser@, follow-ups thread under the first email, and how close we are to the plan limit (shown on the dashboard).' },
-  { t: 'Replace HubSpot: notes on each brand', area: 'Replace HubSpot', st: 'next',
-    d: 'A running log on the brand panel for calls, decisions and what they told us, so the history HubSpot kept lives here.' },
-  { t: 'Replace HubSpot: “Due today” view', area: 'Replace HubSpot', st: 'next',
-    d: 'Every lead’s next step that is due or overdue, in one list. Jaclyn owns all leads for now, so no owner field yet.' },
-  { t: 'Replace HubSpot: log emails for outbound prospects and partners too', area: 'Replace HubSpot', st: 'next',
-    d: 'The Gmail email log only matches inbound leads today. Extend it to outbound prospects and current partners.' },
+  { t: 'Replace HubSpot: decide on 2 HubSpot leads that never made it here', area: 'Replace HubSpot', st: 'wait',
+    d: 'Everything else in HubSpot is here already (4 inbound leads, partners) or is spam, vendors and tests. Two to decide on: Hannah Melotto (Melotto Group, Contact page, Sep 27) and Tracy Kritzman (Shopify & DTC page, gmail, Sep 18). Add them as inbound leads, or skip. Then the hourly HubSpot sync can be turned off.' },
+  { t: 'Replace HubSpot: paste the updated Gmail email log script', area: 'Replace HubSpot', st: 'wait',
+    d: 'The script now also logs emails with outbound prospects we’ve started on (outreach status past Not Contacted, or an outbound flow). Partners stay out so day-to-day mail doesn’t fill the log. Paste apps-script/email-log.gs over the old code in Apps Script and save; the trigger keeps running.' },
+  { t: 'Send emails from the dashboard (Unsend)', area: 'Replace HubSpot', st: 'idea',
+    d: 'Later, once the automations are locked down. Dashboard drafts, Jaclyn reviews, one click sends from her address; checks the do-not-contact list first.' },
   { t: 'Hover the current step to see its email draft', area: 'Inbound', st: 'idea',
     d: 'Once the reply flows are locked down: hovering the outlined dot in an inbound lead’s Progress shows the draft for that step (first reply, follow-up, touch 3), filled in for that brand and service, ready to copy.' },
   { t: 'Tailor the scan to the form page they filled in', area: 'Scanner', st: 'next',
@@ -4539,7 +4553,7 @@ function renderInbound() {
         const got = [p.hero_products && 'Top products', p.amazon_seller_id && 'Seller ID', a.channels && 'Channels', p.est_revenue].filter(Boolean);
         const email = String(p.contact_email || '').trim();
         return `<tr>
-        <td><div class="brand-cell">${brandMark(p.brand_name, p.logo_url)}<div><div class="brand-name"><button class="brand-link" onclick="openBrand('${esc(p.brand_id)}','inbound')">${esc(p.brand_name)}</button>${/inbound-test/.test(p.lead_source) ? ' <span class="pill st-warn">Test</span>' : ''}</div>${siteLink(p.website_url)}</div></div></td>
+        <td><div class="brand-cell">${brandMark(p.brand_name, p.logo_url)}<div><div class="brand-name"><button class="brand-link" onclick="openBrand('${esc(p.brand_id)}','inbound')">${esc(p.brand_name)}</button>${/inbound-test/.test(p.lead_source) ? ' <span class="pill st-warn">Test</span>' : ''}${dncHit(p) ? ' <span class="pill st-bad">Do not contact</span>' : ''}</div>${siteLink(p.website_url)}</div></div></td>
         <td>${esc(p.contact_name) || '<span class="muted">—</span>'}${email ? `<div class="small"><a class="brand-site" href="mailto:${esc(email)}">${esc(email)}</a></div>` : ''}</td>
         <td><span class="nowrap">${relTime(p.inbound_at)}</span><div class="ib-msg">${esc(ibShortPage(p.form_message))}</div></td>
         <td>${ibSourceCell(email)}</td>
@@ -5805,7 +5819,7 @@ function bpVal(id, f) { const r = (BP.audit[id]?.rows || []).find(x => x.field =
 
 function bpProgress(p) {
   const f = ibFlow(p), steps = f.re ? RE_FLOW : IB_FLOW, id = esc(p.brand_id);
-  const tpl = f.re && RP_REENGAGE.find(x => x.k === f.nextId && x.body);
+  const tpl = f.re && !dncHit(p) && RP_REENGAGE.find(x => x.k === f.nextId && x.body);
   const sel = `<select class="ox-out" onchange="ibSetStage('${id}',this.value)"><option value="">${p.reply_stage ? 'Clear stage' : 'Set stage…'}</option>${Object.entries(IB_STAGES).map(([k, l]) => `<option value="${k}"${p.reply_stage === k ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
   const due = f.due ? ` <span class="pill ${f.overdue ? 'st-bad' : f.left === 0 ? 'st-warn' : 'st-na'}">${f.overdue ? `Overdue ${-f.left} day${f.left === -1 ? '' : 's'}` : f.left === 0 ? 'Due today' : `Due ${shortDay(f.due)}`}</span>` : '';
   return `<div class="bp-prog"><div class="bp-steps">${steps.map(([k, l]) => `<div class="bp-st ${f.done.has(k) ? 'd' : f.skip.has(k) ? 's' : f.nextId === k ? 'n' : ''}"><i></i>${l}</div>`).join('')}</div>
@@ -5935,7 +5949,7 @@ function renderBrand() {
   const p = DATA?.prospects.find(x => x.brand_id === BP.id);
   if (!p) { box.innerHTML = '<div class="empty"><strong>Pick a brand</strong>Open a brand from Inbound Leads or Future Prospects.</div>'; return; }
   $('topbar-title').textContent = p.brand_name;
-  const id = esc(p.brand_id), prods = UI.productCache[p.brand_id] || [];
+  const id = esc(p.brand_id), prods = UI.productCache[p.brand_id] || [], dnc = dncHit(p);
   const prices = prods.map(r => Number(r.price)).filter(n => n > 0);
   const nProd = p.stats?.products ?? (Number(p.product_count) || 0);
   const place = [p.biz_city, p.biz_state || p.biz_country].filter(Boolean).join(', ');
@@ -5955,13 +5969,86 @@ function renderBrand() {
   else if (BP.tab === 'notes') body = `<div class="bp-card" style="max-width:760px"><h3>Notes</h3>${bpNotes(p)}</div>`;
   else body = `<div class="bp-grid">${bpFound(p)}${bpLocation(p)}${bpTold(p)}${bpChannels(p)}
     <div class="bp-card"><h3>Conversation <span class="r">${p.email ? `${p.email.sent} sent · ${p.email.received} repl${p.email.received === 1 ? 'y' : 'ies'}` : ''}</span></h3>${bpMails(p, 4)}<div class="bp-sec">Notes</div>${bpNotes(p, true)}</div></div>`;
-  const back = { inbound: 'Inbound leads', prospects: 'Future prospects', oleads: 'Outbound leads' }[BP.from] || 'Back';
+  const back = { inbound: 'Inbound leads', prospects: 'Future prospects', oleads: 'Outbound leads', today: 'Today' }[BP.from] || 'Back';
   box.innerHTML = `<div class="bp-crumb"><button onclick="bpBack()">← ${back}</button><span>/</span><b>${esc(p.brand_name)}</b></div>
     <div class="bp-hd">${brandMark(p.brand_name, p.logo_url)}<div style="min-width:0"><h1>${esc(p.brand_name)}</h1><div class="bp-sub">${sub}</div></div>
-      <div class="bp-acts">${gradeChip(p)}${p.scan_completed_at || p.inbound_step === 'review' || p.inbound_step === 'sent' ? `<button class="btn btn-primary btn-sm" onclick="buildAudit('${id}')">Open audit</button>` : ''}</div></div>
+      <div class="bp-acts">${gradeChip(p)}<button class="btn btn-ghost btn-sm" onclick="dncToggle('${id}')">${dnc ? 'Allow contact again' : 'Do not contact'}</button>${p.scan_completed_at || p.inbound_step === 'review' || p.inbound_step === 'sent' ? `<button class="btn btn-primary btn-sm" onclick="buildAudit('${id}')">Open audit</button>` : ''}</div></div>
+    ${dnc ? `<div class="bp-dnc"><b>Do not contact.</b> ${esc(dnc.reason || '')}${dnc.added_at ? ` · added ${esc(fmtDate(dnc.added_at))}` : ''}. No emails go to this brand.</div>` : ''}
     ${p.inbound_at ? bpProgress(p) : ''}
     <div class="bp-tabs">${tabs}</div>${body}`;
   if (BP.tab === 'pr') loadProducts(p.brand_id);
+}
+
+/* ───────────── Do not contact ─────────────
+   A list of emails and domains no email goes to. Checked on the Today list and the brand page now, and by any
+   automatic sending later. Stored in the scanner sheet's "Do Not Contact" tab. */
+function dncHit(p) {
+  const list = DATA?.dnc || []; if (!list.length || !p) return null;
+  const emails = [p.contact_email, ...(p.contacts || []).map(c => c.email)].map(e => String(e || '').trim().toLowerCase()).filter(e => e.includes('@'));
+  const dom = domainOf(p.website_url);
+  return list.find(x => x.brand_id === p.brand_id || emails.includes(x.value) || (dom && x.value === dom) || emails.some(e => e.endsWith('@' + x.value))) || null;
+}
+async function dncToggle(id) {
+  const p = DATA.prospects.find(x => x.brand_id === id); if (!p) return;
+  const hit = dncHit(p);
+  if (hit) {
+    if (!confirm(`Take ${p.brand_name} off the do-not-contact list?`)) return;
+    const vals = (DATA.dnc || []).filter(x => x.brand_id === id || x === hit).map(x => x.value);
+    try { await api('/api/dashboard-update', { method: 'POST', body: JSON.stringify({ type: 'dnc', action: 'remove', values: vals }) });
+      DATA.dnc = DATA.dnc.filter(x => !vals.includes(x.value)); toast(`${p.brand_name} can be contacted again`); renderAll(); }
+    catch (e) { if (e.message !== 'unauthorized') toast(e.message, true); }
+    return;
+  }
+  const reason = prompt(`Add ${p.brand_name} to do not contact? Every email for this brand will be blocked.\n\nReason (e.g. asked to be removed, not a fit):`, 'Asked not to be contacted');
+  if (reason === null) return;
+  const dom = domainOf(p.website_url);
+  const values = [...new Set([dom && !/^(gmail|yahoo|hotmail|outlook|icloud|aol)\./.test(dom) ? dom : '', String(p.contact_email || '').trim().toLowerCase()].filter(Boolean))];
+  if (!values.length) { toast('No email or website on this brand to block', true); return; }
+  try {
+    const r = await api('/api/dashboard-update', { method: 'POST', body: JSON.stringify({ type: 'dnc', action: 'add', values, brand_id: id, brand_name: p.brand_name, reason }) });
+    DATA.dnc = [...(DATA.dnc || []), ...values.map(v => ({ value: v, brand_id: id, reason, added_at: r.added_at }))];
+    toast(`${p.brand_name} added to do not contact`); renderAll();
+  } catch (e) { if (e.message !== 'unauthorized') toast(e.message, true); }
+}
+
+/* ───────────── Today: every lead's next step that's due, in one list ───────────── */
+function todayItems() {
+  const items = [], today = new Date();
+  (DATA?.prospects || []).filter(p => p.inbound_at && !dncHit(p)).forEach(p => {
+    if (['needs_website', 'failed'].includes(p.inbound_step)) items.push({ p, kind: 'Inbound', what: IB_LABEL[p.inbound_step], why: p.inbound_note || '', due: null, left: 0 });
+    const f = ibFlow(p);
+    if (!f.next || f.stopped) return;
+    const left = f.due ? dayDiff(f.due, today) : 0;
+    items.push({ p, kind: f.re ? 'Re-engage' : 'Inbound', what: f.next, why: f.text, due: f.due, left, tpl: f.re ? RP_REENGAGE.find(x => x.k === f.nextId && x.body)?.k : '' });
+  });
+  oxRecords().filter(r => !r.sample).forEach(r => {
+    const p = (DATA?.prospects || []).find(x => x.brand_id === r.brand_id) || { brand_id: r.brand_id, brand_name: r.brand_name };
+    if (dncHit(p)) return;
+    const st = oxStatus(r);
+    if (st === 'replied') { items.push({ p, kind: 'Outbound', what: 'Answer their reply', why: 'Replied to the outbound flow', due: null, left: 0 }); return; }
+    const nx = oxNext(r); if (!nx) return;
+    items.push({ p, kind: 'Outbound', what: nx.label, why: oxStepText(r), due: nx.at, left: dayDiff(nx.at, today) });
+  });
+  return items.sort((a, b) => a.left - b.left || String(a.p.brand_name).localeCompare(b.p.brand_name));
+}
+function renderToday() {
+  const box = $('td-body'); if (!box) return;
+  const all = todayItems();
+  const groups = [['Overdue', all.filter(x => x.left < 0)], ['Due today', all.filter(x => x.left === 0)], ['Coming up this week', all.filter(x => x.left > 0 && x.left <= 7)]];
+  const nb = all.filter(x => x.left <= 0).length;
+  if ($('nb-today')) $('nb-today').textContent = nb;
+  const row = x => {
+    const id = esc(x.p.brand_id), due = x.due ? `<span class="pill ${x.left < 0 ? 'st-bad' : x.left === 0 ? 'st-warn' : 'st-na'}">${x.left < 0 ? `Overdue ${-x.left} day${x.left === -1 ? '' : 's'}` : x.left === 0 ? 'Today' : shortDay(x.due)}</span>` : '<span class="pill st-warn">Now</span>';
+    const em = String(x.p.contact_email || '').trim();
+    return `<div class="td-row"><div class="brand-cell">${brandMark(x.p.brand_name, x.p.logo_url)}<div><button class="brand-link brand-name" onclick="openBrand('${id}','today')">${esc(x.p.brand_name)}</button><div class="small muted">${esc(x.p.contact_name || '')}${em ? ` · ${esc(em)}` : ''}</div></div></div>
+      <div><span class="chip">${esc(x.kind)}</span></div>
+      <div><b class="td-what">${esc(x.what)}</b><div class="small muted">${esc(x.why)}</div></div>
+      <div>${due}</div>
+      <div class="td-act">${x.tpl ? `<button class="btn btn-ghost btn-sm" onclick="copyReTpl('${x.tpl}','${id}')">Copy email</button>` : ''}<button class="btn btn-primary btn-sm" onclick="openBrand('${id}','today')">Open</button></div></div>`;
+  };
+  box.innerHTML = groups.map(([h, list]) => `<div class="card td-card"><div class="td-hd"><h3>${h}</h3><span class="muted small">${list.length}</span></div>
+    ${list.length ? list.map(row).join('') : `<div class="small muted" style="padding:6px 0 4px">${h === 'Overdue' ? 'Nothing overdue.' : h === 'Due today' ? 'Nothing else due today.' : 'Nothing scheduled.'}</div>`}</div>`).join('')
+    + ((DATA?.dnc || []).length ? `<div class="small muted" style="margin-top:12px">Left off: ${DATA.dnc.length} ${DATA.dnc.length === 1 ? 'entry' : 'entries'} on the do-not-contact list.</div>` : '');
 }
 
 const startPage = location.hash.slice(1);
