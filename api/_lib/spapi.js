@@ -313,4 +313,14 @@ export async function getSellerNames(sellerIds) {
   return names;
 }
 
+/** Raw catalog record for a few ASINs, for checking a scan finding by hand (api/asin-lookup.js). */
+export async function getCatalogRaw(asins) {
+  const qs = new URLSearchParams({
+    identifiers: asins.slice(0, 20).join(','), identifiersType: 'ASIN', marketplaceIds: MARKETPLACE_ID,
+    includedData: 'summaries,attributes,identifiers,images,salesRanks', pageSize: '20',
+  });
+  const data = await sp(`/catalog/2022-04-01/items?${qs}`);
+  return data.items || [];
+}
+
 export { cleanGtin };
