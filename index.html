@@ -768,6 +768,8 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
 .ox-dots i.li.done{background:var(--slate);}
 .ox-dots i.next{background:none;box-shadow:inset 0 0 0 1.5px var(--navy);}
 .ox-dots i.stop{background:var(--border);}
+.ib-next{font-size:12px;color:var(--navy);margin-top:5px;line-height:1.6;}
+.ib-next .k{color:var(--muted);}
 .ox-step{font-size:11px;color:var(--muted);margin-top:4px;white-space:nowrap;}
 .ox-sample{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--warn);background:rgba(200,125,47,.12);border-radius:8px;padding:1px 6px;margin-left:6px;vertical-align:middle;}
 .ox-out{font-size:11px;border:1px solid var(--border);border-radius:var(--radius-sm);padding:3px 6px;background:var(--white);color:var(--navy);margin-top:6px;}
@@ -4290,7 +4292,7 @@ function ibDueCell(p) {
   const txt = d.overdue ? `Overdue ${-d.left} day${d.left === -1 ? '' : 's'}` : d.left === 0 ? 'Due today' : `Due ${shortDay(d.due)}`;
   return `<span class="pill ${cls}">${txt}</span>`;
 }
-function ibStatusCell(p) { return ibStepCell(p) + emailLine(p); }
+function ibStatusCell(p) { return ibStepCell(p); }
 function ibStepCell(p) {
   const step = p.inbound_step || '';
   if (IB_SCAN.includes(step)) {
@@ -4340,6 +4342,66 @@ function emailCard(p) {
   return `<div class="dw-card"><h3>Emails <span class="r">${e.sent} sent · ${e.received} received</span></h3>${emailLine(p)}<div style="margin-top:8px">${rows}</div></div>`;
 }
 
+/* Where an inbound lead is in the reply flow (Inbound Flow › Once they reply). Touches come from the email log;
+   the call, proposal and outcome are set by hand. */
+const IB_FLOW = [['reply', 'First reply'], ['touch2', 'Follow-up'], ['touch3', 'Touch 3'], ['replied', 'They replied'], ['call', 'Call'], ['proposal', 'Proposal'], ['won', 'Partner']];
+const IB_STAGES = { call_booked: 'Call booked', call_held: 'Call held', proposal_sent: 'Proposal sent', won: 'Partner', not_now: 'Not now', lost: 'Closed out' };
+function ibFlow(p) {
+  const msgs = [...(p.email?.recent || [])].sort((a, b) => String(a.sent_at).localeCompare(String(b.sent_at)));
+  const firstIn = msgs.find(m => m.direction !== 'Sent');
+  const sends = msgs.filter(m => m.direction === 'Sent' && (!firstIn || m.sent_at < firstIn.sent_at));
+  const n = Math.min(sends.length, 3), st = p.reply_stage || '', last = sends[sends.length - 1];
+  const done = new Set(), skip = new Set();
+  if (n >= 1) done.add('reply'); if (n >= 2) done.add('touch2'); if (n >= 3) done.add('touch3');
+  if (firstIn) { done.add('replied'); if (n < 2) skip.add('touch2'); if (n < 3) skip.add('touch3'); }
+  if (['call_held', 'proposal_sent', 'won'].includes(st)) done.add('call');
+  if (['proposal_sent', 'won'].includes(st)) done.add('proposal');
+  if (st === 'won') done.add('won');
+  const bday = (d, k) => addBizDays(parseDate(d), k);
+  let text, next = '', due = null, tone = 'st-na', nextId = '';
+  if (st === 'won') { text = 'Partner'; tone = 'st-ok'; }
+  else if (st === 'not_now') { text = 'Not now · quarterly nurture'; }
+  else if (st === 'lost') { text = 'Closed out'; }
+  else if (st === 'proposal_sent') { text = `Proposal sent ${shortDay(parseDate(p.reply_stage_at))}`; next = 'Follow up on the proposal'; due = bday(p.reply_stage_at, 3); nextId = 'won'; }
+  else if (st === 'call_held') { text = `Call held ${shortDay(parseDate(p.reply_stage_at))}`; next = 'Recap + proposal'; due = bday(p.reply_stage_at, 1); nextId = 'proposal'; }
+  else if (st === 'call_booked') { text = 'Call booked'; next = 'Hold the call'; nextId = 'call'; }
+  else if (firstIn) { text = `Replied ${shortDay(parseDate(firstIn.sent_at))}: needs you`; tone = 'st-warn'; next = 'Answer and book the call'; due = bday(firstIn.sent_at, 1); nextId = 'call'; }
+  else if (!n) { text = 'Form in, no reply sent yet'; next = 'First reply'; due = bday(p.inbound_at, 1); nextId = 'reply'; }
+  else {
+    const days = dayDiff(new Date(), parseDate(last.sent_at));
+    const label = n === 1 ? 'First reply' : n === 2 ? 'Follow-up' : 'Touch 3';
+    text = `${label} sent ${shortDay(parseDate(last.sent_at))} · no reply${days ? ` in ${days} day${days === 1 ? '' : 's'}` : ' yet'}`;
+    if (n === 1) { next = 'Follow-up'; due = bday(last.sent_at, 3); nextId = 'touch2'; }
+    else if (n === 2) { next = 'Touch 3'; due = bday(last.sent_at, 5); nextId = 'touch3'; }
+    else { next = 'No reply after 3 touches: quarterly nurture'; }
+  }
+  const left = due ? dayDiff(due, new Date()) : null;
+  return { done, skip, text, next, due, left, overdue: left !== null && left < 0, tone, nextId, stopped: ['not_now', 'lost'].includes(st) };
+}
+function ibProgressCell(p) {
+  const f = ibFlow(p), id = esc(p.brand_id);
+  const dots = `<div class="ox-dots">${IB_FLOW.map(([k, l]) => `<i title="${l}" class="${f.done.has(k) ? 'done' : f.skip.has(k) ? 'stop' : f.nextId === k ? 'next' : f.stopped ? 'stop' : ''}"></i>`).join('')}</div>`;
+  const sel = `<select class="ox-out" onchange="ibSetStage('${id}',this.value)"><option value="">${p.reply_stage ? 'Clear stage' : 'Set stage…'}</option>${Object.entries(IB_STAGES).map(([k, l]) => `<option value="${k}"${p.reply_stage === k ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
+  const nxt = f.next ? `<div class="ib-next"><span class="k">Next:</span> ${esc(f.next)}${f.due ? ` <span class="pill ${f.overdue ? 'st-bad' : f.left === 0 ? 'st-warn' : 'st-na'}">${f.overdue ? `Overdue ${-f.left} day${f.left === -1 ? '' : 's'}` : f.left === 0 ? 'Due today' : `Due ${shortDay(f.due)}`}</span>` : ''}</div>` : '';
+  return `${dots}<div class="ox-step">${f.tone === 'st-na' ? esc(f.text) : `<span class="pill ${f.tone}">${esc(f.text)}</span>`}</div>${nxt}<div style="margin-top:6px">${sel}</div>`;
+}
+function ibNextCell(p) {
+  const f = ibFlow(p);
+  if (!f.next) return '<span class="muted">—</span>';
+  if (!f.due) return `<div class="small">${esc(f.next)}</div>`;
+  const cls = f.overdue ? 'st-bad' : f.left === 0 ? 'st-warn' : 'st-na';
+  const when = f.overdue ? `Overdue ${-f.left} day${f.left === -1 ? '' : 's'}` : f.left === 0 ? 'Due today' : `Due ${shortDay(f.due)}`;
+  return `<div class="small" style="margin-bottom:4px">${esc(f.next)}</div><span class="pill ${cls}">${when}</span>`;
+}
+async function ibSetStage(id, stage) {
+  const p = DATA.prospects.find(x => x.brand_id === id); if (!p) return;
+  try {
+    const r = await ibPost(id, 'stage', { stage });
+    Object.assign(p, { reply_stage: r.reply_stage, reply_stage_at: r.reply_stage_at });
+    renderAll(); toast(stage ? `${p.brand_name}: ${IB_STAGES[stage]}` : 'Stage cleared');
+  } catch (e) { if (e.message !== 'unauthorized') toast(e.message, true); renderAll(); }
+}
+
 function setIbSeg(k) { UI.ibSeg = k; renderInbound(); }
 function renderInbound() {
   if (!$('inbound-table')) return;
@@ -4347,11 +4409,11 @@ function renderInbound() {
   const weekAgo = Date.now() - 7 * 86400000;
   const counts = { needs: 0, scanning: 0, followup: 0 };
   leads.forEach(p => counts[ibGroup(p)]++);
-  const overdue = leads.filter(p => ibDue(p)?.overdue).length;
+  const overdue = leads.filter(p => ibFlow(p).overdue).length;
   $('inbound-kpis').innerHTML = `
     <div class="kpi-card"><div class="kpi-label">New this week</div><div class="kpi-value">${leads.filter(p => parseDate(p.inbound_at) > weekAgo).length}</div><div class="kpi-sub">${leads.length} inbound leads in total</div></div>
     <div class="kpi-card"><div class="kpi-label">Needs you</div><div class="kpi-value">${counts.needs}</div><div class="kpi-sub">${leads.filter(p => p.inbound_step === 'review').length} audits ready to review</div></div>
-    <div class="kpi-card"><div class="kpi-label">Overdue</div><div class="kpi-value"${overdue ? ' style="color:var(--danger)"' : ''}>${overdue}</div><div class="kpi-sub">Audit not sent within ${IB_DUE_BIZ_DAYS} business days</div></div>
+    <div class="kpi-card"><div class="kpi-label">Overdue</div><div class="kpi-value"${overdue ? ' style="color:var(--danger)"' : ''}>${overdue}</div><div class="kpi-sub">Next touch is past due</div></div>
     <div class="kpi-card"><div class="kpi-label">In follow-up</div><div class="kpi-value">${counts.followup}</div><div class="kpi-sub">${counts.scanning} still scanning</div></div>`;
 
   const seg = UI.ibSeg || '';
@@ -4365,7 +4427,7 @@ function renderInbound() {
     $('inbound-table').innerHTML = `<div class="empty"><strong>${leads.length ? 'Nothing here' : 'No inbound leads yet'}</strong>${leads.length ? 'Try another filter.' : 'When someone fills out a form on medaltus.com, their brand shows up here and the scan starts on its own.'}</div>`;
   } else {
     $('inbound-table').innerHTML = `<table class="data-table plain"><thead><tr>
-        <th>Brand</th><th>Contact</th><th>Submitted</th><th>Source</th><th>Status</th><th>Audit due</th><th>Their answers</th><th></th>
+        <th>Brand</th><th>Contact</th><th>Submitted</th><th>Source</th><th>Scan</th><th>Progress</th><th>Their answers</th><th></th>
       </tr></thead><tbody>${rows.map(p => {
         const a = ibAnswers(p);
         const got = [p.hero_products && 'Top products', p.amazon_seller_id && 'Seller ID', a.channels && 'Channels', p.est_revenue].filter(Boolean);
@@ -4376,7 +4438,7 @@ function renderInbound() {
         <td><span class="nowrap">${relTime(p.inbound_at)}</span><div class="ib-msg">${esc(ibShortPage(p.form_message))}</div></td>
         <td>${ibSourceCell(email)}</td>
         <td>${ibStatusCell(p)}</td>
-        <td class="nowrap">${ibDueCell(p)}</td>
+        <td style="min-width:230px">${ibProgressCell(p)}</td>
         <td>${got.length ? got.map(g => `<span class="chip">${esc(g)}</span>`).join('') : '<span class="muted small">None yet</span>'}</td>
         <td><div class="ib-actions">${ibActions(p)}</div></td>
       </tr>`; }).join('')}</tbody></table>`;

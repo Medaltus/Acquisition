@@ -19,12 +19,13 @@ const PROSPECT_FIELDS = [
   'scan_status', 'scan_completed_at', 'audit_status', 'role_emails', 'warm_intros', 'contacts_checked_at', 'hubspot_company_id',
   // Inbound (website form)
   'form_message', 'hero_products', 'est_revenue', 'inbound_at', 'inbound_step', 'inbound_updated', 'inbound_note',
-  'inbound_answers', 'audit_sent_at', 'audit_due', 'followup_case',
+  'inbound_answers', 'audit_sent_at', 'audit_due', 'followup_case', 'reply_stage', 'reply_stage_at',
   // Prospect grade inputs
   'biz_street', 'biz_city', 'biz_state', 'biz_postal', 'biz_country', 'address_source',
   'rev_published_low', 'rev_published_high', 'rev_published_source', 'monthly_visits', 'visits_source',
   'avg_price', 'rev_traffic_annual', 'walmart_presence', 'target_presence', 'tiktok_shop_presence',
   'grade_checked_at', 'grade_notes', 'rev_amazon_30d', 'rev_dtc_monthly',
+  'ships_to', 'us_trademark', 'us_trademark_detail',
 ];
 const INBOUND_UNMATCHED_DAYS = 30;
 const HIDDEN = [STATUS.DUPLICATE];

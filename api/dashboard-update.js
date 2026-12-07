@@ -50,6 +50,14 @@ async function inboundAction(req, body, brands, b) {
     return { ok: true, sellerChanged, sellerIds: ids, sellerFound: found.length > 0, scanned: Boolean(b.audit_status) };
   }
 
+  if (body.action === 'stage') {
+    const STAGES = ['', 'call_booked', 'call_held', 'proposal_sent', 'won', 'not_now', 'lost'];
+    const stage = String(body.stage || '');
+    if (!STAGES.includes(stage)) return { status: 400, error: 'Unknown stage' };
+    await updateRows(TABS.BRANDS, brands.headers, [{ row: b._row, data: { reply_stage: stage, reply_stage_at: stage ? stamp : '' } }]);
+    return { ok: true, reply_stage: stage, reply_stage_at: stage ? stamp : '' };
+  }
+
   if (body.action === 'rescan') {
     const from = RESCAN_FROM.includes(body.from) ? body.from : 'audit_amazon';
     await updateRows(TABS.BRANDS, brands.headers, [{ row: b._row, data: {
