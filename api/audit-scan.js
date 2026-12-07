@@ -316,7 +316,7 @@ Example products: ${ctx.productNames.slice(0, 6).join('; ')}
 ${answersOf(b).channels ? `The brand says it sells on: ${answersOf(b).channels}. Check each one; don't assume it's accurate or current.\n` : ''}
 Find, for this brand in the United States:
 1. Walmart.com: are its products listed? Is the seller the brand itself or a third party? Note anything off (wrong price, wrong image).
-2. Target+ (Target's marketplace) or Target.com: is it listed? By whom?
+2. Target.com: are its products listed? Target+ is Target's marketplace, and Target+ items are sold on Target.com itself (marked as sold by a Target Plus partner), so there is one place to check. Say who sells it: Target itself, the brand as a Target Plus partner, or another Target Plus partner. In the detail, say "Target.com" and never "Target.com or Target Plus" as if they were two places.
 3. TikTok Shop: does the brand have its own TikTok Shop? Do creators post about its products?
 4. Current follower counts for its TikTok and Instagram accounts.
 

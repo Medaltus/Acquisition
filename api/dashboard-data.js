@@ -56,8 +56,13 @@ export default async function handler(req, res) {
       ...sentMail.rows.map(e => ({ ...e, direction: 'Sent' })),
       ...replyMail.rows.map(e => ({ ...e, direction: 'Received', sent_at: e.received_at })),
     ];
+    // A send that was resent within a day with the same subject to a different address (a mistyped address that bounced)
+    // is dropped, so only the email that arrived shows and counts.
+    const subj = s => String(s || '').replace(/^(re|fwd?):\s*/i, '').trim().toLowerCase();
+    const resent = e => e.direction === 'Sent' && sentMail.rows.some(o => o !== e && o.brand_id === e.brand_id && subj(o.subject) === subj(e.subject)
+      && String(o.to).toLowerCase() !== String(e.to).toLowerCase() && Date.parse(o.sent_at) > Date.parse(e.sent_at) && Date.parse(o.sent_at) - Date.parse(e.sent_at) < 86400000);
     for (const e of emails.sort((a, b) => String(a.sent_at).localeCompare(String(b.sent_at)))) {
-      if (!e.brand_id) continue;
+      if (!e.brand_id || resent(e)) continue;
       const x = (emailsBy[e.brand_id] ||= { sent: 0, received: 0, last_sent_at: '', last_reply_at: '', last_direction: '', recent: [] });
       if (e.direction === 'Sent') { x.sent++; x.last_sent_at = e.sent_at; } else { x.received++; x.last_reply_at = e.sent_at; }
       x.last_direction = e.direction;
