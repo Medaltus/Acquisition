@@ -16,6 +16,7 @@ export default async function handler(req, res) {
     const existing = await listTabs();
 
     for (const tab of Object.values(TABS)) {
+      if (!HEADERS[tab]) continue;            // tabs kept in other sheets (e.g. the email log's Sent and Replies)
       if (!existing.includes(tab)) { await addTab(tab); report.push(`Created tab "${tab}"`); }
       const { headers } = await readTab(tab);
       const missing = HEADERS[tab].filter(h => !headers.includes(h));
