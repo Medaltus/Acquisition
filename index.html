@@ -501,7 +501,7 @@ textarea.input{resize:vertical;min-height:64px;line-height:1.5;}
 .rp-trig span{padding:6px 10px;border:1px dashed var(--border);border-radius:var(--radius-sm);background:var(--bg);}
 .rp-start{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0 14px;font-size:12px;color:var(--muted);}
 .rp-start .chip{font-size:11.5px;padding:4px 10px;background:rgba(60,110,200,.10);color:#2f5fae;}
-.rp-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;position:relative;}
+.rp-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;position:relative;}
 .rp-step{border:1px solid var(--border);border-radius:var(--radius);padding:14px 14px 16px;background:var(--white);position:relative;font-size:12.5px;}
 .rp-step:not(:last-child)::after{content:'→';position:absolute;right:-13px;top:22px;color:var(--slate);font-size:14px;}
 .rp-step .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-family:var(--font-bold);font-size:12px;}
@@ -511,6 +511,19 @@ textarea.input{resize:vertical;min-height:64px;line-height:1.5;}
 .rp-step dd{margin:2px 0 0;line-height:1.5;}
 .rp-step.hi{border-color:var(--green-ink);background:var(--green-dim);}
 .rp-step.hi .n{background:var(--green-ink);}
+.rp-learn{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin-top:18px;}
+.rp-lessons{list-style:none;margin:8px 0 0;padding:0;font-size:12.5px;}
+.rp-lessons li{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--border2);}
+.rp-lessons li:first-child{border-top:none;}
+.rp-lessons .d{font-size:11px;color:var(--muted);}
+.rp-lessons .d b{display:block;color:var(--navy);font-family:var(--font-bold);font-size:11px;}
+.rp-lessons .r{margin-top:3px;color:var(--green-ink);font-family:var(--font-bold);font-size:12px;}
+.rp-str-seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px;}
+.rp-str-seg button{border:1px solid var(--border);background:var(--white);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;color:var(--navy);}
+.rp-str-seg button.on{background:var(--navy);color:#fff;border-color:var(--navy);}
+.rp-str ul{margin:0;padding-left:18px;font-size:12.5px;line-height:1.55;}
+.rp-str .src{font-size:11px;color:var(--muted);margin-top:8px;}
+@media (max-width:1100px){.rp-steps{grid-template-columns:repeat(3,minmax(0,1fr));}.rp-learn{grid-template-columns:1fr;}}
 .rp-low{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;margin-top:16px;}
 .rp-box{border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;}
 .rp-box h4{font-family:var(--font-header);font-size:15px;font-weight:500;margin:0 0 2px;}
@@ -1218,14 +1231,28 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
       </div>
       <div class="rp-start">They asked for:
         <span class="chip">3PL fulfillment</span><span class="chip">Amazon</span><span class="chip">Walmart</span><span class="chip">TikTok Shop</span><span class="chip">Target+</span><span class="chip">Shopify / DTC</span><span class="chip">Growth marketing / not sure</span>
-        <span>· their service drives steps 1–4; the ladder starts at the first channel they're missing.</span>
+        <span>· their service drives steps 1–5; the ladder starts at the first channel they're missing.</span>
       </div>
       <div class="rp-steps">
-        <div class="rp-step"><span class="n">1</span><h3>Answer their ask</h3><div class="t">Day 0–1 after the reply</div><dl><dt>Send</dt><dd>A reply about the service they picked. Marketplace leads: their growth and gap analysis. 3PL leads: a short reply with questions and a call link (3PL analysis in progress).</dd><dt>Goal</dt><dd>Prove we listened; book a call.</dd></dl></div>
-        <div class="rp-step"><span class="n">2</span><h3>Discovery call</h3><div class="t">30 minutes · agenda below</div><dl><dt>Send</dt><dd>Pre-call email with the agenda.</dd><dt>Goal</dt><dd>Qualify them and learn what success means to them.</dd></dl></div>
-        <div class="rp-step"><span class="n">3</span><h3>Recap + proposal</h3><div class="t">Within 24 hours of the call</div><dl><dt>Send</dt><dd>Recap and a proposal for their first service, plus one line: “we noticed you're not on Amazon / Walmart.”</dd><dt>Goal</dt><dd>Win the first service; plant the gap.</dd></dl></div>
-        <div class="rp-step"><span class="n">4</span><h3>Onboard + first win</h3><div class="t">First 30–60 days</div><dl><dt>Send</dt><dd>Kickoff, setup checklist, early results report.</dd><dt>Goal</dt><dd>Deliver on what they asked for and earn trust.</dd></dl></div>
-        <div class="rp-step hi"><span class="n">5</span><h3>Open the next channel</h3><div class="t">Once the first service is working</div><dl><dt>Send</dt><dd>A growth and gap analysis for the next channel on the ladder.</dd><dt>Goal</dt><dd>Add one channel at a time, in order.</dd></dl></div>
+        <div class="rp-step"><span class="n">1</span><h3>Answer their ask</h3><div class="t">Same day as the form</div><dl><dt>Send</dt><dd>A short reply about the service they picked: thank them, a call link, 4–6 easy questions. Anything we noticed goes in as a question, never a conclusion.</dd><dt>Goal</dt><dd>Prove we listened; book a call.</dd></dl></div>
+        <div class="rp-step"><span class="n">2</span><h3>Follow up</h3><div class="t">2–3 business days, no reply</div><dl><dt>Send</dt><dd>What we do for their service, from our own service page (strengths below). End by asking how it runs for them today. Offer call times in their time zone.</dd><dt>Goal</dt><dd>Give them a reason to reply.</dd></dl></div>
+        <div class="rp-step"><span class="n">3</span><h3>Discovery call</h3><div class="t">30 minutes · agenda below</div><dl><dt>Send</dt><dd>Pre-call email with the agenda.</dd><dt>Goal</dt><dd>Qualify them and learn what success means to them.</dd></dl></div>
+        <div class="rp-step"><span class="n">4</span><h3>Recap + proposal</h3><div class="t">Within 24 hours of the call</div><dl><dt>Send</dt><dd>A short recap: what they told us, 2–3 things we'd fix first, the model we suggest. No projections.</dd><dt>Goal</dt><dd>Win the first service.</dd></dl></div>
+        <div class="rp-step"><span class="n">5</span><h3>Onboard + first win</h3><div class="t">First 30–60 days</div><dl><dt>Send</dt><dd>Kickoff, setup checklist, early results report.</dd><dt>Goal</dt><dd>Deliver on what they asked for and earn trust.</dd></dl></div>
+        <div class="rp-step hi"><span class="n">6</span><h3>Open the next channel</h3><div class="t">Once the first service is working</div><dl><dt>Send</dt><dd>A short note on the next channel on the ladder. The growth and gap analysis joins here once it's approved.</dd><dt>Goal</dt><dd>Add one channel at a time, in order.</dd></dl></div>
+      </div>
+      <div class="rp-learn">
+        <div class="rp-box">
+          <h4>What we've learned</h4>
+          <div class="sub">From real leads. Every new email is checked against these.</div>
+          <ul class="rp-lessons" id="rp-lessons"></ul>
+        </div>
+        <div class="rp-box rp-str">
+          <h4>Our strengths, by service (step 2)</h4>
+          <div class="sub">Every line matches our own service page, so it's always safe to send.</div>
+          <div class="rp-str-seg" id="rp-str-seg"></div>
+          <div id="rp-str"></div>
+        </div>
       </div>
       <div class="rp-low">
         <div class="rp-box">
@@ -1235,17 +1262,17 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
             <li><span class="m">3 min</span><span><b>Intros + why they reached out.</b> Restate the service they asked about, in their words.</span></li>
             <li><span class="m">7 min</span><span><b>Their brand today.</b> Best sellers, price points, channels, monthly volume, who runs ops and fulfillment now.</span></li>
             <li><span class="m">5 min</span><span><b>Their goals.</b> 12-month revenue goal, what isn't working, what a win looks like.</span></li>
-            <li><span class="m">8 min</span><span><b>What we found.</b> Their service first, then the channels they're missing. Walk through the growth and gap analysis if they have it, or the call deck.</span></li>
+            <li><span class="m">8 min</span><span><b>What we noticed, as questions.</b> Their service first, then the channels they're missing. Ask, don't tell: “We saw RAW115 listings on Amazon that aren't live. What happened there?”</span></li>
             <li><span class="m">4 min</span><span><b>How we partner.</b> $0 retainer; we only earn when they sell.</span></li>
             <li><span class="m">3 min</span><span><b>Next steps.</b> Data we need, who signs off, proposal date.</span></li>
           </ol>
           <div class="rp-leave"><b>Leave the call with:</b> a proposal date on the calendar, the decision maker named, and catalog + inventory data on the way.</div>
         </div>
         <div class="rp-box">
-          <h4>Expansion ladder (step 5)</h4>
+          <h4>Expansion ladder (step 6)</h4>
           <div class="sub">One channel at a time. Skip any they're already on.</div>
           <div class="rp-ladder">
-            <div class="rp-rung"><b class="h">① Amazon first</b><span class="k">Why:</span> biggest audience; builds awareness and a customer base that also lifts DTC.<br><span class="k">Send:</span> their two-year sales projection (from true peers, never category leaders), who lists their products now.<br><span class="k">Goal:</span> launch on Amazon.</div>
+            <div class="rp-rung"><b class="h">① Amazon first</b><span class="k">Why:</span> biggest audience; builds awareness and a customer base that also lifts DTC.<br><span class="k">Send:</span> who lists their products now, as a question. Their two-year projection once the analysis is approved (true peers, never category leaders).<br><span class="k">Goal:</span> launch on Amazon.</div>
             <div class="rp-rung"><b class="h">② Walmart fit check</b><span class="k">Why:</span> Walmart.com is changing to compete with Amazon; less competition means more organic sales and cheaper ads.<br><span class="k">Send:</span> which top competitors already sell there. Luxury? Answer the brand-image worry with data.<br><span class="k">Goal:</span> a clear yes or no.</div>
             <div class="rp-rung opt"><b class="h">③ Target+</b><span class="k">Why:</span> still close to invite-only, never auto-approved. We already sell there, so we can apply for them.<br><span class="k">Send:</span> fit summary and what the application needs. Never promise approval.<br><span class="k">Goal:</span> application in, if they want it.</div>
             <div class="rp-rung opt"><b class="h">④ TikTok Shop</b><span class="k">Why:</span> creator-driven discovery for brands that want it.<br><span class="k">Send:</span> category demand on TikTok and a creator / content plan.<br><span class="k">Goal:</span> launch if it fits the brand.</div>
@@ -2329,11 +2356,40 @@ function flowCost(c) {
 }
 const FLOW_STATUS = { built: 'Built', partial: 'Partly built', planned: 'Planned', hold: 'On hold' };
 
+/* Inbound reply lessons and our own strengths by service (Inbound Flow › Once they reply) */
+const RP_LESSONS = [
+  { d: 'Dec 7', lead: 'MANTLE', what: 'We guessed they ship from Stockholm and pay duty per parcel. Nothing on their site says so, and they may already use a US warehouse.', rule: 'Don’t assume how they operate. Ask how it runs today.' },
+  { d: 'Dec 7', lead: 'MANTLE', what: 'The draft explained the duty-free change as news, over a year after it took effect.', rule: 'Don’t explain what they already live with.' },
+  { d: 'Dec 7', lead: 'MANTLE', what: 'The scan read 40 barcodes on someone else’s listings as MANTLE listings with nobody selling.', rule: 'Check a scan finding by hand before it goes in an email.' },
+  { d: 'Dec 7', lead: 'Raw 115', what: 'They looked foreign because nothing showed on Amazon. They’re in Brooklyn; their 20 listings just have no seller.', rule: 'Confirm location and trademark before deciding the path.' },
+  { d: 'Dec 7', lead: 'Both', what: 'Josh: speak on the merits of our business and let them decide if it’s a better solution.', rule: 'Lead follow-ups with what we do, from our own pages.' },
+  { d: 'Dec 7', lead: 'Both', what: 'Growth and gap analyses still make too many assumptions to send.', rule: 'Keep the analysis internal until it’s approved.' },
+  { d: 'Dec 7', lead: 'MANTLE', what: '“We’ll take it from there” read as vague.', rule: 'Close with a reason to reply (“so we can come to the call prepared”).' },
+];
+const RP_STRENGTHS = {
+  '3PL': { url: 'https://www.medaltus.com/3pl-fulfillment-services', items: ['Climate-controlled storage at 68–72°F so actives stay stable', 'Lot and batch tracking with first-in, first-out rotation for expiry dates', 'Same-day shipping on orders by 1 PM ET, with a 99.9% accuracy target', 'Custom packaging, branded inserts and gift wrap', 'One inventory for the website, retail and wholesale accounts, and marketplaces, with a reporting dashboard'] },
+  'Amazon': { url: 'https://www.medaltus.com/amazon-marketplace-management', items: ['Inventory from demand forecasting to FBA replenishment', 'Listings built to rank and convert, refined on real data', 'Advertising built for efficient growth, not just spend', 'A+ Content and storefronts that match the brand', 'Brand protection: unauthorized sellers, Buy Box and listing control'] },
+  'Walmart': { url: 'https://www.medaltus.com/walmart-marketplace-management', items: ['Walmart Fulfillment Services set up and run for them, for the “Fulfilled by Walmart” badge', 'Listings built for Walmart’s own search, not copied from Amazon', 'Walmart Connect ads built for Walmart’s bidding', 'Content to Walmart’s specs, including Brand Portal enhanced content'] },
+  'TikTok Shop': { url: 'https://www.medaltus.com/tiktok-shop-management', items: ['We handle the shop; they own the brand and the content', 'Inventory planning so a viral moment doesn’t sell them out', 'Shop ads that put spend behind content that’s already working', 'Affiliate program run for them: commissions, creator recruiting, tracking', 'Seller health watched daily'] },
+  'Target+': { url: 'https://www.medaltus.com/target-plus-marketplace-management', items: ['We’re already an active Target Plus partner with brands live today', 'The technical integration Target Plus requires is already built', 'Catalog and listings managed for Target’s search', 'Target Product Ads to reach more Target guests'] },
+  'Shopify / DTC': { url: 'https://www.medaltus.com/shopify-dtc-management', items: ['Store connected to inventory and fulfillment, so nothing oversells', 'Product pages and collections built to convert', 'Paid acquisition on Meta and Google at a sustainable cost', 'Retention: post-purchase flows and loyalty touchpoints'] },
+  'Growth / not sure': { url: 'https://www.medaltus.com/brand-growth-ecommerce-expansion', items: ['One team across marketplaces, DTC and fulfillment, working as one system', 'Expansion one channel at a time, in the order that fits the brand', 'Brand protection and price stability across channels', 'Reporting across every channel in one place'] },
+};
+let RP_STR_ON = '3PL';
+function renderReplyLearn() {
+  if (!$('rp-lessons')) return;
+  $('rp-lessons').innerHTML = RP_LESSONS.map(l => `<li><span class="d"><b>${esc(l.lead)}</b>${esc(l.d)}</span><span>${esc(l.what)}<div class="r">${esc(l.rule)}</div></span></li>`).join('');
+  $('rp-str-seg').innerHTML = Object.keys(RP_STRENGTHS).map(k => `<button class="${k === RP_STR_ON ? 'on' : ''}" onclick="RP_STR_ON='${k.replace(/'/g, "\\'")}';renderReplyLearn()">${esc(k)}</button>`).join('');
+  const st = RP_STRENGTHS[RP_STR_ON];
+  $('rp-str').innerHTML = `<ul>${st.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="src">From <a href="${esc(st.url)}" target="_blank" rel="noopener">${esc(st.url.replace('https://www.', ''))}</a></div>`;
+}
+
 function renderFlow() {
   FL.view = FL.view || 'map';
   $('fl-tabs').innerHTML = [['map', 'Flow map'], ['emails', 'Read the emails'], ['cases', 'Case studies']].map(([v, l]) => `<button class="${FL.view === v ? 'active' : ''}" onclick="setFlowView('${v}')">${l}</button>`).join('');
   $('fl-map-wrap').hidden = FL.view !== 'map';
   $('fl-reply-wrap').hidden = FL.view !== 'map';
+  renderReplyLearn();
   $('fl-all-wrap').hidden = FL.view !== 'emails';
   $('fl-cases-wrap').hidden = FL.view !== 'cases';
   if (FL.view === 'emails') { renderFlowEmails(); return; }
