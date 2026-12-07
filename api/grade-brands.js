@@ -3,10 +3,12 @@
  *
  * Twice an hour, 25 brands a run. Gathers what the prospect grade needs, for brands that have finished the Amazon check
  * (inbound leads first, then brands found at the most retailers):
- *   1. Business address: read from the brand's own footer, contact and policy pages.
+ *   1. Location: the brand's own footer, contact and policy pages; for Shopify stores, the city, state and
+ *      country set in the store's settings (and which countries it ships to) fill any gaps.
  *   2. Revenue: a published revenue estimate if one exists, and monthly website visits, which become
  *      a traffic estimate (visits x 2% x median product price x 12).
  *   3. Whether they already sell on Walmart, Target and TikTok Shop.
+ *   4. US trademark status for the brand name (needed for Amazon Brand Registry and Walmart's Brand Portal).
  * The grade itself is worked out in api/_lib/grade.js whenever the dashboard loads.
  *
  * Manual: /api/grade-brands?key=<CRON_SECRET>&brand_id=<id>   (re-checks that brand even if done)
@@ -64,21 +66,37 @@ Use "" for any part not shown. Only use an address the text says belongs to the 
   return a && (a.street || a.city || a.country) ? a : null;
 }
 
+/** Shopify stores publish their own location and shipping countries at /meta.json. */
+async function shopifyMeta(b) {
+  const origin = new URL(/^https?:\/\//i.test(b.website_url) ? b.website_url : `https://${b.website_url}`).origin;
+  const r = await fetchText(origin + '/meta.json', { timeout: 10000, retries: 1 });
+  if (!r.ok) return null;
+  try {
+    const m = JSON.parse(r.text);
+    return m && (m.country || m.city) ? m : null;
+  } catch { return null; }
+}
+const COUNTRY = { US: 'United States', CA: 'Canada', GB: 'United Kingdom', SE: 'Sweden', AU: 'Australia', FR: 'France', DE: 'Germany', KR: 'South Korea' };
+const titleCase = t => String(t || '').replace(/\b\w/g, c => c.toUpperCase());
+
 async function research(b) {
   const reply = await askClaude({
     model: MODEL,
     useSearch: true,
-    maxSearches: 4,
-    maxTokens: 1500,
+    maxSearches: 5,
+    maxTokens: 1800,
     system: `You research a consumer beauty or wellness brand for a sales team. Respond with ONLY JSON:
 {"published_revenue_low": number|null, "published_revenue_high": number|null, "revenue_source": string, "revenue_url": string,
  "monthly_visits": number|null, "visits_source": string, "visits_url": string,
  "walmart": "yes"|"no"|"unknown", "target": "yes"|"no"|"unknown", "tiktok_shop": "yes"|"no"|"unknown",
- "hq_country": string}
+ "hq_country": string,
+ "us_trademark": "registered"|"pending"|"none found"|"unknown", "us_trademark_detail": string}
 published_revenue_* = annual revenue in US dollars as published by a company-data or ecommerce-data site (e.g. Growjo, ZoomInfo, RocketReach, ECDB, Store Leads) or reported in the press. Low and high are equal for a single figure. null if none found; never guess.
 monthly_visits = monthly visits to the brand's own website from a traffic site (e.g. Similarweb, Semrush). null if none found.
 walmart / target / tiktok_shop = whether the brand's own products are sold on walmart.com, target.com, or a TikTok Shop. "unknown" if you didn't find out.
-hq_country = the country the company is based in, "" if not found.`,
+hq_country = the country the company is based in, "" if not found.
+us_trademark = the brand name's status at the US Patent and Trademark Office (USPTO): "registered", "pending" (filed, not yet registered), "none found" (you searched and found no US filing for this brand), or "unknown". Only count a filing for this brand's own name in its own category, not a similar name owned by someone else.
+us_trademark_detail = serial or registration number, owner and filing date when found; for "none found", a lookalike mark owned by someone else if you saw one; "" otherwise.`,
     prompt: `Brand: ${b.brand_name}\nWebsite: ${b.website_url}${b.category ? `\nCategory: ${b.category}` : ''}`,
   });
   return parseJson(reply) || {};
@@ -124,6 +142,19 @@ export default async function handler(req, res) {
         else notes.push('No address on their site');
       } catch (e) { notes.push(`Address lookup failed: ${e.message}`); }
 
+      if (b.platform === 'Shopify') {
+        try {
+          const m = await shopifyMeta(b);
+          if (m) {
+            if (Array.isArray(m.ships_to_countries)) data.ships_to = m.ships_to_countries.join(', ');
+            if (!data.biz_country) {
+              Object.assign(data, { biz_city: titleCase(m.city), biz_state: m.province || '', biz_country: COUNTRY[m.country] || m.country || '',
+                address_source: 'Shopify store settings (city only)' });
+            }
+          }
+        } catch (e) { notes.push(`Store settings lookup failed: ${e.message}`); }
+      }
+
       try {
         const r = await research(b);
         Object.assign(data, {
@@ -133,6 +164,8 @@ export default async function handler(req, res) {
           walmart_presence: /links to walmart/i.test(b.signals) ? 'yes' : yn(r.walmart),
           target_presence: /links to target/i.test(b.signals) ? 'yes' : yn(r.target),
           tiktok_shop_presence: yn(r.tiktok_shop),
+          us_trademark: ['registered', 'pending', 'none found'].includes(r.us_trademark) ? r.us_trademark : '',
+          us_trademark_detail: String(r.us_trademark_detail || '').slice(0, 300),
         });
         if (!data.biz_country && r.hq_country) { data.biz_country = r.hq_country; data.address_source = 'Web research (country only)'; }
         const price = median(prices[b.brand_id] || []);

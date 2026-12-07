@@ -72,6 +72,8 @@ export const HEADERS = {
     'rev_published_low', 'rev_published_high', 'rev_published_source', 'monthly_visits', 'visits_source',
     'avg_price', 'rev_traffic_annual', 'walmart_presence', 'target_presence', 'tiktok_shop_presence',
     'grade_checked_at', 'grade_notes',
+    // Where they're set up to sell (Shopify store settings) and US trademark status (grade-brands.js)
+    'ships_to', 'us_trademark', 'us_trademark_detail',
     // Manual review (dashboard): Helium 10 Xray Amazon 30-day revenue, website monthly revenue estimate
     'rev_amazon_30d', 'rev_dtc_monthly',
   ],

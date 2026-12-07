@@ -2905,7 +2905,10 @@ function drawerOverview(p) {
       <dt>Manual review</dt><dd>${manual || '<span class="muted">Not added yet</span>'}</dd></dl></div>
     <div class="dw-card"><h3>Business address ${p.biz_street ? `<span class="r"><button class="btn-link" onclick="copyAddress('${id}')">Copy for a mailer</button></span>` : ''}</h3>
       ${addr ? `<div style="white-space:pre-line;font-size:13px;line-height:1.55">${esc(addr)}</div><div class="small muted" style="margin-top:6px">${asrc ? `From <a href="${esc(asrc)}" target="_blank" rel="noopener">${esc(domainOf(asrc))}</a>` : esc(p.address_source)}</div>`
-        : `<div class="small muted">${p.grade_checked_at ? 'Not listed on their website.' : 'Looked up when the brand is graded.'}</div>`}</div></div>`;
+        : `<div class="small muted">${p.grade_checked_at ? 'Not listed on their website.' : 'Looked up when the brand is graded.'}</div>`}
+      <dl class="kv" style="margin-top:10px">
+        <dt>Ships to</dt><dd>${esc(p.ships_to) || '<span class="muted">Not checked</span>'}</dd>
+        <dt>US trademark</dt><dd>${tmCell(p)}</dd></dl></div></div>`;
   const amazon = `<div class="dw-card"><h3>Amazon details</h3><dl class="kv">
       <dt>Status</dt><dd>${amazonCell(p)}</dd>
       <dt>Listed as</dt><dd>${esc(p.amazon_brand_name) || esc(p.brand_name)}</dd>
@@ -3004,6 +3007,12 @@ function bbSellerCell(v) {
 }
 const fmtUsd = n => { n = Number(n); if (!Number.isFinite(n)) return ''; return n >= 1e6 ? '$' + (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? '$' + Math.round(n / 1e3) + 'K' : '$' + Math.round(n); };
 const presence = v => v === 'yes' ? 'Yes' : v === 'no' ? 'No' : 'Not found';
+function tmCell(p) {
+  const st = p.us_trademark;
+  if (!st) return `<span class="muted">${p.grade_checked_at ? 'Not checked yet' : 'Checked when graded'}</span>`;
+  const cls = st === 'registered' ? 'st-ok' : st === 'pending' ? 'st-warn' : 'st-bad';
+  return `<span class="pill ${cls}">${esc(st === 'none found' ? 'None found' : st[0].toUpperCase() + st.slice(1))}</span>${p.us_trademark_detail ? `<div class="small muted" style="margin-top:4px">${esc(p.us_trademark_detail)}</div>` : ''}`;
+}
 function addressText(p) {
   const line2 = [p.biz_city, [p.biz_state, p.biz_postal].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   return [p.biz_street, line2, p.biz_country].filter(Boolean).join('\n');
