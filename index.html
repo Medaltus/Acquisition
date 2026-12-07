@@ -1354,6 +1354,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
     </div>
     <div class="ip-filters" id="ip-filters"></div>
     <div class="ip-grid" id="ip-todos"></div>
+    <div class="ip-rule" style="background:var(--white);border:1px solid var(--border);border-left:4px solid var(--green, #24E9A3);border-radius:0;padding:12px 16px;margin:0 0 18px;font-size:13px;line-height:1.5"><b>Rule for every email:</b> <span id="ip-rule"></span></div>
     <h2 class="ip-h2">How the analysis changes by what they asked for</h2>
     <div class="page-sub" style="margin:-6px 0 12px">Same two pages every time. The form page they filled in decides what the scan looks for, the headline, what page 2 talks about and how we close. The headline is always the biggest gap, never the projection unless we choose it.</div>
     <div class="ip-var" id="ip-variants"></div>
@@ -1655,6 +1656,8 @@ const IP_FILES = () => [
 ].filter(f => f.u);
 
 /* How the growth and gap analysis changes by the form page they filled in. Same two pages, different story. */
+/* Standing rule for every prospect email and analysis (Jaclyn + Josh, Dec 7) */
+const IP_RULE = 'Don’t assume. Say what Medaltus does with confidence (it matches medaltus.com). Say only what the brand told us or what’s plainly public about them; anything else we found becomes a question. No growth and gap analysis goes out until the process is approved.';
 const IP_VARIANTS = [
   { svc: '3PL fulfillment', ex: '/mockups/mantle-3pl-gap-analysis.html',
     title: 'Getting product to their customers faster',
@@ -1786,6 +1789,7 @@ function renderProgress() {
     return `<div class="ip-card"><h3>${esc(x.t)}</h3><p>${esc(x.d)}</p><div class="meta"><span class="ip-tag ${c}">${l}</span><span class="ip-area">${esc(x.area)}</span></div></div>`;
   }).join('');
   renderQuestions();
+  $('ip-rule').textContent = IP_RULE;
   $('ip-variants').innerHTML = IP_VARIANTS.map(v => `<div class="ip-v"><div class="svc">${esc(v.svc)}</div><h3>${esc(v.title)}</h3><dl>
     <dt>Headline</dt><dd>${esc(v.head)}</dd><dt>Page 1</dt><dd>${esc(v.p1)}</dd><dt>Page 2</dt><dd>${esc(v.p2)}</dd><dt>Potential</dt><dd>${esc(v.opp)}</dd><dt>Close</dt><dd>${esc(v.close)}</dd>
     <dt>Scan for</dt><dd><ul class="ip-scan">${v.scan.map(x => `<li>${esc(x)}</li>`).join('')}</ul></dd><dt>Skip</dt><dd>${esc(v.skip)}</dd></dl>
