@@ -4351,7 +4351,10 @@ const IB_STAGES = { call_booked: 'Call booked', call_held: 'Call held', proposal
 function ibFlow(p) {
   const msgs = [...(p.email?.recent || [])].sort((a, b) => String(a.sent_at).localeCompare(String(b.sent_at)));
   const firstIn = msgs.find(m => m.direction !== 'Sent');
-  const sends = msgs.filter(m => m.direction === 'Sent' && (!firstIn || m.sent_at < firstIn.sent_at));
+  // A resend of the same email within a day (e.g. after a bounce from a mistyped address) is one touch, not two
+  const subj = m => String(m.subject || '').replace(/^(re|fwd?):\s*/i, '').trim().toLowerCase();
+  const sends = msgs.filter(m => m.direction === 'Sent' && (!firstIn || m.sent_at < firstIn.sent_at))
+    .filter((m, i, arr) => !arr.slice(0, i).some(o => subj(o) === subj(m) && parseDate(m.sent_at) - parseDate(o.sent_at) < 86400000));
   const n = Math.min(sends.length, 3), st = p.reply_stage || '', last = sends[sends.length - 1];
   const done = new Set(), skip = new Set();
   if (n >= 1) done.add('reply'); if (n >= 2) done.add('touch2'); if (n >= 3) done.add('touch3');
