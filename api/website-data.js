@@ -194,8 +194,23 @@ export default async function handler(req, res) {
       weekly: (() => { const w = []; for (let i = 11; i >= 0; i--) { const end = shift(today, -7 * i), startW = shift(end, -6); w.push({ week: startW, spam: allLeads.filter(l => !counted(l) && l.day >= startW && l.day <= end).length, leads: allLeads.filter(l => counted(l) && l.day >= startW && l.day <= end).length }); } return w; })(),
     };
 
+    // Every real lead's visit, by email (newest submission wins), for the Inbound page and the brand page
+    const leadSources = {};
+    for (const l of [...allLeads].sort((a, b) => String(a.submitted_at).localeCompare(String(b.submitted_at)))) {
+      const em = String(l.email || '').trim().toLowerCase();
+      if (!em) continue;
+      leadSources[em] = {
+        submitted_at: l.submitted_at, form: l.form_name || '', group: l.source_group || '', source: l.source || '',
+        campaign: l.campaign ? (campName[String(l.campaign)] || String(l.campaign)) : '', referrer: l.referrer || '',
+        landing: cleanPath(l.landing_page || ''), page: cleanPath(l.page_path || ''), page_history: l.page_history || '',
+        pages_viewed: num(l.pages_viewed), time_on_site_sec: num(l.time_on_site_sec), country: l.country || '',
+        backfilled: /Backfilled/.test(String(l.spam_reasons || '')),
+      };
+    }
+
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json({
+      leadSources,
       generatedAt: new Date().toISOString(), days, start, end, today,
       kpi: {
         leads: leadsIn.length, leadsPrior: leadsPrior.length, spam: spamIn,

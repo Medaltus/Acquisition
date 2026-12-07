@@ -1039,6 +1039,69 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
 .ps-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;margin-bottom:16px}
 .ps-bar .ps-msg{font-size:12px;color:var(--muted)}
 .ps-bar .ps-acts{margin-left:auto;display:flex;gap:6px}
+/* ── Brand page ── */
+.bp-crumb{font-size:12.5px;color:var(--muted);margin-bottom:12px;display:flex;gap:8px;align-items:center}
+.bp-crumb button{background:none;border:none;padding:0;color:var(--slate);font:inherit;cursor:pointer}
+.bp-crumb button:hover{color:var(--navy);text-decoration:underline}
+.bp-hd{display:grid;grid-template-columns:64px 1fr auto;gap:18px;align-items:center;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px 22px}
+.bp-hd .brand-mark{width:64px;height:64px;border-radius:12px;font-size:22px}
+.bp-hd .brand-mark img{width:100%;height:100%;object-fit:contain}
+.bp-hd h1{margin:0;font-family:var(--font-header);font-size:26px;font-weight:500;color:var(--navy)}
+.bp-sub{color:var(--muted);margin-top:4px;display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px}
+.bp-sub a{color:var(--slate)}
+.bp-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.bp-prog{margin-top:14px;display:flex;align-items:center;gap:14px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px 22px;flex-wrap:wrap}
+.bp-steps{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
+.bp-st{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:var(--muted);width:86px;text-align:center}
+.bp-st i{width:78px;height:7px;border-radius:4px;background:var(--border);display:block}
+.bp-st.d i{background:var(--success)}.bp-st.s i{background:repeating-linear-gradient(90deg,var(--border) 0 4px,transparent 4px 7px)}
+.bp-st.n i{background:none;box-shadow:inset 0 0 0 1.5px var(--navy)}.bp-st.n{color:var(--navy);font-family:var(--font-bold)}
+.bp-nx{margin-left:auto;text-align:right;font-size:12.5px;line-height:1.7}
+.bp-nx b{font-family:var(--font-bold);font-weight:500}
+.bp-nx select{margin-left:6px}
+.bp-tabs{display:flex;gap:4px;margin:18px 0 12px;flex-wrap:wrap}
+.bp-tabs button{padding:8px 14px;border-radius:8px;color:var(--slate);font:inherit;font-size:13px;background:none;border:none;cursor:pointer;font-family:var(--font-bold)}
+.bp-tabs button.on{background:var(--navy);color:#fff}
+.bp-tabs .n{opacity:.7;margin-left:4px;font-family:inherit}
+.bp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.bp-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;min-width:0}
+.bp-card h3{margin:0 0 10px;font-family:var(--font-header);font-size:14px;font-weight:500;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.bp-card h3 .r{font-size:11.5px;color:var(--muted);font-family:inherit;font-weight:400}
+.bp-span2{grid-column:span 2}.bp-span3{grid-column:1/-1}
+.bp-dl{display:grid;grid-template-columns:110px 1fr;gap:7px 12px;margin:0;font-size:13px}
+.bp-dl dt{color:var(--muted);font-size:12px}.bp-dl dd{margin:0;line-height:1.45;min-width:0;overflow-wrap:anywhere}
+.bp-ev{font-size:11.5px;color:var(--muted);line-height:1.5}.bp-ev b{color:var(--slate);font-family:var(--font-bold);font-weight:500}
+.bp-sec{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px;font-family:var(--font-bold)}
+.bp-tl{list-style:none;margin:0;padding:0}
+.bp-tl li{display:grid;grid-template-columns:70px 14px 1fr;gap:8px;padding:5px 0;font-size:12.5px}
+.bp-tl .t{color:var(--muted);font-size:11.5px}
+.bp-tl .dot{width:9px;height:9px;border-radius:50%;background:#C9D1E3;margin-top:4px}.bp-tl li.f .dot{background:var(--navy)}
+.bp-ask{background:var(--bg);border-radius:8px;padding:9px 11px;margin-top:6px;font-size:12.5px}
+.bp-ch{display:grid;grid-template-columns:110px 128px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--border2);align-items:center;font-size:12.5px}
+.bp-ch:first-of-type{border-top:none}.bp-ch b{font-family:var(--font-bold);font-weight:500}
+.bp-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.bp-kpi{background:var(--bg);border-radius:10px;padding:10px 12px}.bp-kpi .v{font-family:var(--font-header);font-size:20px}.bp-kpi .l{font-size:11.5px;color:var(--muted)}
+.bp-mail{border-top:1px solid var(--border2);padding:9px 0;font-size:12.5px}.bp-mail:first-of-type{border-top:none}
+.bp-mail .s{font-family:var(--font-bold);font-weight:500}.bp-mail .m{font-size:11.5px;color:var(--muted)}.bp-mail .pv{font-size:12px;color:var(--slate);margin-top:4px}
+.bp-note-f{display:flex;flex-direction:column;gap:6px}
+.bp-note-f textarea{width:100%;min-height:62px;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;font-size:12.5px;resize:vertical;box-sizing:border-box}
+.bp-note-f .row{display:flex;gap:6px;align-items:center}
+.bp-note{border-top:1px solid var(--border2);padding:8px 0;font-size:12.5px}.bp-note:first-of-type{border-top:none}
+.bp-note .m{font-size:11px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.bp-note .tx{white-space:pre-wrap;margin-top:3px;line-height:1.5}
+.bp-find{border-top:1px solid var(--border2);padding:12px 0;display:grid;grid-template-columns:90px 1fr;gap:14px}
+.bp-find:first-of-type{border-top:none}.bp-find .big{font-family:var(--font-header);font-size:20px}
+.bp-find .c{font-family:var(--font-bold);font-size:13px}
+@media (max-width:1100px){.bp-grid{grid-template-columns:1fr 1fr}.bp-span2{grid-column:1/-1}}
+@media (max-width:760px){.bp-grid,.bp-kpis{grid-template-columns:1fr 1fr}.bp-grid>*{grid-column:1/-1}.bp-hd{grid-template-columns:48px 1fr}.bp-acts{grid-column:1/-1;justify-content:flex-start}.bp-nx{margin-left:0;text-align:left}.bp-ch{grid-template-columns:90px 1fr}.bp-ch>span:last-child{grid-column:1/-1}}
+.brand-link{background:none;border:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.brand-link:hover{text-decoration:underline}
+/* Re-engage lane on Inbound Flow */
+.rp-re{margin-top:18px}
+.rp-re-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:10px}
+.rp-re-steps .rp-step:last-child{background:var(--bg)}
+.rp-re-who{font-size:12px;color:var(--muted);margin-top:10px}
+@media (max-width:900px){.rp-re-steps{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -1249,7 +1312,12 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
         <div class="rp-step"><span class="n">3</span><h3>Discovery call</h3><div class="t">30 minutes · agenda below</div><dl><dt>Send</dt><dd>Pre-call email with the agenda.</dd><dt>Goal</dt><dd>Qualify them and learn what success means to them.</dd></dl></div>
         <div class="rp-step"><span class="n">4</span><h3>Recap + proposal</h3><div class="t">Within 24 hours of the call</div><dl><dt>Send</dt><dd>A short recap: what they told us, 2–3 things we'd fix first, the model we suggest. No projections.</dd><dt>Goal</dt><dd>Win the first service.</dd></dl></div>
         <div class="rp-step"><span class="n">5</span><h3>Onboard + first win</h3><div class="t">First 30–60 days</div><dl><dt>Send</dt><dd>Kickoff, setup checklist, early results report.</dd><dt>Goal</dt><dd>Deliver on what they asked for and earn trust.</dd></dl></div>
-        <div class="rp-step hi"><span class="n">6</span><h3>Open the next channel</h3><div class="t">Once the first service is working</div><dl><dt>Send</dt><dd>A short note on the next channel on the ladder. The growth and gap analysis joins here once it's approved.</dd><dt>Goal</dt><dd>Add one channel at a time, in order.</dd></dl></div>
+        <div class="rp-step hi"><span class="n">6</span><h3>Open the next channel</h3><div class="t">Once the first service is working</div><dl><dt>Send</dt><dd>A short note on the next channel on the ladder. The growth and gap analysis joins here once it's approved.</dd><dt>Goal</dt><dd>Suggest the next channel when the timing is right. If they want several at once, we launch them together.</dd></dl></div>
+      </div>
+      <div class="rp-box rp-re">
+        <h4>Re-engage an older lead</h4>
+        <div class="sub">For a lead whose first reply went out weeks after the form, with no answer since. Start fresh in a new thread and never mention the timing. Three touches, then quarterly nurture.</div>
+        <div id="rp-re"></div>
       </div>
       <div class="rp-box rp-tpl">
         <h4>Touch 3 templates (step 2)</h4>
@@ -1285,7 +1353,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
         </div>
         <div class="rp-box">
           <h4>Expansion ladder (step 6)</h4>
-          <div class="sub">One channel at a time. Skip any they're already on.</div>
+          <div class="sub">If they want every channel at once, we launch them together. Otherwise this is the order we suggest the next one. Skip any they're already on.</div>
           <div class="rp-ladder">
             <div class="rp-rung"><b class="h">① Amazon first</b><span class="k">Why:</span> biggest audience; builds awareness and a customer base that also lifts DTC.<br><span class="k">Send:</span> who lists their products now, as a question. Their two-year projection once the analysis is approved (true peers, never category leaders).<br><span class="k">Goal:</span> launch on Amazon.</div>
             <div class="rp-rung"><b class="h">② Walmart fit check</b><span class="k">Why:</span> Walmart.com is changing to compete with Amazon; less competition means more organic sales and cheaper ads.<br><span class="k">Send:</span> which top competitors already sell there. Luxury? Answer the brand-image worry with data.<br><span class="k">Goal:</span> a clear yes or no.</div>
@@ -1418,6 +1486,9 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
     <div id="sp-body"><div class="ws-empty"><strong>Loading…</strong></div></div>
   </section>
 
+  <!-- ══ BRAND PAGE (one brand: audit, website visit, location, emails, notes) ══ -->
+  <section class="page" id="page-brand"><div id="bp"></div></section>
+
 </main>
 </div>
 
@@ -1535,7 +1606,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
 const KEY_STORE = 'medaltus_portfolio_key';
 let DATA = null;
 const UI = { currentRows: [], retiredRows: [], stage: '', az: '', grade: '', shown: 60, open: null, productCache: {}, missingOnly: {}, dtab: 'ov', currentSort: 'sign_date' };
-const PAGE_TITLES = { plan: 'Growth Plan', current: 'Current Brands', retired: 'Retired Brands', inbound: 'Inbound Leads', flow: 'Inbound Flow', oflow: 'Outbound Flow', oleads: 'Outbound Leads', prospects: 'Future Prospects', audit: 'Analysis Builder', website: 'Website', spam: 'Spam review', progress: 'In progress' };
+const PAGE_TITLES = { plan: 'Growth Plan', current: 'Current Brands', retired: 'Retired Brands', inbound: 'Inbound Leads', flow: 'Inbound Flow', oflow: 'Outbound Flow', oleads: 'Outbound Leads', prospects: 'Future Prospects', audit: 'Analysis Builder', website: 'Website', spam: 'Spam review', progress: 'In progress', brand: 'Brand' };
 
 // rank = order for "Sort: best fit" (best prospects first)
 const AZ = [
@@ -1627,7 +1698,7 @@ async function load(manual = false) {
     }
   }
 }
-function renderAll() { if ($('page-plan').classList.contains('active')) renderGrowth(); renderCurrent(); renderRetired(); renderInbound(); renderOLeads(); oxBadge(); renderPipeline(); renderAzSeg(); renderProspects(); }
+function renderAll() { if ($('page-plan').classList.contains('active')) renderGrowth(); renderCurrent(); renderRetired(); renderInbound(); renderOLeads(); oxBadge(); renderPipeline(); renderAzSeg(); renderProspects(); if ($('page-brand')?.classList.contains('active')) renderBrand(); renderReengage(); }
 
 /* ───────────── Navigation ───────────── */
 function showPage(page) {
@@ -1644,6 +1715,8 @@ function showPage(page) {
   if (page === 'website') renderWebsite();
   if (page === 'spam') renderSpam();
   if (page === 'progress') renderProgress();
+  if (page === 'brand') renderBrand();
+  if (page === 'inbound' && DATA) renderInbound();
   document.querySelector('.main').scrollTop = 0;
 }
 
@@ -2394,6 +2467,7 @@ const RP_LESSONS = [
   { d: 'Dec 7', lead: 'Both', what: 'Josh: speak on the merits of our business and let them decide if it’s a better solution.', rule: 'Lead follow-ups with what we do, from our own pages.' },
   { d: 'Dec 7', lead: 'Both', what: 'Growth and gap analyses still make too many assumptions to send.', rule: 'Keep the analysis internal until it’s approved.' },
   { d: 'Dec 7', lead: 'MANTLE', what: '“We’ll take it from there” read as vague.', rule: 'Close with a reason to reply (“so we can come to the call prepared”).' },
+  { d: 'Dec 7', lead: 'Older leads', what: '“One channel at a time” read as a limit. A brand can launch on every channel at once.', rule: 'Never say one at a time. We suggest the next channel when it fits; they choose how many.' },
   { d: 'Dec 7', lead: 'MANTLE', what: 'Josh: ask about their current process, but don’t lead with it until the third touch.', rule: 'Touch 2 asks lightly at the end; touch 3 leads with the question.' },
 ];
 const RP_STRENGTHS = {
@@ -2403,7 +2477,7 @@ const RP_STRENGTHS = {
   'TikTok Shop': { url: 'https://www.medaltus.com/tiktok-shop-management', items: ['We handle the shop; they own the brand and the content', 'Inventory planning so a viral moment doesn’t sell them out', 'Shop ads that put spend behind content that’s already working', 'Affiliate program run for them: commissions, creator recruiting, tracking', 'Seller health watched daily'] },
   'Target+': { url: 'https://www.medaltus.com/target-plus-marketplace-management', items: ['We’re already an active Target Plus partner with brands live today', 'The technical integration Target Plus requires is already built', 'Catalog and listings managed for Target’s search', 'Target Product Ads to reach more Target guests'] },
   'Shopify / DTC': { url: 'https://www.medaltus.com/shopify-dtc-management', items: ['Store connected to inventory and fulfillment, so nothing oversells', 'Product pages and collections built to convert', 'Paid acquisition on Meta and Google at a sustainable cost', 'Retention: post-purchase flows and loyalty touchpoints'] },
-  'Growth / not sure': { url: 'https://www.medaltus.com/brand-growth-ecommerce-expansion', items: ['One team across marketplaces, DTC and fulfillment, working as one system', 'Expansion one channel at a time, in the order that fits the brand', 'Brand protection and price stability across channels', 'Reporting across every channel in one place'] },
+  'Growth / not sure': { url: 'https://www.medaltus.com/brand-growth-ecommerce-expansion', items: ['One team across marketplaces, DTC and fulfillment, working as one system', 'Launch on one channel or several at once, whatever fits the brand', 'Brand protection and price stability across channels', 'Reporting across every channel in one place'] },
 };
 const RP_TOUCH3 = [
   { name: 'Ask plus a closing note', pick: true, note: 'Default. Two specific questions and an easy way to say “not now”.',
@@ -2415,6 +2489,7 @@ function copyTouch3(i) { navigator.clipboard?.writeText(RP_TOUCH3[i].body).then(
 let RP_STR_ON = '3PL';
 function renderReplyLearn() {
   if (!$('rp-lessons')) return;
+  renderReengage();
   $('rp-lessons').innerHTML = RP_LESSONS.map(l => `<li><span class="d"><b>${esc(l.lead)}</b>${esc(l.d)}</span><span>${esc(l.what)}<div class="r">${esc(l.rule)}</div></span></li>`).join('');
   $('rp-str-seg').innerHTML = Object.keys(RP_STRENGTHS).map(k => `<button class="${k === RP_STR_ON ? 'on' : ''}" onclick="RP_STR_ON='${k.replace(/'/g, "\\'")}';renderReplyLearn()">${esc(k)}</button>`).join('');
   $('rp-tpls').innerHTML = RP_TOUCH3.map((t, i) => `<div class="rp-tpl-c${t.pick ? ' is-default' : ''}"><div class="hd"><b>${t.pick ? 'Default' : 'Alternative'}: ${esc(t.name)}</b><button class="btn-link" onclick="copyTouch3(${i})">Copy</button></div><div class="small muted" style="margin-bottom:8px">${esc(t.note)}</div><pre>${esc(t.body)}</pre></div>`).join('');
@@ -2964,7 +3039,7 @@ function drawerHtml(p) {
         <div style="min-width:0">${p.scan_completed_at ? `<button class="dw-name" title="Open scorecard" onclick="openScorecard('${id}')">${esc(p.brand_name)}</button>` : `<div class="dw-name">${esc(p.brand_name)}</div>`}
           <div class="dw-meta">${meta}</div></div>
         <button class="dw-x" onclick="closeDrawer()" aria-label="Close">×</button></div>
-      <div class="dw-act">${gradeChip(p)} ${amazonPillOnly(p)}<span class="grow"></span>${outreachSelect(p)}${p.outreach_owner ? `<span class="small muted">Owner: ${esc(p.outreach_owner)}</span>` : ''}</div>
+      <div class="dw-act">${gradeChip(p)} ${amazonPillOnly(p)}<span class="grow"></span><button class="btn btn-ghost btn-sm" onclick="openBrand('${id}','prospects')">Open brand page</button>${outreachSelect(p)}${p.outreach_owner ? `<span class="small muted">Owner: ${esc(p.outreach_owner)}</span>` : ''}</div>
       ${p.website_url ? psBarHtml(p) : ''}
       <div class="dw-next">${next}</div>
       <div class="dw-tabs">${tabs}</div>
@@ -4369,6 +4444,18 @@ function ibFlow(p) {
     .filter((m, i, arr) => !arr.slice(0, i).some(o => subj(o) === subj(m) && parseDate(m.sent_at) - parseDate(o.sent_at) < 86400000));
   const n = Math.min(sends.length, 3), st = p.reply_stage || '', last = sends[sends.length - 1];
   const done = new Set(), skip = new Set();
+  // Older lead: the first reply went out weeks after the form, and they haven't answered. Re-engage lane.
+  if (!firstIn && !st && sends.length && parseDate(p.inbound_at) && dayDiff(parseDate(sends[0].sent_at), parseDate(p.inbound_at)) > RE_LATE_DAYS) {
+    const k = sends.length - 1, lastR = sends[sends.length - 1];
+    ['fresh', 'useful', 'easyout'].slice(0, k).forEach(x => done.add(x));
+    let text, next = '', due = null, nextId = '';
+    if (k === 0) { text = 'Older lead · no reply yet'; next = 'Fresh start (new thread)'; nextId = 'fresh'; }
+    else if (k === 1) { text = `Fresh start sent ${shortDay(parseDate(lastR.sent_at))} · no reply`; next = 'Something useful (case study)'; due = addBizDays(parseDate(lastR.sent_at), 5); nextId = 'useful'; }
+    else if (k === 2) { text = `Case study sent ${shortDay(parseDate(lastR.sent_at))} · no reply`; next = 'Easy out'; due = addBizDays(parseDate(lastR.sent_at), 15); nextId = 'easyout'; }
+    else { text = 'No reply after the easy out'; next = 'Quarterly nurture'; }
+    const left = due ? dayDiff(due, new Date()) : null;
+    return { re: true, done, skip, text, next, due, left, overdue: left !== null && left < 0, tone: 'st-na', nextId, stopped: false };
+  }
   if (n >= 1) done.add('reply'); if (n >= 2) done.add('touch2'); if (n >= 3) done.add('touch3');
   if (firstIn) { done.add('replied'); if (n < 2) skip.add('touch2'); if (n < 3) skip.add('touch3'); }
   if (['call_held', 'proposal_sent', 'won'].includes(st)) done.add('call');
@@ -4397,7 +4484,7 @@ function ibFlow(p) {
 }
 function ibProgressCell(p) {
   const f = ibFlow(p), id = esc(p.brand_id);
-  const dots = `<div class="ox-dots">${IB_FLOW.map(([k, l]) => `<i title="${l}" class="${f.done.has(k) ? 'done' : f.skip.has(k) ? 'stop' : f.nextId === k ? 'next' : f.stopped ? 'stop' : ''}"></i>`).join('')}</div>`;
+  const dots = `<div class="ox-dots">${(f.re ? RE_FLOW : IB_FLOW).map(([k, l]) => `<i title="${l}" class="${f.done.has(k) ? 'done' : f.skip.has(k) ? 'stop' : f.nextId === k ? 'next' : f.stopped ? 'stop' : ''}"></i>`).join('')}</div>`;
   const sel = `<select class="ox-out" onchange="ibSetStage('${id}',this.value)"><option value="">${p.reply_stage ? 'Clear stage' : 'Set stage…'}</option>${Object.entries(IB_STAGES).map(([k, l]) => `<option value="${k}"${p.reply_stage === k ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
   const nxt = f.next ? `<div class="ib-next"><span class="k">Next:</span> ${esc(f.next)}${f.due ? ` <span class="pill ${f.overdue ? 'st-bad' : f.left === 0 ? 'st-warn' : 'st-na'}">${f.overdue ? `Overdue ${-f.left} day${f.left === -1 ? '' : 's'}` : f.left === 0 ? 'Due today' : `Due ${shortDay(f.due)}`}</span>` : ''}</div>` : '';
   return `${dots}<div class="ox-step">${f.tone === 'st-na' ? esc(f.text) : `<span class="pill ${f.tone}">${esc(f.text)}</span>`}</div>${nxt}<div style="margin-top:6px">${sel}</div>`;
@@ -4450,7 +4537,7 @@ function renderInbound() {
         const got = [p.hero_products && 'Top products', p.amazon_seller_id && 'Seller ID', a.channels && 'Channels', p.est_revenue].filter(Boolean);
         const email = String(p.contact_email || '').trim();
         return `<tr>
-        <td><div class="brand-cell">${brandMark(p.brand_name, p.logo_url)}<div><div class="brand-name">${esc(p.brand_name)}${/inbound-test/.test(p.lead_source) ? ' <span class="pill st-warn">Test</span>' : ''}</div>${siteLink(p.website_url)}</div></div></td>
+        <td><div class="brand-cell">${brandMark(p.brand_name, p.logo_url)}<div><div class="brand-name"><button class="brand-link" onclick="openBrand('${esc(p.brand_id)}','inbound')">${esc(p.brand_name)}</button>${/inbound-test/.test(p.lead_source) ? ' <span class="pill st-warn">Test</span>' : ''}</div>${siteLink(p.website_url)}</div></div></td>
         <td>${esc(p.contact_name) || '<span class="muted">—</span>'}${email ? `<div class="small"><a class="brand-site" href="mailto:${esc(email)}">${esc(email)}</a></div>` : ''}</td>
         <td><span class="nowrap">${relTime(p.inbound_at)}</span><div class="ib-msg">${esc(ibShortPage(p.form_message))}</div></td>
         <td>${ibSourceCell(email)}</td>
@@ -5637,9 +5724,248 @@ function spDrawWeekly() {
   svg.innerHTML = g;
 }
 
+/* ───────────── Re-engage older leads (Inbound Flow › Once they reply) ─────────────
+   For a lead whose first reply went out more than two weeks after the form. A fresh start, something useful, an easy out,
+   then quarterly nurture. A reply at any step moves them into the normal flow. Never mention the timing. */
+const RE_LATE_DAYS = 14;
+const RE_FLOW = [['fresh', 'Fresh start'], ['useful', 'Something useful'], ['easyout', 'Easy out'], ['replied', 'They replied'], ['call', 'Call'], ['proposal', 'Proposal'], ['won', 'Partner']];
+const RP_REENGAGE = [
+  { k: 'fresh', n: 1, h: 'Fresh start', t: 'This week · a new thread', send: 'A new email, not a reply to the old thread. Thank them for their interest, a few lines on what we do, 2–3 easy questions and a call link. No mention of when they reached out.', goal: 'A clean first impression.',
+    subject: '{brand} + Medaltus',
+    body: `Hi {first},\n\nThanks for your interest in Medaltus. I'm Jaclyn, and I work with the brands that reach out to us.\n\nWe help beauty and wellness brands grow across Amazon, Walmart, TikTok Shop, Target+ and their own website, with fulfillment from our US warehouse. We can launch one channel or several at once, and we only earn when you sell.\n\nSo I can point you to the right part of what we do, a few quick questions:\n\n1. Which channels or marketplaces are you looking to grow into?\n2. What are your best sellers today?\n3. What would make the next year a win for {brand}?\n\nIf it's easier to talk it through, here's my calendar: https://calendar.app.google/nqS1PKQLwMagQUUF6\n\nThanks,\nJaclyn` },
+  { k: 'useful', n: 2, h: 'Something useful', t: '5 business days later', send: 'A short, anonymized case study from a brand like theirs: the problem, what we did, the result. No client names. Ask one question at the end.', goal: 'Show what working with us looks like.' },
+  { k: 'easyout', n: 3, h: 'Easy out', t: 'About 3 weeks later', send: 'The touch 3 default: two specific questions and an easy way to say “not now”.', goal: 'A clear yes, no, or later.',
+    subject: '{brand} + Medaltus',
+    body: `Hi {first},\n\nI'd love to understand where {brand} is headed next, so I can tell you honestly whether we'd be a good fit.\n\nA few lines on the channels you're looking at and roughly how many orders you ship each month would be plenty.\n\nIf now isn't the right time, no problem at all. Just let me know and I'll check back later in 2027.\n\nThanks,\nJaclyn` },
+  { k: 'nurture', n: 4, h: 'Quarterly nurture', t: 'No reply after the easy out', send: 'One useful note a quarter: a channel change, a category trend, a new case study.', goal: 'Stay in mind for when the timing is right.' },
+];
+function reFill(tpl, p) {
+  const first = String(p.contact_name || '').trim().split(/\s+/)[0] || 'there';
+  return String(tpl || '').replace(/\{first\}/g, first).replace(/\{brand\}/g, p.brand_name || '');
+}
+function renderReengage() {
+  if (!$('rp-re')) return;
+  const late = (DATA?.prospects || []).filter(p => p.inbound_at && ibFlow(p).re).map(p => p.brand_name);
+  $('rp-re').innerHTML = `<div class="rp-re-steps">${RP_REENGAGE.map(s => `<div class="rp-step"><span class="n">${s.n}</span><h3>${esc(s.h)}</h3><div class="t">${esc(s.t)}</div><dl><dt>Send</dt><dd>${esc(s.send)}</dd><dt>Goal</dt><dd>${esc(s.goal)}</dd></dl>${s.body ? `<div style="margin-top:10px"><button class="btn-link" onclick="copyReTpl('${s.k}')">Copy template</button></div>` : ''}</div>`).join('')}</div>
+    <div class="rp-re-who">${late.length ? `In this lane now: <b>${late.map(esc).join(', ')}</b>. ` : ''}A reply at any step moves them into the steps above, starting at step 3.</div>`;
+}
+function copyReTpl(k, id) {
+  const t = RP_REENGAGE.find(x => x.k === k); if (!t?.body) return;
+  const p = id ? DATA.prospects.find(x => x.brand_id === id) : null;
+  const text = p ? `Subject: ${reFill(t.subject, p)}\n\n${reFill(t.body, p)}` : `Subject: ${t.subject}\n\n${t.body}`;
+  navigator.clipboard?.writeText(text).then(() => toast(p ? `Copied, with ${p.brand_name} filled in` : 'Copied'), () => toast('Copy failed', true));
+}
+
+/* ───────────── Brand page: everything about one brand in one place ───────────── */
+const BP = { id: null, tab: 'ov', audit: {}, from: 'inbound' };
+// medaltus.com page titles (what HubSpot recorded for older forms) → page path and a plain name
+const MT_PAGES = [
+  [/^Amazon, Walmart & Shopify Brand Management/i, '/', 'Homepage'],
+  [/^Contact Medaltus/i, '/contact-us', 'Contact page'],
+  [/^Brand Growth/i, '/brand-growth-ecommerce-expansion', 'Brand growth & ecommerce expansion page'],
+  [/^Amazon Marketplace/i, '/amazon-marketplace-management', 'Amazon page'],
+  [/^Walmart Marketplace/i, '/walmart-marketplace-management', 'Walmart page'],
+  [/^TikTok Shop/i, '/tiktok-shop-management', 'TikTok Shop page'],
+  [/^3PL Fulfillment/i, '/3pl-fulfillment-services', '3PL fulfillment page'],
+  [/^Shopify & DTC/i, '/shopify-dtc-management', 'Shopify & DTC page'],
+  [/^Target\+/i, '/target-plus-marketplace-management', 'Target+ page'],
+  [/^Growth Marketing/i, '/growth-marketing', 'Growth marketing page'],
+];
+function leadSrc(p) { return WS.leadSrc ? WS.leadSrc[String(p.contact_email || '').trim().toLowerCase()] || null : null; }
+function formPage(p) {
+  const byPath = path => { const hit = MT_PAGES.find(x => x[1] === path); return hit ? { label: hit[2] + ' form', path } : path ? { label: path, path } : null; };
+  const src = leadSrc(p);
+  if (src?.page) return byPath(src.page);
+  const msg = String(p.form_message || '');
+  const url = msg.match(/https?:\/\/(?:www\.)?medaltus\.com(\/[^\s?#]*)?/i);
+  if (url) return byPath((url[1] || '/').replace(/(.)\/$/, '$1'));
+  const t = MT_PAGES.find(x => x[0].test(msg.trim()));
+  return t ? { label: t[2] + ' form', path: t[1] } : null;
+}
+const srcName = m => !m ? '' : m.group === 'Google Ads' ? (m.campaign || 'Google Ads') : m.group === 'AI assistant' ? (/chatgpt/i.test(m.source + m.referrer) ? 'ChatGPT' : 'AI assistant')
+  : m.group === 'Google organic' ? 'Google search' : m.group === 'Direct' ? 'Direct visit' : m.group;
+const fmtSecs = s => { s = Number(s) || 0; if (!s) return ''; const m = Math.floor(s / 60), r = s % 60; return m ? `${m} min${r ? ` ${r} sec` : ''}` : `${r} sec`; };
+const fmtWhen = s => { const d = parseDate(s); return d ? d.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''; };
+
+function openBrand(id, from) {
+  const p = DATA?.prospects.find(x => x.brand_id === id); if (!p) { toast('Brand not found', true); return; }
+  if (BP.id !== id) BP.tab = 'ov';
+  BP.id = id; if (from) BP.from = from;
+  showPage('brand');
+  history.replaceState(null, '', '#brand/' + encodeURIComponent(id));
+  if (!WS.leadSrc) wsLoad(30, true).then(() => { if (BP.id === id) renderBrand(); }).catch(() => {});
+  if (!BP.audit[id]) api('/api/audit-data?brand_id=' + encodeURIComponent(id)).then(d => { BP.audit[id] = d; if (BP.id === id) renderBrand(); }).catch(() => { BP.audit[id] = { rows: [], findings: [] }; });
+  if (!UI.productCache[id]) api('/api/brand-products?brand_id=' + encodeURIComponent(id)).then(r => { UI.productCache[id] = r.products || []; if (BP.id === id) renderBrand(); }).catch(() => {});
+}
+function bpTab(t) { BP.tab = t; renderBrand(); }
+function bpBack() { showPage(BP.from || 'inbound'); }
+function bpVal(id, f) { const r = (BP.audit[id]?.rows || []).find(x => x.field === f); return r ? String(r.value ?? '').trim() : ''; }
+
+function bpProgress(p) {
+  const f = ibFlow(p), steps = f.re ? RE_FLOW : IB_FLOW, id = esc(p.brand_id);
+  const tpl = f.re && RP_REENGAGE.find(x => x.k === f.nextId && x.body);
+  const sel = `<select class="ox-out" onchange="ibSetStage('${id}',this.value)"><option value="">${p.reply_stage ? 'Clear stage' : 'Set stage…'}</option>${Object.entries(IB_STAGES).map(([k, l]) => `<option value="${k}"${p.reply_stage === k ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
+  const due = f.due ? ` <span class="pill ${f.overdue ? 'st-bad' : f.left === 0 ? 'st-warn' : 'st-na'}">${f.overdue ? `Overdue ${-f.left} day${f.left === -1 ? '' : 's'}` : f.left === 0 ? 'Due today' : `Due ${shortDay(f.due)}`}</span>` : '';
+  return `<div class="bp-prog"><div class="bp-steps">${steps.map(([k, l]) => `<div class="bp-st ${f.done.has(k) ? 'd' : f.skip.has(k) ? 's' : f.nextId === k ? 'n' : ''}"><i></i>${l}</div>`).join('')}</div>
+    <div class="bp-nx">${f.re ? '<span class="pill st-na">Re-engage lane</span> ' : ''}${esc(f.text)}<br>${f.next ? `<b>Next: ${esc(f.next)}</b>${due}` : ''}${tpl ? ` <button class="btn-link" onclick="copyReTpl('${tpl.k}','${id}')">Copy email</button>` : ''}${sel}</div></div>`;
+}
+
+function bpLocation(p) {
+  const src = leadSrc(p);
+  const place = [p.biz_city, p.biz_state, p.biz_country].filter(Boolean).join(', ');
+  const ev = [];
+  if (place) ev.push(`<b>${esc(/^https?:/i.test(p.address_source || '') ? domainOf(p.address_source) : (p.address_source || 'Their website'))}</b> lists ${esc([p.biz_city, p.biz_state].filter(Boolean).join(', ') || p.biz_country)}`);
+  if (src?.country) ev.push(`<b>Their visit</b> came from ${esc(src.country)}`);
+  if (place && !p.biz_street) ev.push('<b>No street address</b> on their site');
+  return `<div class="bp-card"><h3>Where they are <span class="r">and why we think so</span></h3><dl class="bp-dl">
+    <dt>Location</dt><dd>${place ? `<b style="font-family:var(--font-bold);font-weight:500">${esc(place)}</b>` : '<span class="muted">Not found yet</span>'}${ev.map(e => `<div class="bp-ev">${e}</div>`).join('')}${!place && !src?.country ? `<div class="bp-ev">${p.grade_checked_at ? 'Nothing on their site says. Ask on the call.' : 'Looked up when the brand is graded.'}</div>` : ''}</dd>
+    <dt>Ships to</dt><dd>${esc(p.ships_to) || '<span class="muted">Not checked</span>'}</dd>
+    <dt>US trademark</dt><dd>${tmCell({ ...p, us_trademark_detail: String(p.us_trademark_detail || '').length > 160 ? String(p.us_trademark_detail).slice(0, 157) + '…' : p.us_trademark_detail })}${p.us_trademark && p.us_trademark !== 'registered' ? '<div class="bp-ev">Web search only. Confirm on USPTO.</div>' : ''}</dd></dl></div>`;
+}
+
+function bpFound(p) {
+  const src = leadSrc(p), fp = formPage(p);
+  const steps = src?.page_history ? src.page_history.split(' → ').map(s => { const m = s.match(/^(\S+ \S+) (.*)$/); return m ? [m[1], m[2]] : ['', s]; }) : [];
+  const tl = steps.length ? `<div class="bp-sec">Pages they viewed</div><ul class="bp-tl">${steps.map(([t, pg], j) => `<li class="${j === steps.length - 1 ? 'f' : ''}"><span class="t">${t ? new Date(t.replace(' ', 'T') + ':00Z').toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : ''}</span><span class="dot"></span><span>${esc(pg)}${j === 0 && src.source ? `<div class="bp-ev">Landed from ${esc(srcName(src))}</div>` : ''}${j === steps.length - 1 ? '<div class="bp-ev">Filled in the form here</div>' : ''}</span></li>`).join('')}</ul>` : '';
+  const came = src && src.group && !['Unknown', 'No tracker visit'].includes(src.group)
+    ? `<span class="ws-src ${src.group === 'Google Ads' ? 'ads' : 'org'}">${src.group === 'Google Ads' ? 'Ads' : 'Organic'}</span> ${esc(srcName(src))}` : `<span class="muted">${WS.leadSrc ? 'Not tracked' : 'Loading…'}</span>`;
+  return `<div class="bp-card"><h3>How they found us <span class="r">${src && !src.backfilled ? 'Website tracker' : src ? 'Backfilled from HubSpot' : ''}</span></h3><dl class="bp-dl">
+    <dt>Came from</dt><dd>${came}</dd>
+    <dt>Form</dt><dd>${fp ? `${esc(fp.label)}${fp.path !== fp.label ? `<div class="bp-ev">${esc(fp.path)}</div>` : ''}` : '<span class="muted">Unknown</span>'}</dd>
+    <dt>Submitted</dt><dd>${esc(fmtWhen(src?.submitted_at || p.inbound_at)) || '—'}</dd>
+    ${src && (src.pages_viewed || src.time_on_site_sec) ? `<dt>On the site</dt><dd>${src.pages_viewed ? `${src.pages_viewed} page${src.pages_viewed === 1 ? '' : 's'}` : ''}${src.time_on_site_sec ? ` · ${fmtSecs(src.time_on_site_sec)}` : ''}</dd>` : ''}
+    ${src?.country ? `<dt>Visited from</dt><dd>${esc(src.country)}</dd>` : ''}</dl>${tl}</div>`;
+}
+
+function bpTold(p) {
+  const a = ibAnswers(p), fp = formPage(p), g = p.grade || {};
+  const told = [a.channels && ['Channels', a.channels], p.hero_products && ['Best sellers', p.hero_products], (p.est_revenue) && ['Revenue', p.est_revenue], a.seller_text && ['Amazon seller', a.seller_text], a.notes && ['Notes', a.notes]].filter(Boolean);
+  const qs = [
+    !a.channels && 'Which channels or marketplaces are they looking to grow into?',
+    !p.hero_products && 'What are their best sellers?',
+    !p.est_revenue && !p.rev_amazon_30d && !p.rev_dtc_monthly && 'Roughly how many orders a month?',
+    !p.biz_country && 'Where are they based, and where do US orders ship from?',
+    p.us_trademark && p.us_trademark !== 'registered' && 'Is a US trademark filed?',
+  ].filter(Boolean);
+  return `<div class="bp-card"><h3>What they told us</h3><dl class="bp-dl">
+    <dt>Asked about</dt><dd>${fp ? esc(fp.label.replace(/ (page )?form$/, '')) : '<span class="muted">Unknown</span>'}</dd>
+    ${told.length ? told.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('') : '<dt>Their answers</dt><dd><span class="bp-ev">None yet. Fills in from their reply or the call.</span></dd>'}</dl>
+    ${qs.length ? `<div class="bp-sec">Open questions for them</div>${qs.map(q => `<div class="bp-ask">${esc(q)}</div>`).join('')}` : ''}
+    <div style="margin-top:10px"><button class="btn-link" onclick="openAnswers('${esc(p.brand_id)}')">${told.length ? 'Edit their answers' : 'Add their answers'}</button></div></div>`;
+}
+
+function bpChannels(p) {
+  const id = p.brand_id, d = BP.audit[id], s = p.stats, prods = UI.productCache[id] || [];
+  const SHOWN = { Absent: 'Not selling' };
+  const row = (name, k, fallback, fbDetail) => {
+    const st = d ? bpVal(id, `channel.${k}.status`) : '', det = d ? bpVal(id, `channel.${k}.detail`) : '';
+    const label = st ? (SHOWN[st] || st) : fallback;
+    const cls = /Brand-run|Selling/.test(label) ? 'st-ok' : /Sold by others|Listed/.test(label) ? 'st-warn' : 'st-na';
+    return `<div class="bp-ch"><b>${name}</b><span><span class="pill ${cls}">${esc(label)}</span></span><span>${esc((det || fbDetail || '').slice(0, 220))}</span></div>`;
+  };
+  const pres = v => v === 'yes' ? 'Selling' : v === 'no' ? 'Not selling' : 'Not checked';
+  const nProd = s?.products ?? (Number(p.product_count) || prods.length || 0);
+  const az = azInfo(p.amazon_status);
+  const ig = d ? bpVal(id, 'social.instagram_followers') : '', kw = d ? bpVal(id, 'visibility.kw.1.keyword') : '', kwv = d ? bpVal(id, 'visibility.kw.1.volume') : '';
+  const kNum = v => { const n = Number(String(v).replace(/,/g, '')); return Number.isFinite(n) && v !== '' ? (n >= 1000 ? (n / 1000).toFixed(n >= 1e4 ? 0 : 1).replace(/\.0$/, '') + 'K' : String(n)) : ''; };
+  const rev = p.grade?.revenue;
+  const kpi = (v, l) => `<div class="bp-kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  return `<div class="bp-card bp-span2"><h3>Where they sell today <span class="r">From the scan${d?.scan_id ? ' · full detail in Audit' : ''}</span></h3>
+    ${row('Own website', 'shopify', p.website_url ? 'Brand-run' : 'Not found', [p.platform, nProd ? `${nProd} products` : '', p.ships_to ? `ships ${p.ships_to}` : ''].filter(Boolean).join(', '))}
+    ${row('Amazon', 'amazon', az.label, p.amazon_asin_count ? `${p.amazon_asin_count} listings found` : '')}
+    ${row('Walmart', 'walmart', pres(p.walmart_presence), '')}
+    ${row('TikTok Shop', 'tiktok_shop', pres(p.tiktok_shop_presence), '')}
+    ${row('Target+', 'target_plus', pres(p.target_presence), '')}
+    <div class="bp-sec">Quick numbers</div><div class="bp-kpis">
+      ${kpi(kNum(ig) || '—', 'Instagram followers')}
+      ${kpi(kNum(kwv) || '—', kw ? `Monthly Amazon searches, “${esc(kw)}”` : 'Top keyword searches (after a scan)')}
+      ${kpi(esc(p.upc_coverage || '—'), 'Products with UPCs')}
+      ${kpi(rev ? fmtUsd(rev.value) : 'Unknown', rev ? 'Revenue a year, est.' : 'Revenue (ask on the call)')}</div></div>`;
+}
+
+function bpMails(p, max) {
+  const e = p.email;
+  if (!e) return '<div class="small muted">No emails logged yet. Emails show here within 15 minutes of sending.</div>';
+  const list = [...e.recent].reverse().slice(0, max || 99);
+  return list.map(m => `<div class="bp-mail"><span class="pill ${m.direction === 'Sent' ? 'st-na' : 'st-ok'}">${m.direction === 'Sent' ? 'You' : 'Them'}</span> <a class="s" href="${esc(safeUrl(m.gmail_url))}" target="_blank" rel="noopener">${esc(m.subject || '(no subject)')}</a>
+    <div class="m">${esc(fmtWhen(m.sent_at))} · ${esc(m.direction === 'Sent' ? 'to ' + m.to : 'from ' + m.from)}</div>${m.preview ? `<div class="pv">${esc(m.preview.slice(0, 220))}</div>` : ''}</div>`).join('');
+}
+const NOTE_KIND = { note: 'Note', call: 'Call', decision: 'Decision' };
+function bpNotes(p, compact) {
+  const id = esc(p.brand_id), notes = p.notes || [];
+  const form = `<form class="bp-note-f" onsubmit="bpAddNote(event,'${id}')"><textarea name="text" placeholder="Add a note: calls, decisions, what they told us" required></textarea>
+    <div class="row"><select name="kind">${Object.entries(NOTE_KIND).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select><button class="btn btn-primary btn-sm" type="submit">Add note</button></div></form>`;
+  const list = (compact ? notes.slice(0, 3) : notes).map(n => `<div class="bp-note"><div class="m"><span class="pill st-na">${NOTE_KIND[n.kind] || 'Note'}</span>${esc(fmtWhen(n.at))}<button class="btn-link small" onclick="bpDelNote('${id}','${esc(n.id)}')">Delete</button></div><div class="tx">${esc(n.text)}</div></div>`).join('');
+  return form + (list ? `<div style="margin-top:8px">${list}</div>` : '') + (compact && notes.length > 3 ? `<button class="btn-link small" onclick="bpTab('notes')">All ${notes.length} notes</button>` : '');
+}
+async function bpAddNote(e, id) {
+  e.preventDefault();
+  const p = DATA.prospects.find(x => x.brand_id === id), f = e.target, btn = f.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try {
+    const r = await api('/api/dashboard-update', { method: 'POST', body: JSON.stringify({ type: 'note', action: 'add', brand_id: id, brand_name: p.brand_name, kind: f.kind.value, text: f.text.value }) });
+    p.notes = [{ id: r.note.note_id, kind: r.note.kind, text: r.note.text, at: r.note.created_at }, ...(p.notes || [])];
+    toast('Note saved'); renderBrand();
+  } catch (err) { if (err.message !== 'unauthorized') toast(err.message, true); btn.disabled = false; }
+}
+async function bpDelNote(id, nid) {
+  if (!confirm('Delete this note?')) return;
+  const p = DATA.prospects.find(x => x.brand_id === id);
+  try {
+    await api('/api/dashboard-update', { method: 'POST', body: JSON.stringify({ type: 'note', action: 'delete', note_id: nid }) });
+    p.notes = (p.notes || []).filter(n => n.id !== nid); toast('Note deleted'); renderBrand();
+  } catch (err) { if (err.message !== 'unauthorized') toast(err.message, true); }
+}
+
+function bpAudit(p) {
+  const id = esc(p.brand_id), d = BP.audit[p.brand_id];
+  if (!d) return '<div class="bp-card"><div class="loading">Loading the audit…</div></div>';
+  const btn = `<button class="btn btn-primary btn-sm" onclick="buildAudit('${id}')">Open in the Analysis Builder</button>`;
+  if (!d.scan_id) return `<div class="bp-card"><h3>Audit</h3><div class="empty"><strong>No scan yet</strong>${btn}</div></div>`;
+  const f = d.findings || [];
+  return `<div class="bp-card"><h3>Findings from the latest scan <span class="r">${d.findings_at ? esc(fmtDate(d.findings_at)) + ' · ' : ''}internal until the CRO approves the analysis</span></h3>
+    ${f.length ? f.map(x => `<div class="bp-find"><div class="big">${esc(x.big_number || '')}</div><div><div class="c">${esc(x.claim)}</div>${x.detail ? `<div class="small muted" style="margin-top:3px">${esc(x.detail)}</div>` : ''}${x.fix ? `<div class="small" style="margin-top:4px"><b>Fix:</b> ${esc(x.fix)}</div>` : ''}</div></div>`).join('') : '<div class="small muted">The scan ran but wrote no findings.</div>'}
+    <div style="margin-top:12px;display:flex;gap:8px">${btn}<button class="btn btn-ghost btn-sm" onclick="openScorecard('${id}')">Scorecard</button></div></div>`;
+}
+
+function renderBrand() {
+  const box = $('bp'); if (!box) return;
+  const p = DATA?.prospects.find(x => x.brand_id === BP.id);
+  if (!p) { box.innerHTML = '<div class="empty"><strong>Pick a brand</strong>Open a brand from Inbound Leads or Future Prospects.</div>'; return; }
+  $('topbar-title').textContent = p.brand_name;
+  const id = esc(p.brand_id), prods = UI.productCache[p.brand_id] || [];
+  const prices = prods.map(r => Number(r.price)).filter(n => n > 0);
+  const nProd = p.stats?.products ?? (Number(p.product_count) || 0);
+  const place = [p.biz_city, p.biz_state || p.biz_country].filter(Boolean).join(', ');
+  const email = String(p.contact_email || '').trim();
+  const sub = [siteLink(p.website_url),
+    (p.contact_name || email) && `<span>${esc(p.contact_name || '')}${p.contact_name && email ? ' · ' : ''}${email ? `<a href="mailto:${esc(email)}">${esc(email)}</a>` : ''}</span>`,
+    place && `<span>${esc(place)}</span>`,
+    `<span>${[p.category, nProd ? `${nProd} products` : '', prices.length ? `$${Math.round(Math.min(...prices)).toLocaleString('en-US')}–$${Math.round(Math.max(...prices)).toLocaleString('en-US')}` : ''].filter(Boolean).map(esc).join(' · ')}</span>`].filter(Boolean).join('');
+  const nEm = p.email ? p.email.sent + p.email.received : 0;
+  const tabs = [['ov', 'Overview'], ['audit', 'Audit'], ['pr', 'Products', nProd], ['ct', 'Contacts', (p.contacts || []).length], ['em', 'Emails', nEm], ['notes', 'Notes', (p.notes || []).length]]
+    .map(([k, l, n]) => `<button class="${BP.tab === k ? 'on' : ''}" onclick="bpTab('${k}')">${l}${n ? `<span class="n">(${n})</span>` : ''}</button>`).join('');
+  let body;
+  if (BP.tab === 'audit') body = bpAudit(p);
+  else if (BP.tab === 'pr') body = `<div class="bp-card"><h3>Products on their website <span class="r"><label class="toggle"><input type="checkbox" ${UI.missingOnly[p.brand_id] ? 'checked' : ''} onchange="UI.missingOnly['${id}']=this.checked;renderProductTable('${id}')"> Only missing on Amazon</label></span></h3><div class="products-box table-wrap" id="prod-${id}"><div class="loading" style="padding:24px">Loading products…</div></div></div>`;
+  else if (BP.tab === 'ct') body = `<div class="bp-card">${contactsBlock(p)}</div>`;
+  else if (BP.tab === 'em') body = `<div class="bp-card"><h3>Emails <span class="r">${p.email ? `${p.email.sent} sent · ${p.email.received} received` : ''}</span></h3>${bpMails(p)}</div>`;
+  else if (BP.tab === 'notes') body = `<div class="bp-card" style="max-width:760px"><h3>Notes</h3>${bpNotes(p)}</div>`;
+  else body = `<div class="bp-grid">${bpFound(p)}${bpLocation(p)}${bpTold(p)}${bpChannels(p)}
+    <div class="bp-card"><h3>Conversation <span class="r">${p.email ? `${p.email.sent} sent · ${p.email.received} repl${p.email.received === 1 ? 'y' : 'ies'}` : ''}</span></h3>${bpMails(p, 4)}<div class="bp-sec">Notes</div>${bpNotes(p, true)}</div></div>`;
+  const back = { inbound: 'Inbound leads', prospects: 'Future prospects', oleads: 'Outbound leads' }[BP.from] || 'Back';
+  box.innerHTML = `<div class="bp-crumb"><button onclick="bpBack()">← ${back}</button><span>/</span><b>${esc(p.brand_name)}</b></div>
+    <div class="bp-hd">${brandMark(p.brand_name, p.logo_url)}<div style="min-width:0"><h1>${esc(p.brand_name)}</h1><div class="bp-sub">${sub}</div></div>
+      <div class="bp-acts">${gradeChip(p)}${p.scan_completed_at || p.inbound_step === 'review' || p.inbound_step === 'sent' ? `<button class="btn btn-primary btn-sm" onclick="buildAudit('${id}')">Open audit</button>` : ''}</div></div>
+    ${p.inbound_at ? bpProgress(p) : ''}
+    <div class="bp-tabs">${tabs}</div>${body}`;
+  if (BP.tab === 'pr') loadProducts(p.brand_id);
+}
+
 const startPage = location.hash.slice(1);
-if (PAGE_TITLES[startPage] || startPage === 'outbound') showPage(startPage);
-load();
+const startBrand = startPage.startsWith('brand/') ? decodeURIComponent(startPage.slice(6)) : '';
+if (!startBrand && startPage !== 'brand' && (PAGE_TITLES[startPage] || startPage === 'outbound')) showPage(startPage);
+load().then(() => { if (startBrand && DATA) openBrand(startBrand); });
 </script>
 <div id="gr-pop" role="tooltip"></div>
 <aside class="dw" id="dw" aria-label="Brand details"></aside>

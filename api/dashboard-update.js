@@ -12,6 +12,9 @@
  * { type: 'inbound', brand_id, action: 'sent' | 'unsent', date? }
  * { type: 'flow', brand_id, action: 'save', data: { ...outbound flow choices } }
  * { type: 'flow', brand_id, action: 'outcome', outcome: 'yes' | 'notnow' | 'notint' | '' }
+ * { type: 'note', action: 'add', brand_id, brand_name, kind: 'note' | 'call' | 'decision', text }
+ * { type: 'note', action: 'delete', note_id }
+ * { type: 'inbound', brand_id, action: 'stage', stage }
  * Setting a prospect to "Signed" adds it to Partner Brands (sign_date = today) if it isn't there yet.
  */
 import { TABS, HEADERS, OUTREACH_STAGES, OUTREACH_CLOSED, STATUS, INBOUND_DONE } from './_lib/schema.js';
@@ -179,6 +182,26 @@ export default async function handler(req, res) {
       if (!b) return res.status(404).json({ error: `Brand ${body.brand_id} not found` });
       const out = await inboundAction(req, body, brands, b);
       return res.status(out.status || 200).json(out);
+    }
+
+    if (body.type === 'note') {
+      const notes = await readTab(TABS.NOTES);
+      if (body.action === 'add') {
+        const text = String(body.text || '').trim().slice(0, 4000);
+        if (!text) return res.status(400).json({ error: 'The note is empty' });
+        const kind = ['note', 'call', 'decision'].includes(body.kind) ? body.kind : 'note';
+        const note = { note_id: `N${Date.now().toString(36)}`, brand_id: String(body.brand_id || ''), brand_name: String(body.brand_name || ''),
+          kind, text, created_at: nowIso() };
+        await appendRows(TABS.NOTES, notes.headers, [note]);
+        return res.status(200).json({ ok: true, note });
+      }
+      if (body.action === 'delete') {
+        const n = notes.rows.find(r => r.note_id === body.note_id);
+        if (!n) return res.status(404).json({ error: 'Note not found' });
+        await updateRows(TABS.NOTES, notes.headers, [{ row: n._row, data: { text: '', kind: 'deleted' } }]);
+        return res.status(200).json({ ok: true });
+      }
+      return res.status(400).json({ error: 'Unknown note action' });
     }
 
     if (body.type === 'partner') {
