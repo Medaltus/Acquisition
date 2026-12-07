@@ -522,6 +522,14 @@ textarea.input{resize:vertical;min-height:64px;line-height:1.5;}
 .rp-str-seg button{border:1px solid var(--border);background:var(--white);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;color:var(--navy);}
 .rp-str-seg button.on{background:var(--navy);color:#fff;border-color:var(--navy);}
 .rp-str ul{margin:0;padding-left:18px;font-size:12.5px;line-height:1.55;}
+.rp-tpl{margin-top:18px;}
+.rp-tpls{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px;}
+.rp-tpl-c{border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;background:var(--white);font-size:12.5px;}
+.rp-tpl-c.is-default{border-color:var(--green-ink);background:var(--green-dim);}
+.rp-tpl-c .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;}
+.rp-tpl-c .hd b{font-family:var(--font-bold);color:var(--navy);}
+.rp-tpl-c pre{white-space:pre-wrap;font-family:inherit;margin:0;line-height:1.5;}
+@media (max-width:1100px){.rp-tpls{grid-template-columns:1fr;}}
 .rp-str .src{font-size:11px;color:var(--muted);margin-top:8px;}
 @media (max-width:1100px){.rp-steps{grid-template-columns:repeat(3,minmax(0,1fr));}.rp-learn{grid-template-columns:1fr;}}
 .rp-low{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;margin-top:16px;}
@@ -1240,6 +1248,11 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
         <div class="rp-step"><span class="n">4</span><h3>Recap + proposal</h3><div class="t">Within 24 hours of the call</div><dl><dt>Send</dt><dd>A short recap: what they told us, 2–3 things we'd fix first, the model we suggest. No projections.</dd><dt>Goal</dt><dd>Win the first service.</dd></dl></div>
         <div class="rp-step"><span class="n">5</span><h3>Onboard + first win</h3><div class="t">First 30–60 days</div><dl><dt>Send</dt><dd>Kickoff, setup checklist, early results report.</dd><dt>Goal</dt><dd>Deliver on what they asked for and earn trust.</dd></dl></div>
         <div class="rp-step hi"><span class="n">6</span><h3>Open the next channel</h3><div class="t">Once the first service is working</div><dl><dt>Send</dt><dd>A short note on the next channel on the ladder. The growth and gap analysis joins here once it's approved.</dd><dt>Goal</dt><dd>Add one channel at a time, in order.</dd></dl></div>
+      </div>
+      <div class="rp-box rp-tpl">
+        <h4>Touch 3 templates (step 2)</h4>
+        <div class="sub">About a week after touch 2, if there's still no reply. Swap in the brand, their name and the service. The MANTLE versions are the examples.</div>
+        <div class="rp-tpls" id="rp-tpls"></div>
       </div>
       <div class="rp-learn">
         <div class="rp-box">
@@ -2376,11 +2389,19 @@ const RP_STRENGTHS = {
   'Shopify / DTC': { url: 'https://www.medaltus.com/shopify-dtc-management', items: ['Store connected to inventory and fulfillment, so nothing oversells', 'Product pages and collections built to convert', 'Paid acquisition on Meta and Google at a sustainable cost', 'Retention: post-purchase flows and loyalty touchpoints'] },
   'Growth / not sure': { url: 'https://www.medaltus.com/brand-growth-ecommerce-expansion', items: ['One team across marketplaces, DTC and fulfillment, working as one system', 'Expansion one channel at a time, in the order that fits the brand', 'Brand protection and price stability across channels', 'Reporting across every channel in one place'] },
 };
+const RP_TOUCH3 = [
+  { name: 'Ask plus a closing note', pick: true, note: 'Default. Two specific questions and an easy way to say “not now”.',
+    body: `Hi Victoire,\n\nI'd love to understand how MANTLE's US fulfillment works today, so I can tell you honestly whether we'd be a better fit.\n\nA few lines on where your US orders ship from and roughly how many go out each month would be plenty.\n\nIf now isn't the right time, no problem at all. Just let me know and I'll check back later in 2027.\n\nThanks,\nJaclyn` },
+  { name: 'Lead with the question', pick: false, note: 'Shorter and more direct, with the calendar link.',
+    body: `Hi Victoire,\n\nOne quick question: how is fulfillment for your US orders set up today?\n\nEven a sentence or two helps. Whether you're shipping from Sweden, already working with a US warehouse, or still deciding, it tells us whether we'd actually be a better fit for MANTLE, and we'll be straight with you if we're not.\n\nIf it's easier to talk it through, here's my calendar: https://calendar.app.google/nqS1PKQLwMagQUUF6\n\nThanks,\nJaclyn` },
+];
+function copyTouch3(i) { navigator.clipboard?.writeText(RP_TOUCH3[i].body).then(() => toast('Copied'), () => toast('Copy failed', true)); }
 let RP_STR_ON = '3PL';
 function renderReplyLearn() {
   if (!$('rp-lessons')) return;
   $('rp-lessons').innerHTML = RP_LESSONS.map(l => `<li><span class="d"><b>${esc(l.lead)}</b>${esc(l.d)}</span><span>${esc(l.what)}<div class="r">${esc(l.rule)}</div></span></li>`).join('');
   $('rp-str-seg').innerHTML = Object.keys(RP_STRENGTHS).map(k => `<button class="${k === RP_STR_ON ? 'on' : ''}" onclick="RP_STR_ON='${k.replace(/'/g, "\\'")}';renderReplyLearn()">${esc(k)}</button>`).join('');
+  $('rp-tpls').innerHTML = RP_TOUCH3.map((t, i) => `<div class="rp-tpl-c${t.pick ? ' is-default' : ''}"><div class="hd"><b>${t.pick ? 'Default' : 'Alternative'}: ${esc(t.name)}</b><button class="btn-link" onclick="copyTouch3(${i})">Copy</button></div><div class="small muted" style="margin-bottom:8px">${esc(t.note)}</div><pre>${esc(t.body)}</pre></div>`).join('');
   const st = RP_STRENGTHS[RP_STR_ON];
   $('rp-str').innerHTML = `<ul>${st.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="src">From <a href="${esc(st.url)}" target="_blank" rel="noopener">${esc(st.url.replace('https://www.', ''))}</a></div>`;
 }
