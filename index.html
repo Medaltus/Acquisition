@@ -5752,9 +5752,9 @@ function spDrawWeekly() {
 const RE_LATE_DAYS = 14;
 const RE_FLOW = [['fresh', 'Fresh start'], ['useful', 'Something useful'], ['easyout', 'Easy out'], ['replied', 'They replied'], ['call', 'Call'], ['proposal', 'Proposal'], ['won', 'Partner']];
 const RP_NOSITE = [
-  { k: 'ns1', n: 1, h: 'First reply', t: 'Same day', send: 'The approved first reply (same as Raw 115), with question 2 asking where we can see their products. If we found a site that might be theirs, ask if it is.', goal: 'Learn who they are and get a call booked.',
+  { k: 'ns1', n: 1, h: 'First reply', t: 'Same day', send: 'The approved first reply (same as Raw 115), with question 2 asking where we can see their products. If they came from a channel page (Amazon, Walmart, TikTok Shop, Target+), the opening and question 1 speak to that channel. If we found a site that might be theirs, ask if it is.', goal: 'Learn who they are and get a call booked.',
     subject: '{brand} + Medaltus | Next Steps on Growth',
-    body: `Hi {first},\n\nThank you for reaching out about growing {brand}. Our team is excited to learn more about the brand.\n\nThe easiest next step is a quick call so we can hear where things stand today and where you want to take {brand}. You can grab a time that works for you here: https://calendar.app.google/nqS1PKQLwMagQUUF6\n\nIf you'd like to share a little ahead of time, it helps us come prepared. Whatever you can share is helpful, and you can just reply here:\n\n1. Which channels or marketplaces are you looking to grow into?\n2. Where can we take a look at your products? A website, an Amazon store or a social page all work.\n3. Roughly how many orders do you ship each month?\n4. Which products are your best sellers?\n5. What would a great 2027 look like for {brand}?\n\nLooking forward to talking soon.\n\nThanks,\nJaclyn` },
+    body: `Hi {first},\n\nThank you for reaching out about growing {brand}{on_channel}. Our team is excited to learn more about the brand.\n\nThe easiest next step is a quick call so we can hear where things stand today and where you want to take {brand}{on_channel}. You can grab a time that works for you here: https://calendar.app.google/nqS1PKQLwMagQUUF6\n\nIf you'd like to share a little ahead of time, it helps us come prepared. Whatever you can share is helpful, and you can just reply here:\n\n1. {q1}\n2. Where can we take a look at your products? A website, an Amazon store or a social page all work.\n3. Roughly how many orders do you ship each month?\n4. Which products are your best sellers?\n5. What would a great 2027 look like for {brand}?\n\nLooking forward to talking soon.\n\nThanks,\nJaclyn` },
   { k: 'ns2', n: 2, h: 'They share a site', t: 'When they reply', send: 'Add the website on the brand page and run the scan. From here they follow the normal steps above, starting at step 3.', goal: 'Switch to the normal flow with real information.' },
   { k: 'ns3', n: 3, h: 'Touch 2 and 3', t: '+3 and +8 business days', send: 'No reply: a short follow-up in the same thread, then the touch 3 default (ask plus a closing note).', goal: 'A clear yes, no, or later.' },
   { k: 'ns4', n: 4, h: 'Quarterly nurture', t: 'No reply after touch 3', send: 'One useful note a quarter, like any other lead.', goal: 'Stay in mind for when the timing is right.' },
@@ -5769,9 +5769,14 @@ const RP_REENGAGE = [
     body: `Hi {first},\n\nI'd love to understand where {brand} is headed next, so I can tell you honestly whether we'd be a good fit.\n\nA few lines on the channels you're looking at and roughly how many orders you ship each month would be plenty.\n\nIf now isn't the right time, no problem at all. Just let me know and I'll check back later in 2027.\n\nThanks,\nJaclyn` },
   { k: 'nurture', n: 4, h: 'Quarterly nurture', t: 'No reply after the easy out', send: 'One useful note a quarter: a channel change, a category trend, a new case study.', goal: 'Stay in mind for when the timing is right.' },
 ];
+// Channel from the form page they filled in, so a reply can speak to what they asked about
+const FORM_CHANNEL = { '/amazon-marketplace-management': 'Amazon', '/walmart-marketplace-management': 'Walmart', '/tiktok-shop-management': 'TikTok Shop', '/target-plus-marketplace-management': 'Target+' };
 function reFill(tpl, p) {
   const first = String(p.contact_name || '').trim().split(/\s+/)[0] || 'there';
-  return String(tpl || '').replace(/\{first\}/g, first).replace(/\{brand\}/g, p.brand_name || '');
+  const ch = FORM_CHANNEL[formPage(p)?.path || ''] || '';
+  return String(tpl || '').replace(/\{first\}/g, first).replace(/\{brand\}/g, p.brand_name || '')
+    .replace(/\{on_channel\}/g, ch ? ` on ${ch}` : '')
+    .replace(/\{q1\}/g, ch ? `Are you selling on ${ch} today, or getting ready to launch there?` : 'Which channels or marketplaces are you looking to grow into?');
 }
 function renderReengage() {
   if (!$('rp-re')) return;
