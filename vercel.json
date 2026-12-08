@@ -77,6 +77,9 @@
     },
     "api/grade-brands.js": {
       "maxDuration": 300
+    },
+    "api/website-seo-weekly.js": {
+      "maxDuration": 300
     }
   },
   "crons": [
@@ -131,6 +134,10 @@
     {
       "path": "/api/grade-brands",
       "schedule": "10,40 * * * *"
+    },
+    {
+      "path": "/api/website-seo-weekly",
+      "schedule": "17 11 * * 4"
     }
   ]
 }

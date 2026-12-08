@@ -25,9 +25,10 @@ export default async function handler(req, res) {
   const pEnd = shift(start, -1), pStart = shift(pEnd, -(days - 1));
 
   try {
-    const [daily, sources, landing, ads, seo, leadsF, visitsF] = await Promise.all([
+    const [daily, sources, landing, ads, seo, leadsF, visitsF, seoWk] = await Promise.all([
       readFile(FILES.TRAFFIC_DAILY), readFile(FILES.TRAFFIC_SOURCES), readFile(FILES.LANDING_PAGES),
       readFile(FILES.ADS_CAMPAIGNS), readFile(FILES.SEO_QUERIES), readFile(FILES.LEADS), readFile(FILES.VISITS),
+      readFile(FILES.SEO_WEEKLY).catch(() => ({ rows: [] })),
     ]);
 
     /* ---- Leads (spam and test rows left out of the counts) ---- */
@@ -101,6 +102,17 @@ export default async function handler(req, res) {
       change: k.prev.i ? Math.round((k.prev.p / k.prev.i - k.now.p / k.now.i) * 10) / 10 : null,
       page: Object.entries(k.pages).sort((a, b) => b[1] - a[1])[0]?.[0] || '',
     })).sort((a, b) => b.impressions - a.impressions).slice(0, 25);
+
+    /* ---- SEO week by week (from the weekly Search Console snapshot) ---- */
+    const wkStarts = [...new Set(seoWk.rows.map(r => String(r.week_start)))].sort().slice(-12);
+    const siteBy = {}; seoWk.rows.filter(r => r.scope === 'site').forEach(r => { siteBy[String(r.week_start)] = r; });
+    const seoWeeks = wkStarts.map(w => { const r = siteBy[w] || {}; return { start: w, end: String(r.week_end || ''), clicks: num(r.clicks), impressions: num(r.impressions), ctr: num(r.ctr), position: num(r.position), queries: num(r.queries) }; });
+    const lastWk = wkStarts[wkStarts.length - 1], seriesWks = wkStarts.slice(-8);
+    const qBy = {};
+    seoWk.rows.filter(r => r.scope === 'query').forEach(r => { (qBy[r.key] = qBy[r.key] || {})[String(r.week_start)] = r; });
+    const seoKeywords = Object.entries(qBy).filter(([, w]) => w[lastWk]).sort((a, b) => num(b[1][lastWk].impressions) - num(a[1][lastWk].impressions)).slice(0, 15)
+      .map(([q, w]) => ({ query: q, page: String(w[lastWk].top_page || ''), clicks: num(w[lastWk].clicks), impressions: num(w[lastWk].impressions),
+        positions: seriesWks.map(s => w[s] ? num(w[s].position) : null) }));
 
     /* ---- Page journey (from the site tracker's Visits) ---- */
     const sessions = {};
@@ -220,6 +232,7 @@ export default async function handler(req, res) {
       traffic: Object.values(byDate),
       sources: Object.values(srcTable), ads: { spend: adSpend, clicks: adClicks, costPerLead: adLeads ? Math.round(adSpend / adLeads) : null },
       keywords, keywordWeek: last ? { from: wkA, to: last } : null,
+      seoWeekly: { weeks: seoWeeks, keywordWeeks: seriesWks, keywords: seoKeywords },
       flow, topPaths, trackedSessions, leads: leadList, pages, pageLeads: pageLeadRows, review, spamSources,
       trackerSince: visitsF.rows.length ? String(visitsF.rows.map(v => v.timestamp).sort()[0]).slice(0, 10) : null,
     });

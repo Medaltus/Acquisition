@@ -954,6 +954,10 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
 
 /* ── Website page ── */
 .ws-kpi .kpi-value{font-size:30px}
+.ws-wk-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.ws-wk-kpi{background:var(--bg);border-radius:10px;padding:10px 14px}.ws-wk-kpi .l{font-size:11.5px;color:var(--muted)}.ws-wk-kpi .v{font-family:var(--font-header);font-size:22px;margin:2px 0}.ws-wk-kpi .s{font-size:11.5px;color:var(--muted)}
+.ws-wk-legend{display:flex;gap:16px;font-size:11.5px;color:var(--muted);margin-top:4px}.ws-wk-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+@media (max-width:760px){.ws-wk-kpis{grid-template-columns:1fr 1fr}}
 .ws-up{color:var(--green-ink);font-weight:600}.ws-down{color:var(--danger);font-weight:600}
 .ws-pace{height:6px;background:var(--bg2);border-radius:3px;margin-top:10px;position:relative;overflow:hidden}
 .ws-pace i{position:absolute;left:0;top:0;bottom:0;background:var(--green);border-radius:3px}
@@ -5452,7 +5456,7 @@ async function renderWebsite(force = false) {
     const d = WS.cache[WS.days] || await wsLoad(WS.days);
     if (!$('page-website').classList.contains('active') && !force) return;
     body.innerHTML = wsKpis(d) + wsTrafficCard(d) +
-      `<div class="ws-grid2">${wsSourcesCard(d)}${wsKeywordsCard(d)}</div>` + wsJourneyCard(d) + wsPagesCard(d);
+      `<div class="ws-grid2">${wsSourcesCard(d)}${wsKeywordsCard(d)}</div>` + wsSeoWeeklyCard(d) + wsJourneyCard(d) + wsPagesCard(d);
     wsDrawTraffic(d); wsDrawDonut(d); wsDrawJourney(d); wsDrawPages(d);
   } catch (e) {
     if (e.message !== 'unauthorized') body.innerHTML = `<div class="ws-empty"><strong>Couldn’t load the website data</strong>${esc(e.message)}</div>`;
@@ -5546,6 +5550,47 @@ function wsKeywordsCard(d) {
   return `<div class="card ws-card"><div class="ws-hd"><div><div class="ws-title">Keyword rankings</div><div class="ws-sub">Google position for the searches that show medaltus.com${wk}</div></div></div>
     <div class="ws-bd" style="padding-top:12px">${body}</div>
     <div class="ws-note">Change compares this week’s average position with last week’s. Lower is better; green is moving up. Hover a search to see the page that ranks.</div></div>`;
+}
+
+/* Search week by week: the Thursday snapshot of Search Console (Monday–Sunday weeks) */
+function wsSeoWeeklyCard(d) {
+  const sw = d.seoWeekly || { weeks: [] }, W = sw.weeks;
+  const head = `<div class="ws-hd"><div><div class="ws-title">Search week by week</div><div class="ws-sub">Google Search Console, Monday to Sunday weeks. Weekly evens out the day-to-day swings.</div></div></div>`;
+  if (!W.length) return `<div class="card ws-card">${head}<div class="ws-bd"><div class="ws-empty"><strong>No weekly snapshot yet</strong>It's written every Thursday once Search Console has the full week.</div></div></div>`;
+  const cur = W[W.length - 1], prev = W[W.length - 2];
+  const posCh = prev && prev.position && cur.position ? Math.round((prev.position - cur.position) * 10) / 10 : null;
+  const kpi = (label, val, sub) => `<div class="ws-wk-kpi"><div class="l">${label}</div><div class="v">${val}</div><div class="s">${sub}</div></div>`;
+  const vs = prev ? ` vs ${wsShort(prev.start)} week` : '';
+  const kpis = `<div class="ws-wk-kpis">
+    ${kpi('Clicks from Google', wsNum(cur.clicks), prev ? wsChange(cur.clicks, prev.clicks) + vs : 'First week')}
+    ${kpi('Times shown in Google', wsNum(cur.impressions), prev ? wsChange(cur.impressions, prev.impressions) + vs : 'First week')}
+    ${kpi('Average position', cur.position || '–', posCh == null ? 'Lower is better' : posCh > 0 ? `<span class="ws-up">▲ ${posCh}</span>${vs}` : posCh < 0 ? `<span class="ws-down">▼ ${Math.abs(posCh)}</span>${vs}` : `No change${vs}`)}
+    ${kpi('Searches we showed up for', wsNum(cur.queries), prev ? wsChange(cur.queries, prev.queries) + vs : 'First week')}</div>`;
+  // Bars = times shown, line = clicks
+  const Wd = 1000, H = 190, L = 44, R = 44, T = 14, B = 26, n = W.length, bw = (Wd - L - R) / n;
+  const maxI = Math.max(1, ...W.map(w => w.impressions)), maxC = Math.max(1, ...W.map(w => w.clicks));
+  const y = (v, m) => H - B - (H - T - B) * v / m;
+  let g = '';
+  W.forEach((w, i) => {
+    const x = L + i * bw, h = (H - T - B) * w.impressions / maxI;
+    g += `<rect x="${x + bw * .2}" y="${H - B - h}" width="${bw * .6}" height="${h}" rx="3" fill="#CFE0FF"><title>${wsShort(w.start)} week: ${wsNum(w.impressions)} shown, ${wsNum(w.clicks)} clicks, position ${w.position}</title></rect>`;
+    g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" style="font-size:11px;fill:#6B7BA2">${wsShort(w.start)}</text>`;
+  });
+  const pts = W.map((w, i) => `${L + i * bw + bw / 2},${y(w.clicks, maxC)}`).join(' ');
+  g += `<polyline points="${pts}" fill="none" stroke="#14B884" stroke-width="2.5" stroke-linejoin="round"/>`;
+  W.forEach((w, i) => { g += `<circle cx="${L + i * bw + bw / 2}" cy="${y(w.clicks, maxC)}" r="3.5" fill="#14B884"/>`; });
+  g += `<text x="6" y="${T + 6}" style="font-size:10.5px;fill:#6B7BA2">${wsNum(maxI)} shown</text><text x="${Wd - 6}" y="${T + 6}" text-anchor="end" style="font-size:10.5px;fill:#14B884">${wsNum(maxC)} clicks</text>`;
+  const chart = `<svg viewBox="0 0 ${Wd} ${H}" width="100%" height="${H}" preserveAspectRatio="none" role="img" aria-label="Weekly clicks and impressions">${g}</svg>
+    <div class="ws-wk-legend"><span><i style="background:#CFE0FF"></i>Times shown</span><span><i style="background:#14B884"></i>Clicks</span></div>`;
+  const KW = sw.keywordWeeks || [], kws = sw.keywords || [];
+  const cell = p => p == null ? '<td class="r muted">–</td>' : `<td class="r"><span class="ws-rank ${p <= 3 ? 'r1' : p <= 10 ? 'r2' : 'r3'}">${p}</span></td>`;
+  const table = kws.length ? `<div class="table-wrap" style="margin-top:14px"><table class="data-table plain"><thead><tr><th>Search</th>${KW.map(w => `<th class="r">${wsShort(w)}</th>`).join('')}<th class="r">Clicks</th></tr></thead><tbody>${kws.map(k => {
+      const ps = k.positions, a = ps[ps.length - 1], b = ps[ps.length - 2];
+      const mv = a != null && b != null ? (b - a > 0 ? ` <span class="ws-up">▲</span>` : b - a < 0 ? ` <span class="ws-down">▼</span>` : '') : '';
+      return `<tr title="${esc(k.page)}"><td>${esc(k.query)}${mv}</td>${ps.map(cell).join('')}<td class="r">${wsNum(k.clicks)}</td></tr>`;
+    }).join('')}</tbody></table></div>` : '';
+  return `<div class="card ws-card">${head}<div class="ws-bd" style="padding-top:12px">${kpis}${chart}${table}</div>
+    <div class="ws-note">Positions are Google's average for the week. Lower is better: 1–3 green, 4–10 navy, 11+ amber. A dash means we didn't show up that week. Hover a search to see the page that ranks.</div></div>`;
 }
 
 function wsJourneyCard(d) {

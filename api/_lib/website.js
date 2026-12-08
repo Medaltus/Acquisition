@@ -2,7 +2,7 @@
  * api/_lib/website.js
  *
  * Shared helpers for the medaltus.com website tracking jobs: Google auth (Sheets, GA4, Search Console),
- * the ten tracking sheets, source grouping, the spam settings and the sync log.
+ * the eleven tracking sheets, source grouping, the spam settings and the sync log.
  * Env: GOOGLE_CLIENT_EMAIL, GOOGLE_PRIVATE_KEY (the scanner's service account; no new keys)
  */
 import crypto from 'node:crypto';
@@ -15,6 +15,7 @@ export const FILES = {
   ADS_CAMPAIGNS: '1oe2gntRRQT9UTQ3BV8HPqwaFYeDjm2vKTmmTVks2U7Q',
   ADS_SEARCH_TERMS: '1KttCQp7fx_sJzxvOPMcBNQL_a_7ABiOoeNYY3ohezGw',
   SEO_QUERIES: '1yn5hrMjvaBXgKATFi9IUemDzQQocrvOOENHyzv8nTN8',
+  SEO_WEEKLY: '1Ab1CFZ31NVf4GQPtVJvNDny-AFsSRvGdDJOmrYejMvc',   // one row per week: site totals, top searches, top pages
   VISITS: '1TiY6SzokVT_c4BmN32ajvCotYinm0eYPCbEwHI0xn9w',
   LEADS: '1d8VwWiEto1myo65s9CLN5eo_cnx0jYj_oB8P8k_3wWA',
   SETTINGS: '1A9PyP33REhJgTrj0mJiCwFBOFIhVkEzmAH6ExGgq9Lg',
