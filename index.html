@@ -5567,7 +5567,7 @@ function wsSeoWeeklyCard(d) {
     ${kpi('Average position', cur.position || '–', posCh == null ? 'Lower is better' : posCh > 0 ? `<span class="ws-up">▲ ${posCh}</span>${vs}` : posCh < 0 ? `<span class="ws-down">▼ ${Math.abs(posCh)}</span>${vs}` : `No change${vs}`)}
     ${kpi('Searches we showed up for', wsNum(cur.queries), prev ? wsChange(cur.queries, prev.queries) + vs : 'First week')}</div>`;
   // Bars = times shown, line = clicks
-  const Wd = 1000, H = 190, L = 44, R = 44, T = 14, B = 26, n = W.length, bw = (Wd - L - R) / n;
+  const Wd = 1000, H = 190, T = 14, B = 26, n = W.length, bw = Math.min((Wd - 88) / n, 110), L = (Wd - bw * n) / 2;
   const maxI = Math.max(1, ...W.map(w => w.impressions)), maxC = Math.max(1, ...W.map(w => w.clicks));
   const y = (v, m) => H - B - (H - T - B) * v / m;
   let g = '';
