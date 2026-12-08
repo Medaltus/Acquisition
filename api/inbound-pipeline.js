@@ -2,7 +2,7 @@
  * api/inbound-pipeline.js
  *
  * Fast-track scan for website form leads. Runs ONE step per call, then starts the next call:
- *   enrich -> products -> amazon -> contacts -> audit_amazon -> audit_web -> audit_projection -> audit_findings -> review
+ *   enrich -> products -> amazon -> grade -> contacts -> audit_amazon -> audit_web -> audit_projection -> audit_findings -> review
  * Brands added by hand on Future Prospects (lead_source "manual", no inbound_at) get the prospect scan instead:
  *   enrich -> products -> amazon -> grade -> scanned
  * Each step reuses the existing endpoint's code, so inbound brands get exactly the same scan as outbound ones.
