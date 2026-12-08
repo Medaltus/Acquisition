@@ -119,10 +119,10 @@ export default async function handler(req, res) {
       const nName = normalizeName(d.brand_name);
       const partner = partners.rows.find(p => normalizeDomain(p.website_url) === domain || normalizeName(p.brand_name) === nName);
       if (partner) return res.status(409).json({ error: `${partner.brand_name} is already a current brand` });
-      const existing = brands.rows.find(b => !String(b.brand_id).startsWith('test-') && (normalizeDomain(b.website_url) === domain || normalizeName(b.brand_name) === nName));
+      const existing = brands.rows.find(b => String(b.brand_id).startsWith('test-') === Boolean(body.test) && (normalizeDomain(b.website_url) === domain || normalizeName(b.brand_name) === nName));
       if (existing) return res.status(409).json({ error: `${existing.brand_name} is already a prospect`, brand_id: existing.brand_id });
       const ids = new Set(brands.rows.map(b => b.brand_id));
-      const baseId = slugify(d.brand_name);
+      const baseId = (body.test ? 'test-' : '') + slugify(d.brand_name);   // test: true makes a row /api/inbound-test-cleanup removes
       let id = baseId, i = 2;
       while (ids.has(id)) id = `${baseId}-${i++}`;
       const stamp = nowIso();
