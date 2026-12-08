@@ -69,7 +69,10 @@ export default async function handler(req, res) {
   try {
     const pulledAt = new Date().toISOString();
     const fresh = [];
-    for (const w of weeks) fresh.push(...await pullWeek(w, pulledAt));
+    for (const w of weeks) {
+      const rows = await pullWeek(w, pulledAt);
+      if (Number(rows[0].impressions) > 0) fresh.push(...rows);   // skip weeks before Search Console has data
+    }
     const { headers, rows } = await readFile(FILES.SEO_WEEKLY);
     const cols = headers.filter(Boolean).length ? headers : HEADERS;
     const pulled = new Set(weeks.map(w => w.start));
