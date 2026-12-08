@@ -3,7 +3,8 @@
  *
  * Product catalog + UPC extraction from a brand's DTC site.
  * Waterfall: Shopify /products.json -> per-product .json -> page JSON-LD / embedded product JSON.
- * Non-Shopify: sitemap.xml -> product pages -> JSON-LD.
+ * Other platforms with a public catalog API: Swell (headless), WooCommerce Store API.
+ * Anything else: sitemap.xml -> product pages -> JSON-LD, falling back to the page's meta tags (name and price only).
  */
 import { fetchJson, fetchText, mapLimit, cleanGtin, sleep } from './util.js';
 import { extractJsonLd, typeIs } from './site.js';
@@ -217,10 +218,92 @@ async function genericCatalog(origin, deadline) {
   const rows = [];
   const { stoppedEarly } = await mapLimit(urls, LIMITS.CONCURRENCY, async url => {
     const page = await fetchText(url);
-    if (page.ok) rows.push(...rowsFromJsonLd(page.text, url));
+    if (page.ok) { const ld = rowsFromJsonLd(page.text, url); rows.push(...(ld.length ? ld : rowsFromMeta(page.text, url))); }
     await sleep(LIMITS.POLITE_DELAY_MS);
   }, deadline);
   return { rows, partial: stoppedEarly, pagesChecked: urls.length };
+}
+
+/* ---------------- Swell (headless stores, e.g. Next.js front ends) ---------------- */
+
+/** Swell stores load images from cdn.swell.store/<store> and ship a public key (pk_...) in their front-end code. */
+async function swellCatalog(origin, homeHtml) {
+  const store = (homeHtml.match(/cdn\.swell\.store(?:%2F|\/)([a-z0-9-]+)/i) || [])[1];
+  if (!store) return null;
+  let key = (homeHtml.match(/pk_[A-Za-z0-9]{20,}/) || [])[0];
+  if (!key) {
+    const chunks = [...new Set([...homeHtml.matchAll(/["'](\/_next\/static\/chunks\/[^"'?]+\.js)(?:\?[^"']*)?["']/g)].map(m => m[1]))].slice(0, 60);
+    for (const c of chunks) {
+      const js = await fetchText(origin + c, { accept: '*/*', retries: 0 });
+      key = js.ok && (js.text.match(/pk_[A-Za-z0-9]{20,}/) || [])[0];
+      if (key) break;
+    }
+  }
+  if (!key) return null;
+  const products = [];
+  for (let page = 1; page <= 4; page++) {
+    let data = null;
+    try {
+      const r = await fetch(`https://${store}.swell.store/api/products?limit=100&page=${page}&expand=variants`, { headers: { Authorization: key } });
+      data = r.ok ? await r.json() : null;
+    } catch { data = null; }
+    if (!data?.results?.length) break;
+    products.push(...data.results);
+    if (products.length >= (data.count || 0)) break;
+  }
+  if (!products.length) return null;
+  const rows = [];
+  for (const p of products) {
+    const variants = p.variants?.results?.length ? p.variants.results : [p];
+    for (const v of variants) {
+      const upc = cleanGtin(v.barcode || v.upc || v.ean || v.gtin || p.barcode || p.upc || p.ean || p.gtin);
+      rows.push({
+        product_title: p.name || '', variant_title: v === p ? '' : (v.name || ''),
+        sku: v.sku || p.sku || '', upc, upc_source: upc ? 'swell' : '',
+        price: v.price ?? p.price ?? '', compare_at_price: p.orig_price || '',
+        available: v.stock_status ? (v.stock_status === 'in_stock' ? 'Y' : 'N') : '',
+        product_type: (p.category || ''), product_url: `${origin}/products/${p.slug || ''}`,
+        image_url: v.images?.[0]?.file?.url || p.images?.[0]?.file?.url || '',
+      });
+    }
+  }
+  return rows;
+}
+
+/* ---------------- WooCommerce (public Store API) ---------------- */
+
+async function wooCatalog(origin) {
+  const rows = [];
+  for (let page = 1; page <= 3; page++) {
+    const data = await fetchJson(`${origin}/wp-json/wc/store/v1/products?per_page=100&page=${page}`);
+    if (!Array.isArray(data) || !data.length) break;
+    for (const p of data) {
+      const minor = Number(p.prices?.currency_minor_unit ?? 2);
+      const price = p.prices?.price ? Number(p.prices.price) / 10 ** minor : '';
+      const upc = cleanGtin(p.sku && /^\d{8,14}$/.test(p.sku) ? p.sku : '');
+      rows.push({
+        product_title: p.name || '', variant_title: '', sku: p.sku || '', upc, upc_source: upc ? 'sku' : '',
+        price, compare_at_price: p.prices?.regular_price && p.on_sale ? Number(p.prices.regular_price) / 10 ** minor : '',
+        available: p.is_in_stock === undefined ? '' : (p.is_in_stock ? 'Y' : 'N'),
+        product_type: (p.categories || []).map(c => c.name).join(', '), product_url: p.permalink || '',
+        image_url: p.images?.[0]?.src || '',
+      });
+    }
+    if (data.length < 100) break;
+  }
+  return rows.length ? rows : null;
+}
+
+/** Last resort for a product page with no JSON-LD: its name and price from meta tags. */
+function rowsFromMeta(html, pageUrl) {
+  const meta = name => (html.match(new RegExp(`<meta[^>]+(?:property|name|itemprop)=["']${name}["'][^>]*content=["']([^"']*)`, 'i'))
+    || html.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name|itemprop)=["']${name}["']`, 'i')) || [])[1] || '';
+  const title = meta('og:title') || (html.match(/<h1[^>]*>([^<]{3,120})<\/h1>/i) || [])[1] || '';
+  const price = meta('product:price:amount') || meta('og:price:amount') || meta('price');
+  const upc = cleanGtin(meta('gtin13') || meta('gtin12') || meta('gtin') || meta('product:upc') || meta('product:ean'));
+  if (!title || !(price || meta('og:type') === 'product' || /\/products?\//.test(pageUrl))) return [];
+  return [{ product_title: title.replace(/\s*[|–-]\s*[^|–-]+$/, '').trim(), variant_title: '', sku: '', upc, upc_source: upc ? 'meta' : '',
+    price, compare_at_price: '', available: '', product_type: '', product_url: pageUrl, image_url: meta('og:image') }];
 }
 
 /* ---------------- Entry point ---------------- */
@@ -243,6 +326,11 @@ export async function scanCatalog(origin, deadline) {
     const { partial } = await fillShopifyBarcodes(origin, rows, deadline);
     return { rows: upcFromSku(rows), method: 'shopify', partial };
   }
+  const home = await fetchText(origin);
+  const swell = home.ok ? await swellCatalog(origin, home.text).catch(() => null) : null;
+  if (swell?.length) return { rows: upcFromSku(swell.slice(0, LIMITS.MAX_VARIANTS)), method: 'swell', partial: false };
+  const woo = await wooCatalog(origin).catch(() => null);
+  if (woo?.length) return { rows: upcFromSku(woo.slice(0, LIMITS.MAX_VARIANTS)), method: 'woocommerce', partial: false };
   const generic = await genericCatalog(origin, deadline);
   const seen = new Set();
   const rows = generic.rows.filter(r => {
@@ -251,8 +339,8 @@ export async function scanCatalog(origin, deadline) {
     seen.add(key);
     return true;
   }).slice(0, LIMITS.MAX_VARIANTS);
-  return { rows: upcFromSku(rows), method: 'sitemap+json-ld', partial: generic.partial };
+  return { rows: upcFromSku(rows), method: 'sitemap+page data', partial: generic.partial };
 }
 
 // exported for tests
-export { barcodesFromScripts, barcodesFromJsonLd, rowsFromJsonLd };
+export { barcodesFromScripts, barcodesFromJsonLd, rowsFromJsonLd, rowsFromMeta, swellCatalog, wooCatalog };

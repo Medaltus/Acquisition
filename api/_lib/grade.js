@@ -5,7 +5,7 @@
  * Brands row every time the dashboard loads, so a manual revenue entry changes the grade at once.
  *
  *   Revenue in $50K–$50M ............ 30   (outside the range = D)
- *   Based in the US ................. 15   (outside the US = D)
+ *   Based in the US ................. 15   (outside the US = 0, not a hard stop)
  *   Beauty / skincare / wellness .... 15
  *   Channel gaps, 5 each ............ 20   (Amazon, Walmart, Target+, TikTok Shop)
  *   Amazon problem we can fix ....... 10   (nobody selling, resellers, 10%+ price gap)
@@ -83,7 +83,7 @@ export function gradeBrand(b, stats) {
   const country = String(b.biz_country || '').trim();
   if (!country) add(5, 'Country unknown');
   else if (US.test(country)) add(15, `Based in the US${b.biz_state ? ` (${b.biz_state})` : ''}`);
-  else { stops.push(`Based outside the US (${country})`); add(0, `Based in ${country}`); }
+  else add(0, `Based outside the US (${country})`);   // not ideal, but not a hard stop
 
   // Category
   if (b.discovery_status === 'Not a Fit') stops.push('Marked not a fit');
