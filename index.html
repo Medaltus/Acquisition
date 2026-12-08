@@ -1411,6 +1411,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
         <div class="page-title">Future Prospects</div>
         <div class="page-sub">Brands found by the scanner. Click a stage to filter, click a brand for its products and outreach notes.</div>
       </div>
+      <button class="btn btn-primary" onclick="openProspectModal()">Add prospect</button>
     </div>
     <div class="pipeline" id="pipeline"></div>
     <div class="filters">
@@ -1559,6 +1560,26 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
     <div class="form-actions">
       <button type="button" class="btn btn-ghost" onclick="closeModal('add-modal')">Cancel</button>
       <button type="submit" class="btn btn-primary" id="partner-save">Add brand</button>
+    </div>
+  </form>
+</div>
+
+<!-- Add prospect modal -->
+<div class="modal-bg" id="prospect-modal" onclick="if(event.target===this)closeModal('prospect-modal')">
+  <form class="modal modal-wide" onsubmit="saveProspect(event)">
+    <h3>Add a prospect</h3>
+    <p>Adds the brand to Future Prospects and starts the same scan the scanner runs: their website, products, Amazon, then the grade. It takes a few minutes.</p>
+    <div class="form-grid">
+      <label>Brand name<input class="input" name="brand_name" required></label>
+      <label>Website<input class="input" name="website_url" placeholder="brand.com" required></label>
+      <label>Contact name<input class="input" name="contact_name"></label>
+      <label>Contact email<input class="input" type="email" name="contact_email"></label>
+      <label class="full">How we found them<input class="input" name="how_found" placeholder="Referral from…, trade show, saw them on TikTok"></label>
+      <label class="full">Notes<textarea class="input" name="notes" rows="3"></textarea></label>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn btn-ghost" onclick="closeModal('prospect-modal')">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="prospect-save">Add and scan</button>
     </div>
   </form>
 </div>
@@ -1726,7 +1747,7 @@ async function load(manual = false) {
     }
   }
 }
-function renderAll() { if ($('page-plan').classList.contains('active')) renderGrowth(); renderCurrent(); renderRetired(); renderInbound(); renderOLeads(); oxBadge(); renderPipeline(); renderAzSeg(); renderProspects(); if ($('page-brand')?.classList.contains('active')) renderBrand(); renderReengage(); renderNoSite(); renderToday(); }
+function renderAll() { if ($('page-plan').classList.contains('active')) renderGrowth(); renderCurrent(); renderRetired(); renderInbound(); renderOLeads(); oxBadge(); renderPipeline(); renderAzSeg(); renderProspects(); if ($('page-brand')?.classList.contains('active')) renderBrand(); renderReengage(); renderNoSite(); renderToday(); if ((DATA?.prospects || []).some(manualScanStep)) watchManualScans(); }
 
 /* ───────────── Navigation ───────────── */
 function showPage(page) {
@@ -2776,6 +2797,42 @@ const PARTNER_FIELDS = ['brand_name', 'website_url', 'category', 'sign_date', 'p
   'channels', 'primary_contact', 'contact_email', 'brand_manager', 'where_met', 'dashboard_url', 'pricing', 'notes'];
 const toInputDate = s => { const d = parseDate(s); return d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : ''; };
 function closeModal(id) { $(id).classList.remove('open'); }
+
+/* ───────────── Add a prospect by hand: saves it and starts the prospect scan ───────────── */
+const PROSPECT_SCAN = { enrich: 'Reading their website', products: 'Scanning products', amazon: 'Checking Amazon', grade: 'Grading' };
+const manualScanStep = p => !p.inbound_at && String(p.lead_source || '').includes('manual') && PROSPECT_SCAN[p.inbound_step] ? p.inbound_step : '';
+function openProspectModal() {
+  const f = $('prospect-modal').querySelector('form'); f.reset();
+  $('prospect-save').disabled = false; $('prospect-save').textContent = 'Add and scan';
+  $('prospect-modal').classList.add('open'); f.brand_name.focus();
+}
+async function saveProspect(e) {
+  e.preventDefault();
+  const f = e.target, btn = $('prospect-save');
+  const data = Object.fromEntries(['brand_name', 'website_url', 'contact_name', 'contact_email', 'how_found', 'notes'].map(k => [k, f[k].value.trim()]));
+  btn.disabled = true; btn.textContent = 'Adding…';
+  try {
+    const r = await api('/api/dashboard-update', { method: 'POST', body: JSON.stringify({ type: 'prospect', action: 'add', data }) });
+    closeModal('prospect-modal');
+    toast(r.started ? `${data.brand_name} added. Scan started, it takes a few minutes.` : `${data.brand_name} added. The scan starts within 5 minutes.`);
+    await load();
+    if (DATA.prospects.some(p => p.brand_id === r.brand_id)) openDrawer(r.brand_id);
+    watchManualScans();
+  } catch (err) {
+    if (err.message !== 'unauthorized') toast(err.message, true);
+    btn.disabled = false; btn.textContent = 'Add and scan';
+  }
+}
+let manualWatch = null;
+function watchManualScans() {
+  if (manualWatch) return;
+  let rounds = 0;
+  manualWatch = setInterval(async () => {
+    rounds++;
+    if (!(DATA?.prospects || []).some(manualScanStep) || rounds > 30) { clearInterval(manualWatch); manualWatch = null; return; }
+    try { await load(); } catch {}
+  }, 30000);
+}
 let PARTNER_EDIT = null;   // { name, retired } while editing; null while adding
 
 function openAddModal() {
@@ -3007,7 +3064,7 @@ function renderProspects() {
     <tr class="row${UI.open === p.brand_id ? ' open' : ''}" onclick="openDrawer('${esc(p.brand_id)}')" tabindex="0" onkeydown="if(event.key==='Enter')openDrawer('${esc(p.brand_id)}')">
       <td><div class="brand-cell">${brandMark(p.brand_name, p.logo_url)}<div>${p.scan_completed_at
         ? `<button class="brand-name brand-btn" title="Open scorecard" onclick="event.stopPropagation();openScorecard('${esc(p.brand_id)}')">${esc(p.brand_name)}</button><span class="sc-chip">Scorecard</span>`
-        : `<div class="brand-name">${esc(p.brand_name)}</div>`}${p.warm_intros ? `<span class="warm-chip" title="${esc(p.warm_intros)}">Warm intro</span>` : ''}${siteLink(p.website_url)}</div></div></td>
+        : `<div class="brand-name">${esc(p.brand_name)}</div>`}${p.warm_intros ? `<span class="warm-chip" title="${esc(p.warm_intros)}">Warm intro</span>` : ''}${manualScanStep(p) ? `<span class="pill st-warn" style="margin-left:6px">${PROSPECT_SCAN[p.inbound_step]}…</span>` : ''}${siteLink(p.website_url)}</div></div></td>
       <td class="nowrap">${gradeChip(p)}</td>
       <td>${esc(p.category) ? `<span class="chip">${esc(p.category)}</span>` : '<span class="muted">—</span>'}</td>
       <td style="max-width:220px">${splitList(p.sources).map(s => `<span class="chip">${esc(s)}</span>`).join('')}</td>
@@ -3067,6 +3124,7 @@ function drawerHtml(p) {
         <button class="dw-x" onclick="closeDrawer()" aria-label="Close">×</button></div>
       <div class="dw-act">${gradeChip(p)} ${amazonPillOnly(p)}<span class="grow"></span><button class="btn btn-ghost btn-sm" onclick="openBrand('${id}','prospects')">Open brand page</button>${outreachSelect(p)}${p.outreach_owner ? `<span class="small muted">Owner: ${esc(p.outreach_owner)}</span>` : ''}</div>
       ${p.website_url ? psBarHtml(p) : ''}
+      ${manualScanStep(p) ? `<div class="dw-next"><span class="lbl">Scan</span><span>${PROSPECT_SCAN[p.inbound_step]}… The grade, products and Amazon check fill in over the next few minutes.</span></div>` : String(p.lead_source || '').includes('manual') && p.inbound_step === 'needs_website' ? `<div class="dw-next"><span class="lbl">Scan</span><span>Couldn't read their website${p.inbound_note ? `: ${esc(p.inbound_note)}` : ''}.</span></div>` : ''}
       <div class="dw-next">${next}</div>
       <div class="dw-tabs">${tabs}</div>
     </div><div class="dw-body">${body}</div></div>`;

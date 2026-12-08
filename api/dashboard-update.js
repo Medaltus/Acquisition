@@ -3,6 +3,8 @@
  *
  * Dashboard writes. POST JSON:
  * { type: 'prospect', brand_id, data: { outreach_status, outreach_owner, next_step, outreach_notes } }
+ * { type: 'prospect', action: 'add', data: { brand_name, website_url, contact_name?, contact_email?, how_found?, notes? } }
+ *   Adds a prospect by hand and starts the prospect scan (enrich -> products -> amazon -> grade).
  * { type: 'partner', action: 'add', data: { brand_name, website_url, sign_date, ... } }
  * { type: 'partner', action: 'update', brand_name, data: { any Partner Brands column, incl. a new brand_name } }
  * { type: 'inbound', brand_id, action: 'answers', data: { hero_products, seller_text, channels, est_revenue, notes } }
@@ -21,7 +23,7 @@
 import { TABS, HEADERS, OUTREACH_STAGES, OUTREACH_CLOSED, STATUS, INBOUND_DONE } from './_lib/schema.js';
 import { kickPipeline } from './_lib/inbound.js';
 import { readTab, appendRows, updateRows } from './_lib/sheets.js';
-import { isDashboardAuthorized, normalizeName, nowIso, parseSellerIds, normalizeDomain } from './_lib/util.js';
+import { isDashboardAuthorized, normalizeName, nowIso, parseSellerIds, normalizeDomain, slugify, appendUnique } from './_lib/util.js';
 
 const PROSPECT_EDITABLE = ['outreach_status', 'outreach_owner', 'next_step', 'outreach_notes',
   'contact_name', 'contact_title', 'contact_email', 'contact_linkedin', 'amazon_seller_id', 'amazon_brand_name',
@@ -108,6 +110,40 @@ export default async function handler(req, res) {
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
 
   try {
+    if (body.type === 'prospect' && body.action === 'add') {
+      const d = clean(body.data, ['brand_name', 'website_url', 'contact_name', 'contact_email', 'how_found', 'notes']);
+      const domain = normalizeDomain(d.website_url);
+      if (!d.brand_name) return res.status(400).json({ error: 'Add the brand name' });
+      if (!domain || !domain.includes('.')) return res.status(400).json({ error: 'Add the brand\'s website' });
+      const [brands, partners] = await Promise.all([readTab(TABS.BRANDS), readTab(TABS.PARTNERS).catch(() => ({ rows: [] }))]);
+      const nName = normalizeName(d.brand_name);
+      const partner = partners.rows.find(p => normalizeDomain(p.website_url) === domain || normalizeName(p.brand_name) === nName);
+      if (partner) return res.status(409).json({ error: `${partner.brand_name} is already a current brand` });
+      const existing = brands.rows.find(b => !String(b.brand_id).startsWith('test-') && (normalizeDomain(b.website_url) === domain || normalizeName(b.brand_name) === nName));
+      if (existing) return res.status(409).json({ error: `${existing.brand_name} is already a prospect`, brand_id: existing.brand_id });
+      const ids = new Set(brands.rows.map(b => b.brand_id));
+      const baseId = slugify(d.brand_name);
+      let id = baseId, i = 2;
+      while (ids.has(id)) id = `${baseId}-${i++}`;
+      const stamp = nowIso();
+      const row = {
+        brand_id: id, brand_name: d.brand_name, website_url: `https://${domain}`, lead_source: 'manual',
+        first_seen: stamp, sources: 'Added by hand', source_count: 1,
+        signals: appendUnique('', `Added by hand${d.how_found ? `: ${d.how_found}` : ''}`),
+        discovery_status: STATUS.NEW, contact_name: d.contact_name, contact_email: d.contact_email,
+        outreach_notes: d.notes, outreach_status: 'Not Contacted', outreach_updated: stamp,
+        inbound_step: 'enrich', inbound_updated: stamp, inbound_attempts: '0',
+      };
+      await appendRows(TABS.BRANDS, brands.headers, [row]);
+      if (d.contact_email) {
+        const contacts = await readTab(TABS.CONTACTS);
+        await appendRows(TABS.CONTACTS, contacts.headers, [{ brand_id: id, brand_name: d.brand_name, name: d.contact_name, title: '', rank: 9,
+          email: d.contact_email, email_source: 'Added by hand', source: 'Added by hand', source_url: '', evidence: d.how_found || 'Added on the dashboard', found_at: stamp }]);
+      }
+      const started = await kickPipeline(req, id);
+      return res.status(200).json({ ok: true, brand_id: id, started, row: { ...row, inbound_step: 'enrich' } });
+    }
+
     if (body.type === 'prospect') {
       const brands = await readTab(TABS.BRANDS);
       const b = brands.rows.find(r => r.brand_id === body.brand_id);

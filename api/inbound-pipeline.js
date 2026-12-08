@@ -3,6 +3,8 @@
  *
  * Fast-track scan for website form leads. Runs ONE step per call, then starts the next call:
  *   enrich -> products -> amazon -> contacts -> audit_amazon -> audit_web -> audit_projection -> audit_findings -> review
+ * Brands added by hand on Future Prospects (lead_source "manual", no inbound_at) get the prospect scan instead:
+ *   enrich -> products -> amazon -> grade -> scanned
  * Each step reuses the existing endpoint's code, so inbound brands get exactly the same scan as outbound ones.
  *
  * ?brand_id=<id>          start that brand's current step in the background and answer right away (202)
@@ -19,12 +21,18 @@ import scanProducts from './scan-products.js';
 import amazonCheck from './amazon-check.js';
 import findContacts from './find-contacts.js';
 import auditScan from './audit-scan.js';
+import gradeBrands from './grade-brands.js';
 
 const STALE_MS = 6 * 60 * 1000;   // a step that hasn't reported back in 6 minutes is retried
 const MAX_ATTEMPTS = 3;
 const MAX_KICKS_PER_CRON = 5;
 
-const next = step => INBOUND_STEPS[INBOUND_STEPS.indexOf(step) + 1] || INBOUND_DONE.REVIEW;
+export const PROSPECT_STEPS = ['enrich', 'products', 'amazon', 'grade'];
+const ALL_STEPS = [...new Set([...INBOUND_STEPS, ...PROSPECT_STEPS])];
+const isProspectRun = b => !b.inbound_at && String(b.lead_source || '').includes('manual');
+const next = (step, b) => isProspectRun(b)
+  ? PROSPECT_STEPS[PROSPECT_STEPS.indexOf(step) + 1] || 'scanned'
+  : INBOUND_STEPS[INBOUND_STEPS.indexOf(step) + 1] || INBOUND_DONE.REVIEW;
 const errText = out => out.body?.error || (out.body?.errors || []).join('; ') || `status ${out.statusCode}`;
 
 async function freshBrand(id) {
@@ -37,7 +45,7 @@ async function runStep(brand) {
   const id = brand.brand_id;
   switch (brand.inbound_step) {
     case 'enrich': {
-      if (![STATUS.NEW, STATUS.NEEDS_URL].includes(brand.discovery_status)) return { step: next('enrich') };
+      if (![STATUS.NEW, STATUS.NEEDS_URL].includes(brand.discovery_status)) return { step: next('enrich', brand) };
       const out = await runHandler(enrichBrands, { brand_id: id });
       if (out.statusCode >= 400) throw new Error(`Enrich: ${errText(out)}`);
       const { brand: b } = await freshBrand(id);
@@ -46,21 +54,21 @@ async function runStep(brand) {
       }
       if (b.discovery_status === STATUS.DUPLICATE) return { step: INBOUND_DONE.FAILED, note: `Same website as another prospect: ${b.signals.split(' | ').find(s => s.startsWith('Duplicate of')) || ''}` };
       if (b.discovery_status === STATUS.NOT_A_FIT) return { step: INBOUND_DONE.NOT_A_FIT, note: 'Their site doesn\'t look like a beauty or wellness brand. Check by hand.' };
-      return { step: next('enrich') };
+      return { step: next('enrich', brand) };
     }
     case 'products': {
       const out = await runHandler(scanProducts, { brand_id: id });
       const note = out.statusCode >= 400 ? `Product scan: ${errText(out)}` : '';
-      return { step: next('products'), note };      // the audit still runs without a product scan
+      return { step: next('products', brand), note };      // the audit still runs without a product scan
     }
     case 'amazon': {
       const out = await runHandler(amazonCheck, { brand_id: id });
-      return { step: next('amazon'), note: out.statusCode >= 400 ? `Amazon check: ${errText(out)}` : '' };
+      return { step: next('amazon', brand), note: out.statusCode >= 400 ? `Amazon check: ${errText(out)}` : '' };
     }
     case 'contacts': {
-      if (brand.contacts_checked_at) return { step: next('contacts') };
+      if (brand.contacts_checked_at) return { step: next('contacts', brand) };
       const out = await runHandler(findContacts, { brand_id: id });
-      return { step: next('contacts'), note: out.statusCode >= 400 ? `Contact search: ${errText(out)}` : '' };
+      return { step: next('contacts', brand), note: out.statusCode >= 400 ? `Contact search: ${errText(out)}` : '' };
     }
     case 'audit_amazon':
     case 'audit_web':
@@ -75,7 +83,11 @@ async function runStep(brand) {
       }
       const out = await runHandler(auditScan, { brand_id: id, stage, ...(scanId ? { scan_id: scanId } : {}) });
       if (out.statusCode >= 400) throw new Error(`Audit ${stage}: ${errText(out)}`);
-      return { step: next(brand.inbound_step), note: (out.body?.notes || []).join('; ') };
+      return { step: next(brand.inbound_step, brand), note: (out.body?.notes || []).join('; ') };
+    }
+    case 'grade': {
+      const out = await runHandler(gradeBrands, { brand_id: id });
+      return { step: next('grade', brand), note: out.statusCode >= 400 ? `Grade: ${errText(out)}` : '' };
     }
     default:
       return null;   // finished or waiting on Jaclyn
@@ -85,7 +97,7 @@ async function runStep(brand) {
 async function runBrand(req, id) {
   let { brands, brand } = await freshBrand(id);
   if (!brand) return { brand_id: id, error: 'Brand not found' };
-  if (!INBOUND_STEPS.includes(brand.inbound_step)) return { brand_id: id, step: brand.inbound_step, note: 'Nothing to run' };
+  if (!ALL_STEPS.includes(brand.inbound_step)) return { brand_id: id, step: brand.inbound_step, note: 'Nothing to run' };
 
   const step = brand.inbound_step;
   await updateRows(TABS.BRANDS, brands.headers, [{ row: brand._row, data: { inbound_updated: nowIso() } }]);
@@ -116,7 +128,7 @@ async function runBrand(req, id) {
   await logRun({ job: 'inbound-pipeline', processed: 1, updated: 1, errors: error,
     notes: `${brand.brand_name}: ${step} -> ${data.inbound_step || step}${data.inbound_note ? ` (${data.inbound_note})` : ''}` });
 
-  if (INBOUND_STEPS.includes(data.inbound_step || step)) await kickPipeline(req, id);
+  if (ALL_STEPS.includes(data.inbound_step || step)) await kickPipeline(req, id);
   return { brand_id: id, ran: step, step: data.inbound_step || step, note: data.inbound_note, error };
 }
 
@@ -139,7 +151,7 @@ export default async function handler(req, res) {
 
     // Cron: restart leads whose step never reported back
     const { rows } = await readTab(TABS.BRANDS);
-    const stalled = rows.filter(b => INBOUND_STEPS.includes(b.inbound_step)
+    const stalled = rows.filter(b => ALL_STEPS.includes(b.inbound_step)
       && (!b.inbound_updated || Date.now() - Date.parse(b.inbound_updated) > STALE_MS))
       .slice(0, MAX_KICKS_PER_CRON);
     for (const b of stalled) await kickPipeline(req, b.brand_id);
