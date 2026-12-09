@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Growth Analysis Form Mockup</title>
+<style>
+:root{--navy:#001f60;--slate:#3d5a9e;--green:#24e9a3;--greenSoft:#8ff3cf;--peach:#f4dfd0;--gray:#eef1f5;--line:#d6dce6;--ink:#1d2433;--muted:#5b6477;--bg:#f6f7fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Gellix,"Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+.wrap{max-width:1200px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:26px;margin:0 0 6px;color:var(--navy)}.lede{color:var(--muted);margin:0 0 28px;max-width:760px;line-height:1.5}
+.label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--slate);font-weight:700;margin:40px 0 12px}
+.note{background:#fff;border:1px solid var(--line);border-left:4px solid var(--green);border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.55;color:var(--ink);margin:14px 0}
+.note b{color:var(--navy)}
+/* CTA band */
+.band{background:var(--navy);background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px;border-radius:18px;padding:56px 40px}
+.card{background:#fff;border-radius:24px;padding:44px;display:grid;grid-template-columns:1.05fr 1fr;gap:44px;align-items:center;box-shadow:0 18px 40px rgba(0,16,48,.35)}
+.eyebrow{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;font-weight:700;color:#0a8f63;text-transform:uppercase}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(36,233,163,.25)}
+.h{font-size:34px;line-height:1.18;color:var(--navy);font-weight:400;margin:14px 0 14px}
+.h em{font-style:normal;font-weight:700;color:var(--green)}
+.p{font-size:16px;line-height:1.6;color:#2f3646;margin:0 0 18px}
+.checks{list-style:none;padding:0;margin:0 0 4px;display:grid;gap:10px}
+.checks li{display:flex;gap:10px;font-size:15px;line-height:1.45;color:var(--navy)}
+.checks li:before{content:"";flex:0 0 20px;height:20px;border-radius:50%;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 7' fill='none' stroke='%23001f60' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat}
+.form{background:var(--gray);border-radius:18px;padding:28px}
+.form h3{margin:0 0 4px;color:var(--navy);font-size:20px}.form .sub{margin:0 0 18px;color:var(--muted);font-size:14px}
+.f{display:block;width:100%;height:48px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 14px;font:inherit;font-size:15px;color:var(--muted);margin-bottom:12px;display:flex;align-items:center}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{display:flex;align-items:center;justify-content:center;height:52px;border-radius:999px;background:var(--navy);color:#fff;font-weight:700;font-size:16px;margin-top:6px}
+.fine{font-size:12px;color:var(--muted);margin-top:12px;text-align:center}
+.alt{margin-top:18px;font-size:14px;color:var(--muted)}.alt a{color:var(--navy);font-weight:700}
+.tag{display:inline-block;background:var(--peach);color:var(--navy);font-size:11px;font-weight:700;border-radius:6px;padding:3px 8px;margin-left:8px;vertical-align:middle;letter-spacing:.04em}
+/* success */
+.ok{background:var(--gray);border-radius:18px;padding:34px 28px;text-align:center}
+.ok .big{width:54px;height:54px;border-radius:50%;background:var(--green);margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--navy);font-weight:800}
+.ok h3{color:var(--navy);margin:0 0 8px}.ok p{margin:0;color:#2f3646;line-height:1.55}
+/* small pieces */
+.pieces{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.piece{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+.piece h4{margin:0 0 10px;font-size:14px;color:var(--navy)}
+.mid{background:var(--navy);border-radius:14px;padding:16px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}
+.mid .b{background:var(--green);color:var(--navy);border-radius:999px;padding:9px 14px;font-weight:700;white-space:nowrap}
+.toc{border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;color:var(--muted)}.toc .b{display:block;margin-top:10px;background:var(--navy);color:#fff;text-align:center;border-radius:999px;padding:8px;font-weight:700}
+.hero{border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px}.hero .b{display:inline-block;background:var(--green);color:var(--navy);border-radius:999px;padding:8px 14px;font-weight:700;margin-right:6px}.hero .o{display:inline-block;border:1.5px solid var(--navy);border-radius:999px;padding:7px 12px;color:var(--navy);font-weight:700}
+.arrow{font-size:12px;color:#0a8f63;font-weight:700;margin-top:10px}
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:stretch}
+.step{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px;line-height:1.45;position:relative}
+.step b{display:block;color:var(--navy);margin-bottom:4px;font-size:14px}
+.step:not(:last-child):after{content:"→";position:absolute;right:-13px;top:50%;transform:translateY(-50%);color:var(--slate);font-weight:800}
+.step.n{background:var(--navy);color:#dfe6f5}.step.n b{color:#fff}
+@media (max-width:900px){.card{grid-template-columns:1fr;padding:28px;gap:28px}.band{padding:28px 14px}.h{font-size:27px}.pieces,.flow{grid-template-columns:1fr}.step:not(:last-child):after{content:"↓";right:50%;top:auto;bottom:-16px;transform:none}.row{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>Free Growth and Gap Analysis form</h1>
+<p class="lede">The bottom call to action on every blog article and case study becomes a real form. Every other "growth analysis" button on those pages scrolls down to it, so there's one form per page.</p>
+
+<div class="label">Blog article + case study pages: bottom section (desktop)</div>
+<div class="band"><div class="card">
+  <div>
+    <div class="eyebrow"><span class="dot"></span>Free growth and gap analysis</div>
+    <h2 class="h">Focus on What You Do Best. <em>We’ll Handle the Complexities.</em></h2>
+    <p class="p">From protecting the revenue you’ve built to unlocking new growth, Medaltus brings the expertise, relationships and dedication of a true extension of your team.</p>
+    <ul class="checks">
+      <li>A look at where your brand sells today and where it could grow next</li>
+      <li>The gaps holding back sales on the channels you already sell on</li>
+      <li>A conversation with our team, not an automated report</li>
+    </ul>
+  </div>
+  <div class="form">
+    <h3>Request your free analysis</h3>
+    <p class="sub">Tell us a little about your brand.</p>
+    <div class="row"><div class="f">Full Name</div><div class="f">Email</div></div>
+    <div class="row"><div class="f">Brand Name</div><div class="f">Website URL</div></div>
+    <div class="btn">Request my analysis</div>
+    <div class="fine">No cost and no commitment.</div>
+  </div>
+</div></div>
+<div class="note"><b>Fields:</b> the same four as the forms on your channel pages (Full Name, Email, Brand Name, Website URL), all required. No sales question. <b>Button:</b> "Request my analysis" (same wording as the mid-article button). The "Let’s Grow Together" button that's there now would move to a small text link under the form ("Prefer to talk first? Contact us"), so the section has one clear action.</div>
+
+<div class="label">After they submit</div>
+<div class="band" style="padding:36px 40px"><div class="card" style="grid-template-columns:1.05fr 1fr">
+  <div><div class="eyebrow"><span class="dot"></span>Free growth and gap analysis</div><h2 class="h" style="font-size:28px">Focus on What You Do Best. <em>We’ll Handle the Complexities.</em></h2></div>
+  <div class="ok"><div class="big">✓</div><h3>Thank you. We’ve got it.</h3><p>We’ll reach out shortly to learn more about your brand and discuss how we can support your growth.</p></div>
+</div></div>
+<div class="note">The thank-you line is the same one your current form uses.</div>
+
+<div class="label">Buttons elsewhere on the page that scroll down to the form</div>
+<div class="pieces">
+  <div class="piece"><h4>Blog: mid-article call to action</h4><div class="mid"><span>Free growth and gap analysis<br>Is your fulfillment operation…</span><span class="b">Request my analysis</span></div><div class="arrow">Today: goes to /contact-us → New: scrolls to the form</div></div>
+  <div class="piece"><h4>Blog: "On this page" sidebar</h4><div class="toc">On this page<br>1. Why fulfillment errors…<br>2. Six fulfillment errors…<span class="b">Free growth analysis</span></div><div class="arrow">Already scrolls to this section, no change</div></div>
+  <div class="piece"><h4>Case study: top of page</h4><div class="hero"><span class="b">Let’s Talk Growth</span><span class="o">All Case Studies</span></div><div class="arrow">Today: goes to /contact-us → New: scrolls to the form</div></div>
+</div>
+
+<div class="label">Mobile</div>
+<div style="max-width:390px"><div class="band" style="padding:20px 12px"><div class="card" style="grid-template-columns:1fr;padding:24px;gap:22px">
+  <div><div class="eyebrow"><span class="dot"></span>Free growth and gap analysis</div><h2 class="h" style="font-size:25px">Focus on What You Do Best. <em>We’ll Handle the Complexities.</em></h2><ul class="checks"><li>Where your brand sells today and where it could grow next</li><li>The gaps holding back sales</li><li>A conversation with our team</li></ul></div>
+  <div class="form" style="padding:20px"><h3>Request your free analysis</h3><div class="f">Full Name</div><div class="f">Email</div><div class="f">Brand Name</div><div class="f">Website URL</div><div class="btn">Request my analysis</div></div>
+</div></div></div>
+
+<div class="label">What happens when someone submits</div>
+<div class="flow">
+  <div class="step n"><b>Form submitted</b>On a blog article or case study page</div>
+  <div class="step"><b>Email to you</b>Webflow's form notification, same as the other forms</div>
+  <div class="step"><b>HubSpot</b>Same HubSpot form connection as your channel pages</div>
+  <div class="step"><b>Lead on the dashboard</b>Today page + Leads, with its source and the article or case study they read</div>
+  <div class="step"><b>Scan runs</b>Website, products, Amazon, grade and contacts, like any inbound lead</div>
+</div>
+<div class="note"><b>How it's built:</b> I'd place a copy of the same shared form your channel pages use, with its fields, Google Analytics and Ads conversion tracking, spam protection and HubSpot connection unchanged, and only restyle it to fit this card. On the dashboard, these leads will be labeled "Growth analysis" with the article or case study they came from, so you know what they were reading. Nothing is published. You publish when you're happy with it.</div>
+</div></body></html>
