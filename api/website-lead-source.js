@@ -54,9 +54,9 @@ export default async function handler(req, res) {
       rowLimit: 200,
     }) }).catch(e => ({ error: e.message }));
     const site = await gcall(GSC, { method: 'POST', body: JSON.stringify({
-      startDate: day(at), endDate: day(at), dimensions: ['country', 'page'], dataState: 'all', rowLimit: 500,
+      startDate: day(at), endDate: day(at), dimensions: ['country', 'page', 'query'], dataState: 'all', rowLimit: 500,
     }) }).catch(e => ({ error: e.message }));
-    const siteClicks = site.error ? site.error : (site.rows || []).filter(r => r.clicks > 0).map(r => ({ keys: r.keys, clicks: r.clicks }));
+    const siteClicks = site.error ? site.error : (site.rows || []).filter(r => r.clicks > 0 || r.keys[0] !== 'usa').map(r => ({ keys: r.keys, clicks: r.clicks, impressions: r.impressions }));
     const searchClicks = gsc.error ? gsc.error : (gsc.rows || []).map(r => ({ keys: r.keys, clicks: r.clicks, impressions: r.impressions }));
     const out = { searchClicks, siteClicks, lead: { id, submitted_at: lead.submitted_at, page_path: path, email: lead.email }, matches: near, events, page_views: pageViews };
     const picks = [...new Map(near.map(e => [`${e.source}|${e.medium}|${e.campaign}`, e])).values()];
