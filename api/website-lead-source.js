@@ -53,8 +53,12 @@ export default async function handler(req, res) {
       dimensionFilterGroups: [{ filters: [{ dimension: 'page', operator: 'contains', expression: path }] }],
       rowLimit: 200,
     }) }).catch(e => ({ error: e.message }));
+    const site = await gcall(GSC, { method: 'POST', body: JSON.stringify({
+      startDate: day(at), endDate: day(at), dimensions: ['country', 'page'], dataState: 'all', rowLimit: 500,
+    }) }).catch(e => ({ error: e.message }));
+    const siteClicks = site.error ? site.error : (site.rows || []).filter(r => r.clicks > 0).map(r => ({ keys: r.keys, clicks: r.clicks }));
     const searchClicks = gsc.error ? gsc.error : (gsc.rows || []).map(r => ({ keys: r.keys, clicks: r.clicks, impressions: r.impressions }));
-    const out = { searchClicks, lead: { id, submitted_at: lead.submitted_at, page_path: path, email: lead.email }, matches: near, events, page_views: pageViews };
+    const out = { searchClicks, siteClicks, lead: { id, submitted_at: lead.submitted_at, page_path: path, email: lead.email }, matches: near, events, page_views: pageViews };
     const picks = [...new Map(near.map(e => [`${e.source}|${e.medium}|${e.campaign}`, e])).values()];
     if (req.query.apply === '1') {
       if (picks.length !== 1) return res.status(200).json({ ...out, applied: false, why: picks.length ? 'More than one possible source' : 'Google Analytics has no record of this submission' });
