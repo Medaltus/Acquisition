@@ -84,32 +84,8 @@
   },
   "crons": [
     {
-      "path": "/api/discover-brands",
-      "schedule": "0 11 * * *"
-    },
-    {
-      "path": "/api/enrich-brands",
-      "schedule": "20 * * * *"
-    },
-    {
-      "path": "/api/scan-products",
-      "schedule": "40 * * * *"
-    },
-    {
-      "path": "/api/amazon-check",
-      "schedule": "50 * * * *"
-    },
-    {
       "path": "/api/sync-hubspot",
       "schedule": "5 * * * *"
-    },
-    {
-      "path": "/api/find-contacts",
-      "schedule": "30 * * * *"
-    },
-    {
-      "path": "/api/match-linkedin",
-      "schedule": "15 12 * * *"
     },
     {
       "path": "/api/inbound-pipeline",
@@ -130,10 +106,6 @@
     {
       "path": "/api/website-ads",
       "schedule": "45 9 * * *"
-    },
-    {
-      "path": "/api/grade-brands",
-      "schedule": "10,40 * * * *"
     },
     {
       "path": "/api/website-seo-weekly",

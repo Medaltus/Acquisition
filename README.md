@@ -190,3 +190,18 @@ Priority: deal stage, then lead status, then lifecycle stage.
   The top person fills the brand's primary contact if it's blank and the brand isn't managed in HubSpot.
 - `match-linkedin`: import a LinkedIn Connections.csv into a tab named `LinkedIn - <Name>` (one tab per person).
   Connections whose company matches a prospect become warm intros on the dashboard and contacts with LinkedIn links.
+
+
+## Paused crons (Dec 2026)
+
+The Future Prospects scan is paused until the outbound process launches, to stop spending on it. Inbound leads and brands added with "Add prospect" still get scanned (the inbound pipeline calls these steps directly). To turn the scan back on, add these lines back to `crons` in vercel.json:
+
+```json
+{"path": "/api/discover-brands", "schedule": "0 11 * * *"},
+{"path": "/api/enrich-brands", "schedule": "20 * * * *"},
+{"path": "/api/scan-products", "schedule": "40 * * * *"},
+{"path": "/api/amazon-check", "schedule": "50 * * * *"},
+{"path": "/api/find-contacts", "schedule": "30 * * * *"},
+{"path": "/api/match-linkedin", "schedule": "15 12 * * *"},
+{"path": "/api/grade-brands", "schedule": "10,40 * * * *"}
+```
