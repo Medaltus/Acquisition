@@ -36,7 +36,16 @@ export default async function handler(req, res) {
     // GA4 reports dateHour in the property's time zone, so match on page and a few hours either side.
     const path = String(lead.page_path || '');
     const near = events.filter(e => e.pagePath === path);
-    const out = { lead: { id, submitted_at: lead.submitted_at, page_path: path, email: lead.email }, matches: near, all_events: events.length };
+    // Also every session that viewed the lead's page in that window, by country and source.
+    const views = await gcall(API, { method: 'POST', body: JSON.stringify({
+      dateRanges: [{ startDate: day(at - 864e5), endDate: day(at + 864e5) }],
+      dimensions: ['dateHour', 'country', 'sessionSource', 'sessionMedium'].map(name => ({ name })),
+      metrics: [{ name: 'screenPageViews' }],
+      dimensionFilter: { filter: { fieldName: 'pagePath', stringFilter: { value: path } } },
+      limit: 200,
+    }) });
+    const pageViews = (views.rows || []).map(r => [...r.dimensionValues.map(v => v.value), r.metricValues[0].value].join(' | '));
+    const out = { lead: { id, submitted_at: lead.submitted_at, page_path: path, email: lead.email }, matches: near, events, page_views: pageViews };
     const picks = [...new Map(near.map(e => [`${e.source}|${e.medium}|${e.campaign}`, e])).values()];
     if (req.query.apply === '1') {
       if (picks.length !== 1) return res.status(200).json({ ...out, applied: false, why: picks.length ? 'More than one possible source' : 'Google Analytics has no record of this submission' });
