@@ -198,7 +198,7 @@ export default async function handler(req, res) {
       total90: all90.length, spam90: spam90.length,
       campaigns: group(l => l.source_group === 'Google Ads' ? `Ads: ${l.campaign ? (campName[String(l.campaign)] || `campaign ${l.campaign}`) : 'no campaign'}` : (l.source_group || 'Unknown'),
         k => k.startsWith('Ads: ') ? 'Limit locations to US and Canada (people in, not interested in) and check where the ads show'
-          : k === 'No tracker visit' ? 'Bots posting straight to the form: add a honeypot field or captcha'
+          : k === 'No tracker visit' ? 'Ad blockers or bots posting straight to the form: if these are mostly spam, add a honeypot field or captcha'
           : 'Not ad traffic: the spam rules catch these'),
       sites: group(l => host(l.referrer), siteAction),
       countries: group(l => l.country, k => `Exclude ${k} in campaign locations if any spam here came from ads`),

@@ -1,0 +1,75 @@
+<!-- Medaltus page tracker: records page views and form leads for the website dashboard -->
+<script>
+(function(){
+  var ENDPOINT='https://new-brands-pi.vercel.app/api/website-track';
+  var stopped=false,vid,sid,keep=window.mdCookieChoice!=='rejected';
+  function newId(){return (Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,24);}
+  vid=newId();sid=newId();
+  if(keep){try{
+    vid=localStorage.getItem('md_vid')||vid;localStorage.setItem('md_vid',vid);
+    var last=Number(localStorage.getItem('md_sid_t'))||0,s0=localStorage.getItem('md_sid');
+    if(s0&&Date.now()-last<=1800000)sid=s0;localStorage.setItem('md_sid',sid);
+    localStorage.setItem('md_sid_t',String(Date.now()));
+  }catch(e){}}
+  var q=new URLSearchParams(location.search);
+  var here={ref:document.referrer,us:q.get('utm_source')||'',um:q.get('utm_medium')||'',uc:q.get('utm_campaign')||'',gclid:!!(q.get('gclid')||q.get('gbraid')||q.get('wbraid'))};
+  /* This tab's visit stays in the browser and is only sent if they submit a form */
+  var land=null,hist=[];
+  try{
+    land=JSON.parse(sessionStorage.getItem('md_land')||'null');
+    if(!land){land={ref:here.ref,us:here.us,um:here.um,uc:here.uc,gclid:here.gclid,path:location.pathname,t:Date.now()};sessionStorage.setItem('md_land',JSON.stringify(land));}
+    hist=JSON.parse(sessionStorage.getItem('md_hist')||'[]');
+    hist.push({p:location.pathname,t:Date.now()});hist=hist.slice(-60);
+    sessionStorage.setItem('md_hist',JSON.stringify(hist));
+  }catch(e){}
+  function send(data){
+    var lead=data.t==='lead';
+    if(!lead&&(stopped||window.mdCookieChoice==='rejected'))return;
+    data.vid=vid;data.sid=sid;data.path=location.pathname;
+    data.consent=window.mdCookieChoice==='accepted'?'accepted':'none';
+    if(lead){data.land=land;data.hist=hist;}
+    fetch(ENDPOINT,{method:'POST',body:JSON.stringify(data),keepalive:true,headers:{'Content-Type':'text/plain'}})
+      .then(function(r){return r.json();})
+      .then(function(j){if(j&&j.drop){stopped=true;try{localStorage.removeItem('md_vid');localStorage.removeItem('md_sid');}catch(e){}}})
+      .catch(function(){});
+  }
+  function view(){var d={t:'view'};for(var k in here)d[k]=here[k];send(d);}
+  view();
+  document.addEventListener('click',function(e){
+    if(e.target.closest&&e.target.closest('.md-ck-accept')&&stopped){stopped=false;window.mdCookieChoice='accepted';try{localStorage.setItem('md_vid',vid);localStorage.setItem('md_sid',sid);}catch(x){}view();}
+  },true);
+  var started=new WeakMap(),pending=new WeakMap();
+  document.addEventListener('focusin',function(e){
+    var f=e.target.closest&&e.target.closest('.w-form form');
+    if(f&&!started.has(f))started.set(f,Date.now());
+  },true);
+  document.addEventListener('submit',function(e){
+    var f=e.target;if(!f||!f.closest||!f.closest('.w-form'))return;
+    var fields={};
+    Array.prototype.forEach.call(f.elements,function(el){
+      if(!el.name||el.disabled)return;
+      var t=(el.type||'').toLowerCase();
+      if(t==='hidden'||t==='password'||t==='submit'||t==='button'||t==='file')return;
+      if((t==='checkbox'||t==='radio')&&!el.checked)return;
+      if(/recaptcha|captcha|honeypot/i.test(el.name))return;
+      fields[el.name]=fields[el.name]?fields[el.name]+', '+el.value:el.value;
+    });
+    var s=started.get(f);
+    pending.set(f.closest('.w-form'),{t:'lead',form:f.getAttribute('data-name')||f.getAttribute('name')||'Website form',fields:fields,fill_sec:s?(Date.now()-s)/1000:0,
+      ref:here.ref,us:here.us,um:here.um,uc:here.uc,gclid:here.gclid});
+  },true);
+  function shown(el){return el&&getComputedStyle(el).display!=='none';}
+  function watch(){
+    document.querySelectorAll('.w-form').forEach(function(w){
+      if(w.dataset.mdTrack)return;w.dataset.mdTrack='1';
+      var done=w.querySelector('.w-form-done');if(!done)return;
+      new MutationObserver(function(){
+        var p=pending.get(w);
+        if(p&&shown(done)){pending.delete(w);send(p);}
+      }).observe(done,{attributes:true,attributeFilter:['style','class']});
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
+})();
+</script>
+<!-- End Medaltus page tracker -->

@@ -4,8 +4,7 @@
  * Daily cron, two jobs:
  *   1. Trims Visits: page views older than 90 days are removed, except for visitors who became leads
  *      (their history stays so the Leads click-in keeps working).
- *   2. Catches submissions the page tracker never saw. Spam bots often post straight to Webflow without
- *      loading the page, so they skip the tracker. Every submission the scanner's Webflow webhook logged
+ *   2. Catches submissions the page tracker never saw (an ad blocker, or a bot posting straight to Webflow). Every submission the scanner's Webflow webhook logged
  *      in the Inbound Log in the last 7 days that has no matching Leads row is added to Leads with
  *      0 pages viewed, then scored like any other lead.
  */
@@ -52,9 +51,10 @@ export default async function handler(req, res) {
         source_group: 'No tracker visit', source: '', medium: '', campaign: '', has_gclid: '', landing_page: '',
         pages_viewed: 0, page_history: '', time_on_site_sec: '', country: '', ip_hash: '', fill_sec: '',
       };
-      const sc = scoreLead(lead, settings, []);
+      // Not being tracked is no spam signal on its own (cookie choice or ad blocker); score the rest.
+      const sc = scoreLead({ ...lead, pages_viewed: 99, time_on_site_sec: 999 }, settings, []);
       lead.spam_score = sc.score;
-      lead.spam_reasons = ['Never loaded the page (sent straight to the form)', ...sc.reasons.filter(x => !/No pages viewed/.test(x))].join('; ');
+      lead.spam_reasons = ['Not tracked (cookie choice, ad blocker, or bot)', ...sc.reasons].join('; ');
       lead.status = sc.status;
       added.push(lead);
       existingIds.add(id);

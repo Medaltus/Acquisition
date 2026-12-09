@@ -6,6 +6,7 @@
  *   lead - a form submission: joined to the visitor's page history, scored for spam, added to Leads
  * Only accepts calls from medaltus.com. Drops bots. Honors the cookie bar: nothing is sent after
  * "Reject", and visitors in the consent-first countries are only stored after "Accept all".
+ * Form submissions are always stored: giving us an email is the consent.
  * It never touches the form itself; Webflow still sends every submission to HubSpot and email.
  */
 import crypto from 'node:crypto';
@@ -122,8 +123,12 @@ export default async function handler(req, res) {
 
   const country = String(req.headers['x-vercel-ip-country'] || '').toUpperCase();
   const consent = b.consent === 'accepted' ? 'accepted' : 'none';
-  if (b.consent === 'rejected') return res.status(200).json({ ok: true, stored: false });
-  if (consent !== 'accepted' && CONSENT_FIRST.includes(country)) return res.status(200).json({ ok: true, stored: false, drop: true });
+  // Page views honor the cookie bar. A form submission is always recorded: someone who hands us their
+  // email is asking us to contact them, so the submission itself is the consent.
+  if (b.t !== 'lead') {
+    if (b.consent === 'rejected') return res.status(200).json({ ok: true, stored: false });
+    if (consent !== 'accepted' && CONSENT_FIRST.includes(country)) return res.status(200).json({ ok: true, stored: false, drop: true });
+  }
 
   const vid = clip(b.vid, 40), sid = clip(b.sid, 40);
   if (!/^[a-z0-9-]{8,40}$/i.test(vid) || !/^[a-z0-9-]{8,40}$/i.test(sid)) return res.status(400).json({ ok: false });
@@ -143,7 +148,18 @@ export default async function handler(req, res) {
     if (b.t === 'lead') {
       const [visits, leads, settings] = await Promise.all([readFile(FILES.VISITS), readFile(FILES.LEADS), loadSettings()]);
       const f = readFields(b.fields);
-      const { mine, entry, history, timeOnSite } = buildHistory(visits.rows, vid, sid, now);
+      let { mine, entry, history, timeOnSite } = buildHistory(visits.rows, vid, sid, now);
+      // No stored visits (cookie bar not accepted): use the visit the browser kept for this tab and
+      // sent only with the form - where they landed, how they got there, and the pages they read.
+      const land = b.land && typeof b.land === 'object' ? b.land : null;
+      if (!entry && land) {
+        entry = { referrer: clip(land.ref, 300), utm_source: clip(land.us, 100), utm_medium: clip(land.um, 100),
+          utm_campaign: clip(land.uc, 150), has_gclid: land.gclid ? 'yes' : '', page_path: clip(land.path, 300) };
+        const pages = Array.isArray(b.hist) ? b.hist.slice(-60) : [];
+        mine = pages.length ? pages : [entry];
+        history = pages.map(h => `${new Date(Number(h.t) || Date.now()).toISOString().slice(0, 16).replace('T', ' ')} ${clip(h.p, 300)}`).join(' → ');
+        if (Number(land.t)) timeOnSite = Math.max(0, Math.round((Date.now() - Number(land.t)) / 1000));
+      }
       const src = entry ? visitSource(entry.referrer, entry.utm_source, entry.utm_medium) : visitSource(b.ref, b.us, b.um);
       const gclid = entry ? entry.has_gclid === 'yes' : Boolean(b.gclid);
       const lead = {
