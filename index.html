@@ -5919,7 +5919,12 @@ const MT_PAGES = [
 ];
 function leadSrc(p) { return WS.leadSrc ? WS.leadSrc[String(p.contact_email || '').trim().toLowerCase()] || null : null; }
 function formPage(p) {
-  const byPath = path => { const hit = MT_PAGES.find(x => x[1] === path); return hit ? { label: hit[2] + ' form', path } : path ? { label: path, path } : null; };
+  const byPath = path => {
+    const hit = MT_PAGES.find(x => x[1] === path); if (hit) return { label: hit[2] + ' form', path };
+    const ga = String(path || '').match(/^\/(blog|case-studies)\/([^/?#]+)/);
+    if (ga) { const name = ga[2].replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()); return { label: `Growth analysis form (${ga[1] === 'blog' ? 'blog' : 'case study'}: ${name})`, path, growth: true }; }
+    return path ? { label: path, path } : null;
+  };
   const src = leadSrc(p);
   if (src?.page) return byPath(src.page);
   const msg = String(p.form_message || '');
