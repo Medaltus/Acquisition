@@ -24,7 +24,7 @@ export default async function handler(req, res) {
     const day = d => new Date(d).toISOString().slice(0, 10);
     const report = await gcall(API, { method: 'POST', body: JSON.stringify({
       dateRanges: [{ startDate: day(at - 864e5), endDate: day(at + 864e5) }],
-      dimensions: ['dateHour', 'eventName', 'country', 'pagePath', 'sessionSource', 'sessionMedium', 'sessionCampaignName'],
+      dimensions: ['dateHour', 'eventName', 'country', 'pagePath', 'sessionSource', 'sessionMedium', 'sessionCampaignName'].map(name => ({ name })),
       metrics: [{ name: 'eventCount' }],
       dimensionFilter: { filter: { fieldName: 'eventName', inListFilter: { values: ['generate_lead', 'form_submit', 'form_lead'] } } },
       limit: 500,
