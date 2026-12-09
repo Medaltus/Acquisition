@@ -8,8 +8,9 @@
  * Needs the dashboard password (same as the rest of the dashboard).
  */
 import { isDashboardAuthorized } from './_lib/util.js';
-import { FILES, GA4_PROPERTY, gcall, readFile, updateRows, sourceGroup } from './_lib/website.js';
+import { FILES, GA4_PROPERTY, GSC_SITE, gcall, readFile, updateRows, sourceGroup } from './_lib/website.js';
 
+const GSC = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(GSC_SITE)}/searchAnalytics/query`;
 const API = `https://analyticsdata.googleapis.com/v1beta/properties/${GA4_PROPERTY}:runReport`;
 
 export default async function handler(req, res) {
@@ -45,7 +46,16 @@ export default async function handler(req, res) {
       limit: 200,
     }) });
     const pageViews = (views.rows || []).map(r => [...r.dimensionValues.map(v => v.value), r.metricValues[0].value].join(' | '));
-    const out = { lead: { id, submitted_at: lead.submitted_at, page_path: path, email: lead.email }, matches: near, events, page_views: pageViews };
+    // Google search clicks to that page that day, by country (Search Console keeps these whatever the cookie choice).
+    const gsc = await gcall(GSC, { method: 'POST', body: JSON.stringify({
+      startDate: day(at - 864e5), endDate: day(at),
+      dimensions: ['date', 'country', 'query'],
+      dimensionFilter: undefined,
+      dimensionFilterGroups: [{ filters: [{ dimension: 'page', operator: 'contains', expression: path }] }],
+      rowLimit: 200,
+    }) }).catch(e => ({ error: e.message }));
+    const searchClicks = gsc.error ? gsc.error : (gsc.rows || []).map(r => ({ keys: r.keys, clicks: r.clicks, impressions: r.impressions }));
+    const out = { searchClicks, lead: { id, submitted_at: lead.submitted_at, page_path: path, email: lead.email }, matches: near, events, page_views: pageViews };
     const picks = [...new Map(near.map(e => [`${e.source}|${e.medium}|${e.campaign}`, e])).values()];
     if (req.query.apply === '1') {
       if (picks.length !== 1) return res.status(200).json({ ...out, applied: false, why: picks.length ? 'More than one possible source' : 'Google Analytics has no record of this submission' });
