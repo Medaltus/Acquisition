@@ -48,9 +48,8 @@ export default async function handler(req, res) {
     const pageViews = (views.rows || []).map(r => [...r.dimensionValues.map(v => v.value), r.metricValues[0].value].join(' | '));
     // Google search clicks to that page that day, by country (Search Console keeps these whatever the cookie choice).
     const gsc = await gcall(GSC, { method: 'POST', body: JSON.stringify({
-      startDate: day(at - 864e5), endDate: day(at),
-      dimensions: ['date', 'country', 'query'],
-      dimensionFilter: undefined,
+      startDate: day(at - 864e5), endDate: day(at + 864e5),
+      dimensions: ['date', 'country'], dataState: 'all',
       dimensionFilterGroups: [{ filters: [{ dimension: 'page', operator: 'contains', expression: path }] }],
       rowLimit: 200,
     }) }).catch(e => ({ error: e.message }));
