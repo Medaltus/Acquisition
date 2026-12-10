@@ -1778,8 +1778,8 @@ function showPage(page) {
    Edit this list as work moves: st = prog (in progress) | next | wait (waiting on Jaclyn) | idea */
 const IP_STATUS = { prog: ['In progress', 'ip-st-prog'], next: ['Next up', 'ip-st-next'], wait: ['Waiting on you', 'ip-st-wait'], idea: ['Idea', 'ip-st-idea'] };
 const IP_TODOS = [
-  { t: 'Move the growth and gap analysis to after the call', area: 'Analysis', st: 'next',
-    d: 'It’s a lot for a warm lead, and before the call it has to guess. New order: first reply and call booking, the discovery deck on the call, a recap of the call the next day, then the analysis built on what they told us (best sellers, volume, goals) alongside the proposal. Until the analysis process is approved, the recap stands in for it.' },
+  { t: 'Move the partner brief and analysis to after the call', area: 'Analysis', st: 'next',
+    d: 'The partner brief (MANTLE example) and the growth and gap analysis are a lot for someone who just filled in a form. New order: first reply and call booking, the discovery deck on the call, then the brief the next day as the call recap, built on what they told us (volume, channels, SKUs, timing, goals), with the proposal after. Rework the brief’s page 2 from “tell us about you” to “what we heard”, and fill its placeholders (pricing, minimums, term, ops lead) at proposal time.' },
   { t: 'Replace HubSpot: decide on 2 HubSpot leads that never made it here', area: 'Replace HubSpot', st: 'wait',
     d: 'Everything else in HubSpot is here already (4 inbound leads, partners) or is spam, vendors and tests. Two to decide on: Hannah Melotto (Melotto Group, Contact page, Sep 27) and Tracy Kritzman (Shopify & DTC page, gmail, Sep 18). Add them as inbound leads, or skip. Then the hourly HubSpot sync can be turned off.' },
   { t: 'Replace HubSpot: paste the updated Gmail email log script', area: 'Replace HubSpot', st: 'wait',
@@ -1813,6 +1813,7 @@ const IP_TODOS = [
 const IP_FILES = () => [
   { k: 'Whiteboard', t: 'Inbound Response Map', d: 'Steps once a brand replies, the call agenda and the expansion ladder. Edit right on the board.', u: 'https://claude.ai/artifact/8mkXKuhHXokh44jWXJgJjH' },
   { k: 'Deck', t: 'Discovery call deck: RAW115 example', d: 'The 11-slide deck for a 30-minute discovery call, in our brand style: their brand today, who we are, results, what we noticed as questions, channel map, how we partner, next steps. Duplicate it for each brand and swap the brand details.', u: 'https://claude.ai/artifact/ERixjB4xKwYsT3QovN142Q' },
+  { k: 'Example', t: 'MANTLE: 3PL partner brief', d: 'Six-page brief: what happens next, the facility, how we partner, onboarding, FAQ. Built as the form follow-up; moving to after the call as the recap.', u: '/mockups/mantle-3pl-partner-brief.pdf' },
   { k: 'Mockup', t: 'MANTLE: 3PL growth and gap analysis', d: 'Example for a 3PL lead based outside the US: delivery today vs from the US, readiness checklist, what US stock opens up.', u: '/mockups/mantle-3pl-gap-analysis.html' },
   { k: 'Mockup', t: 'MANTLE: Amazon growth and gap analysis', d: 'Same brand, as if they had asked about Amazon: barcode conflict headline, footprint with potential, two-year on-ramp, both partnership models.', u: '/mockups/mantle-amazon-gap-analysis.html' },
   { k: 'Mockup', t: 'MANTLE: Walmart growth and gap analysis', d: 'Same brand, as if they had asked about Walmart: the US-warehouse rule as the headline, Walmart’s seller checklist, Walmart by the numbers.', u: '/mockups/mantle-walmart-gap-analysis.html' },
