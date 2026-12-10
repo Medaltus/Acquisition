@@ -19,7 +19,7 @@ const PROSPECT_FIELDS = [
   'scan_status', 'scan_completed_at', 'audit_status', 'role_emails', 'warm_intros', 'contacts_checked_at', 'hubspot_company_id',
   // Inbound (website form)
   'form_message', 'hero_products', 'est_revenue', 'inbound_at', 'inbound_step', 'inbound_updated', 'inbound_note',
-  'inbound_answers', 'audit_sent_at', 'audit_due', 'followup_case', 'reply_stage', 'reply_stage_at',
+  'inbound_answers', 'audit_sent_at', 'audit_due', 'followup_case', 'reply_stage', 'reply_stage_at', 'call_at',
   // Prospect grade inputs
   'biz_street', 'biz_city', 'biz_state', 'biz_postal', 'biz_country', 'address_source',
   'rev_published_low', 'rev_published_high', 'rev_published_source', 'monthly_visits', 'visits_source',

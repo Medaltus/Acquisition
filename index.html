@@ -4519,7 +4519,7 @@ function emailCard(p) {
 /* Where an inbound lead is in the reply flow (Inbound Flow › Once they reply). Touches come from the email log;
    the call, proposal and outcome are set by hand. */
 const IB_FLOW = [['reply', 'First reply'], ['touch2', 'Follow-up'], ['touch3', 'Touch 3'], ['replied', 'They replied'], ['call', 'Call'], ['proposal', 'Proposal'], ['won', 'Partner']];
-const IB_STAGES = { call_booked: 'Call booked', call_held: 'Call held', proposal_sent: 'Proposal sent', won: 'Partner', not_now: 'Not now', lost: 'Closed out' };
+const IB_STAGES = { call_booked: 'Call booked', no_show: 'No-show', call_held: 'Call held', proposal_sent: 'Proposal sent', won: 'Partner', not_now: 'Not now', lost: 'Closed out' };
 function ibFlow(p) {
   const msgs = [...(p.email?.recent || [])].sort((a, b) => String(a.sent_at).localeCompare(String(b.sent_at)));
   const firstIn = msgs.find(m => m.direction !== 'Sent');
@@ -4544,6 +4544,8 @@ function ibFlow(p) {
   if (n >= 1) done.add('reply'); if (n >= 2) done.add('touch2'); if (n >= 3) done.add('touch3');
   if (firstIn) { done.add('replied'); if (n < 2) skip.add('touch2'); if (n < 3) skip.add('touch3'); }
   if (['call_held', 'proposal_sent', 'won'].includes(st)) done.add('call');
+  const callAt = parseDate(p.call_at), callWhen = callAt ? callTime(callAt) : '';
+  const ago = d => { const k = dayDiff(new Date(), d); return k <= 0 ? 'today' : k === 1 ? '1 day ago' : `${k} days ago`; };
   if (['proposal_sent', 'won'].includes(st)) done.add('proposal');
   if (st === 'won') done.add('won');
   const bday = (d, k) => addBizDays(parseDate(d), k);
@@ -4552,8 +4554,13 @@ function ibFlow(p) {
   else if (st === 'not_now') { text = 'Not now · quarterly nurture'; }
   else if (st === 'lost') { text = 'Closed out'; }
   else if (st === 'proposal_sent') { text = `Proposal sent ${shortDay(parseDate(p.reply_stage_at))}`; next = 'Follow up on the proposal'; due = bday(p.reply_stage_at, 3); nextId = 'won'; }
-  else if (st === 'call_held') { text = `Call held ${shortDay(parseDate(p.reply_stage_at))}`; next = 'Recap + proposal'; due = bday(p.reply_stage_at, 1); nextId = 'proposal'; }
-  else if (st === 'call_booked') { text = 'Call booked'; next = 'Hold the call'; nextId = 'call'; }
+  else if (st === 'call_held') { const d = callAt || parseDate(p.reply_stage_at); text = `Call held ${shortDay(d)} · ${ago(d)}`; next = 'Recap + proposal'; due = addBizDays(d, 1); nextId = 'proposal'; }
+  else if (st === 'no_show') { const d = callAt || parseDate(p.reply_stage_at); text = `No-show ${shortDay(d)}${callAt ? ', ' + callWhen : ''} · ${ago(d)}`; tone = 'st-warn'; next = 'Sorry-we-missed-you email, then rebook'; due = d; nextId = 'call'; }
+  else if (st === 'call_booked') {
+    if (callAt && callAt > new Date()) { text = `Call booked ${shortDay(callAt)}, ${callWhen}`; next = 'Hold the call'; due = callAt; nextId = 'call'; }
+    else if (callAt) { text = `Call was ${shortDay(callAt)}, ${callWhen}: held or no-show?`; tone = 'st-warn'; next = 'Mark the call held or no-show'; nextId = 'call'; }
+    else { text = 'Call booked · add the date'; next = 'Hold the call'; nextId = 'call'; }
+  }
   else if (firstIn) { text = `Replied ${shortDay(parseDate(firstIn.sent_at))}: needs you`; tone = 'st-warn'; next = 'Answer and book the call'; due = bday(firstIn.sent_at, 1); nextId = 'call'; }
   else if (!n) { text = 'Form in, no reply sent yet'; next = 'First reply'; due = bday(p.inbound_at, 1); nextId = 'reply'; }
   else {
@@ -4570,9 +4577,10 @@ function ibFlow(p) {
 function ibProgressCell(p) {
   const f = ibFlow(p), id = esc(p.brand_id);
   const dots = `<div class="ox-dots">${(f.re ? RE_FLOW : IB_FLOW).map(([k, l]) => `<i title="${l}" class="${f.done.has(k) ? 'done' : f.skip.has(k) ? 'stop' : f.nextId === k ? 'next' : f.stopped ? 'stop' : ''}"></i>`).join('')}</div>`;
+  const callLink = ['call_booked', 'no_show', 'call_held'].includes(p.reply_stage) ? ` <a href="#" class="small" onclick="ibSetCall('${id}');return false">${p.call_at ? 'Change call date' : 'Add call date'}</a>` : '';
   const sel = `<select class="ox-out" onchange="ibSetStage('${id}',this.value)"><option value="">${p.reply_stage ? 'Clear stage' : 'Set stage…'}</option>${Object.entries(IB_STAGES).map(([k, l]) => `<option value="${k}"${p.reply_stage === k ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
   const nxt = f.next ? `<div class="ib-next"><span class="k">Next:</span> ${esc(f.next)}${f.due ? ` <span class="pill ${f.overdue ? 'st-bad' : f.left === 0 ? 'st-warn' : 'st-na'}">${f.overdue ? `Overdue ${-f.left} day${f.left === -1 ? '' : 's'}` : f.left === 0 ? 'Due today' : `Due ${shortDay(f.due)}`}</span>` : ''}</div>` : '';
-  return `${dots}<div class="ox-step">${f.tone === 'st-na' ? esc(f.text) : `<span class="pill ${f.tone}">${esc(f.text)}</span>`}</div>${nxt}<div style="margin-top:6px">${sel}</div>`;
+  return `${dots}<div class="ox-step">${f.tone === 'st-na' ? esc(f.text) : `<span class="pill ${f.tone}">${esc(f.text)}</span>`}</div>${nxt}<div style="margin-top:6px">${sel}${callLink}</div>`;
 }
 function ibNextCell(p) {
   const f = ibFlow(p);
@@ -4582,11 +4590,48 @@ function ibNextCell(p) {
   const when = f.overdue ? `Overdue ${-f.left} day${f.left === -1 ? '' : 's'}` : f.left === 0 ? 'Due today' : `Due ${shortDay(f.due)}`;
   return `<div class="small" style="margin-bottom:4px">${esc(f.next)}</div><span class="pill ${cls}">${when}</span>`;
 }
+/* Call date: typed as "2026-12-10 3:00 PM" (time optional), saved as an ISO timestamp */
+const callTime = d => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+function callInputDefault(p) {
+  const d = parseDate(p.call_at) || new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${callTime(d)}`;
+}
+function parseCallInput(t) {
+  const m = String(t || '').trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T]+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?)?$/i);
+  if (!m) return null;
+  let h = m[4] ? +m[4] : 12; const min = m[5] ? +m[5] : 0, ap = (m[6] || '').toLowerCase();
+  if (ap === 'pm' && h < 12) h += 12; if (ap === 'am' && h === 12) h = 0;
+  const d = new Date(+m[1], +m[2] - 1, +m[3], h, min);
+  return isNaN(d) ? null : d;
+}
+function askCallDate(p, stage) {
+  const q = stage === 'call_booked' ? 'When is the call?' : 'When was the call?';
+  while (true) {
+    const t = prompt(`${q} ${p.brand_name} (e.g. 2026-12-10 3:00 PM)`, callInputDefault(p));
+    if (t === null) return undefined;          // cancelled
+    if (!t.trim()) return '';
+    const d = parseCallInput(t); if (d) return d.toISOString();
+    alert('Use the format 2026-12-10 3:00 PM');
+  }
+}
+async function ibSetCall(id) {
+  const p = DATA.prospects.find(x => x.brand_id === id); if (!p) return;
+  const call_at = askCallDate(p, p.reply_stage); if (call_at === undefined) return;
+  try {
+    const r = await ibPost(id, 'stage', { stage: p.reply_stage, call_at });
+    Object.assign(p, { call_at: r.call_at ?? call_at });
+    renderAll(); toast(`${p.brand_name}: call date saved`);
+  } catch (e) { if (e.message !== 'unauthorized') toast(e.message, true); }
+}
 async function ibSetStage(id, stage) {
   const p = DATA.prospects.find(x => x.brand_id === id); if (!p) return;
+  const extra = {};
+  if (['call_booked', 'no_show', 'call_held'].includes(stage)) {
+    const c = askCallDate(p, stage); if (c === undefined) { renderAll(); return; } extra.call_at = c;
+  }
   try {
-    const r = await ibPost(id, 'stage', { stage });
-    Object.assign(p, { reply_stage: r.reply_stage, reply_stage_at: r.reply_stage_at });
+    const r = await ibPost(id, 'stage', { stage, ...extra });
+    Object.assign(p, { reply_stage: r.reply_stage, reply_stage_at: r.reply_stage_at }, r.call_at !== undefined ? { call_at: r.call_at } : {});
     renderAll(); toast(stage ? `${p.brand_name}: ${IB_STAGES[stage]}` : 'Stage cleared');
   } catch (e) { if (e.message !== 'unauthorized') toast(e.message, true); renderAll(); }
 }

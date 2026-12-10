@@ -17,12 +17,12 @@
  * { type: 'note', action: 'add', brand_id, brand_name, kind: 'note' | 'call' | 'decision', text }
  * { type: 'note', action: 'delete', note_id }
  * { type: 'dnc', action: 'add' | 'remove', values: [email or domain], brand_id?, brand_name?, reason? }
- * { type: 'inbound', brand_id, action: 'stage', stage }
+ * { type: 'inbound', brand_id, action: 'stage', stage, call_at? }   (call_at: when the call was or is booked, ISO)
  * Setting a prospect to "Signed" adds it to Partner Brands (sign_date = today) if it isn't there yet.
  */
 import { TABS, HEADERS, OUTREACH_STAGES, OUTREACH_CLOSED, STATUS, INBOUND_DONE } from './_lib/schema.js';
 import { kickPipeline } from './_lib/inbound.js';
-import { readTab, appendRows, updateRows } from './_lib/sheets.js';
+import { readTab, appendRows, updateRows, writeHeaderCells } from './_lib/sheets.js';
 import { isDashboardAuthorized, normalizeName, nowIso, parseSellerIds, normalizeDomain, slugify, appendUnique } from './_lib/util.js';
 
 const PROSPECT_EDITABLE = ['outreach_status', 'outreach_owner', 'next_step', 'outreach_notes',
@@ -57,11 +57,20 @@ async function inboundAction(req, body, brands, b) {
   }
 
   if (body.action === 'stage') {
-    const STAGES = ['', 'call_booked', 'call_held', 'proposal_sent', 'won', 'not_now', 'lost'];
+    const STAGES = ['', 'call_booked', 'no_show', 'call_held', 'proposal_sent', 'won', 'not_now', 'lost'];
     const stage = String(body.stage || '');
     if (!STAGES.includes(stage)) return { status: 400, error: 'Unknown stage' };
-    await updateRows(TABS.BRANDS, brands.headers, [{ row: b._row, data: { reply_stage: stage, reply_stage_at: stage ? stamp : '' } }]);
-    return { ok: true, reply_stage: stage, reply_stage_at: stage ? stamp : '' };
+    const data = { reply_stage: stage, reply_stage_at: stage ? stamp : '' };
+    if (body.call_at !== undefined) {
+      const raw = String(body.call_at || '').trim();
+      const d = raw ? new Date(raw) : null;
+      if (raw && isNaN(d)) return { status: 400, error: 'Call date not understood' };
+      data.call_at = d ? d.toISOString() : '';
+      // Older sheets: add the column the first time a call date is saved
+      if (!brands.headers.includes('call_at')) { await writeHeaderCells(TABS.BRANDS, brands.headers.length, ['call_at']); brands.headers.push('call_at'); }
+    }
+    await updateRows(TABS.BRANDS, brands.headers, [{ row: b._row, data }]);
+    return { ok: true, reply_stage: stage, reply_stage_at: data.reply_stage_at, ...(data.call_at !== undefined ? { call_at: data.call_at } : {}) };
   }
 
   if (body.action === 'rescan') {
