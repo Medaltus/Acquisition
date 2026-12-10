@@ -4549,6 +4549,13 @@ function ibFlow(p) {
   // means a call is (re)booked, even if the stage wasn't updated by hand
   const booked = msgs.map(m => bookingDate(m.subject)).filter(Boolean).sort((a, b) => b - a)[0];
   if (booked && ['', 'call_booked', 'no_show'].includes(st) && (!callAt || booked > callAt)) { callAt = booked; st2 = 'call_booked'; }
+  // Your Google Calendar (Calls tab, synced every 15 minutes) wins: the next call on it, or the latest one if it has passed
+  const cal = (p.calls || []).map(c => parseDate(c.start)).filter(Boolean), nowD = new Date();
+  const calNext = cal.filter(d => d > nowD)[0], calLast = cal.filter(d => d <= nowD).pop();
+  if (['', 'call_booked', 'no_show'].includes(st)) {
+    if (calNext) { callAt = calNext; st2 = 'call_booked'; }
+    else if (calLast && st !== 'no_show' && (!callAt || calLast >= callAt)) { callAt = calLast; st2 = 'call_booked'; }
+  } else if (st === 'call_held' && !p.call_at && calLast) callAt = calLast;
   const callWhen = callAt ? callTime(callAt) : '';
   const afterCall = callAt ? msgs.filter(m => parseDate(m.sent_at) > callAt) : [];
   const sentAfter = afterCall.filter(m => m.direction === 'Sent'), replyAfter = afterCall.filter(m => m.direction !== 'Sent');

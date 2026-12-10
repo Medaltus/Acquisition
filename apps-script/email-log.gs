@@ -18,9 +18,14 @@
  *     (needed for people writing from gmail.com, outlook.com and similar).
  * Each row keeps a short preview of the message itself (quoted earlier emails are cut off) and a Gmail link.
  *
- * Setup, once:
+ * It also logs calls on your Google Calendar with a lead to the "Calls" tab (the last 60 days and the next 90),
+ * so the dashboard knows when a call is booked, moved or cancelled without you entering it. An event counts when a guest
+ * matches a lead the same way as email, or when the name in a booking-page title ("30 min with Jaclyn (Kassandra Ollivierre)")
+ * or a guest's name matches a lead's contact name (people often book from a personal Gmail).
+ *
+ * Setup, once (and again after pasting a new version):
  *   1. script.google.com > New project > paste this file over the default code > Save.
- *   2. Choose installTrigger in the function menu > Run > allow access to Gmail and Sheets.
+ *   2. Choose installTrigger in the function menu > Run > allow access to Gmail, Calendar and Sheets.
  *   3. Choose backfill > Run, to log the last 60 days.
  */
 const SCANNER_SHEET_ID = '1E-8rKqGNJO6qkUnYj4TxFMRQEqPzR-3Mj9zs2IJwXFk';   // Brand Scanner: read only
@@ -30,7 +35,10 @@ const TABS = {
     'subject', 'preview', 'gmail_url', 'logged_by', 'logged_at'] },
   Replies: { name: 'Replies', headers: ['message_id', 'thread_id', 'brand_id', 'brand_name', 'received_at', 'from', 'to', 'cc',
     'subject', 'preview', 'replying_to', 'hours_to_reply', 'gmail_url', 'logged_by', 'logged_at'] },
+  Calls: { name: 'Calls', headers: ['event_id', 'brand_id', 'brand_name', 'start', 'end', 'title', 'guests', 'matched_by',
+    'calendar_of', 'logged_at'] },
 };
+const CALL_DAYS_BACK = 60, CALL_DAYS_AHEAD = 90;
 const OUR_DOMAINS = ['medaltus.com'];
 const FREE_MAIL = ['gmail.com', 'googlemail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'live.com', 'icloud.com',
   'me.com', 'aol.com', 'msn.com', 'proton.me', 'protonmail.com'];
@@ -43,8 +51,51 @@ function installTrigger() {
   logRecent();
 }
 
-function logRecent() { run_('newer_than:2d ' + SEARCH, 300); }
-function backfill() { run_('newer_than:60d ' + SEARCH, 2000); }
+function logRecent() { run_('newer_than:2d ' + SEARCH, 300); logCalls(); }
+function backfill() { run_('newer_than:60d ' + SEARCH, 2000); logCalls(); }
+
+/** Calls with leads on your calendar. The window is rewritten each run, so a moved or cancelled call updates too. */
+function logCalls() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return;
+  try {
+    const book = SpreadsheetApp.openById(LOG_SHEET_ID);
+    const sh = tab_(book, TABS.Calls);
+    const brands = brandIndex_(SpreadsheetApp.openById(SCANNER_SHEET_ID));
+    const me = Session.getEffectiveUser().getEmail();
+    const now = new Date(), from = new Date(now.getTime() - CALL_DAYS_BACK * 864e5), to = new Date(now.getTime() + CALL_DAYS_AHEAD * 864e5);
+    const rows = [];
+    CalendarApp.getDefaultCalendar().getEvents(from, to).forEach(ev => {
+      if (ev.isAllDayEvent()) return;
+      const guests = ev.getGuestList().map(g => ({ email: String(g.getEmail() || '').toLowerCase(), name: String(g.getName() || '') }))
+        .filter(g => g.email && !OUR_DOMAINS.includes(domain_(g.email)));
+      const title = ev.getTitle();
+      let brand = null, how = '';
+      for (const g of guests) {
+        brand = brands.byEmail[g.email] || (!FREE_MAIL.includes(domain_(g.email)) && brands.byDomain[domain_(g.email)]);
+        if (brand) { how = 'guest email'; break; }
+      }
+      if (!brand) {
+        const inTitle = (String(title).match(/\(([^)]+)\)\s*$/) || [])[1];
+        const names = [inTitle].concat(guests.map(g => g.name)).map(norm_).filter(Boolean);
+        brand = names.map(n => brands.byName[n]).find(Boolean) || null;
+        if (brand) how = 'contact name';
+      }
+      if (!brand) return;
+      rows.push([ev.getId() + '|' + ev.getStartTime().getTime(), brand.id, brand.name, ev.getStartTime().toISOString(), ev.getEndTime().toISOString(),
+        title, guests.map(g => g.email).join(', '), how, me, now.toISOString()]);
+    });
+    // Keep rows from other people's calendars and from before the window; replace this calendar's window
+    const old = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, TABS.Calls.headers.length).getValues() : [];
+    const keep = old.filter(r => String(r[8]) !== me || new Date(r[3]) < from);
+    if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, TABS.Calls.headers.length).clearContent();
+    append_(sh, keep.concat(rows));
+    console.log('Logged ' + rows.length + ' calls');
+  } finally {
+    lock.releaseLock();
+  }
+}
+function norm_(s) { return String(s || '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim(); }
 
 function run_(query, maxThreads) {
   const lock = LockService.getScriptLock();
@@ -127,7 +178,7 @@ function append_(sh, rows) { if (rows.length) sh.getRange(sh.getLastRow() + 1, 1
 
 /** Leads in the Brands tab (inbound, or outbound we've started on), plus their people in the Contacts tab -> lookups by website domain and exact email. */
 function brandIndex_(ss) {
-  const byDomain = {}, byEmail = {};
+  const byDomain = {}, byEmail = {}, byName = {};
   const read = name => {
     const sh = ss.getSheetByName(name);
     if (!sh || sh.getLastRow() < 2) return [];
@@ -143,14 +194,18 @@ function brandIndex_(ss) {
     names[brand.id] = brand.name;
     const d = siteDomain_(b.website_url);
     if (d && !FREE_MAIL.includes(d) && !byDomain[d]) byDomain[d] = brand;
+    const cn = norm_(b.contact_name);
+    if (cn.includes(' ') && !byName[cn]) byName[cn] = brand;          // full names only, so "Josh" alone never matches
     [b.contact_email, b.role_emails].join(',').split(/[,;\s]+/).map(e => e.trim().toLowerCase()).filter(e => e.includes('@'))
       .forEach(e => { byEmail[e] = byEmail[e] || brand; });
   });
   read('Contacts').forEach(c => {
     const e = String(c.email || '').trim().toLowerCase();
     if (e.includes('@') && names[c.brand_id] && !byEmail[e]) byEmail[e] = { id: String(c.brand_id), name: names[c.brand_id] };
+    const n = norm_(c.name || [c.first_name, c.last_name].join(' '));
+    if (n.includes(' ') && names[c.brand_id] && !byName[n]) byName[n] = { id: String(c.brand_id), name: names[c.brand_id] };
   });
-  return { byDomain, byEmail };
+  return { byDomain, byEmail, byName };
 }
 
 function addresses_(s) { return (String(s || '').match(/[A-Z0-9._%+'-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || []).map(a => a.toLowerCase()); }

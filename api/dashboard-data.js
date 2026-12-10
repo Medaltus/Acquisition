@@ -36,7 +36,7 @@ const pick = (row, fields) => Object.fromEntries(fields.map(f => [f, row[f] ?? '
 export default async function handler(req, res) {
   if (!isDashboardAuthorized(req)) return res.status(401).json({ error: 'Wrong or missing dashboard password' });
   try {
-    const [partners, brands, products, contacts, inbound, cases, flows, sentMail, replyMail, notesTab, dncTab] = await Promise.all([
+    const [partners, brands, products, contacts, inbound, cases, flows, sentMail, replyMail, notesTab, dncTab, callsTab] = await Promise.all([
       readTab(TABS.PARTNERS).catch(() => ({ rows: [] })),
       readTab(TABS.BRANDS),
       readTab(TABS.PRODUCTS),
@@ -48,7 +48,12 @@ export default async function handler(req, res) {
       readTab(TABS.EMAILS_REPLIES, { sheet: EMAIL_LOG_SHEET_ID }).catch(() => ({ rows: [] })),
       readTab(TABS.NOTES).catch(() => ({ rows: [] })),
       readTab(TABS.DNC).catch(() => ({ rows: [] })),
+      readTab(TABS.CALLS, { sheet: EMAIL_LOG_SHEET_ID }).catch(() => ({ rows: [] })),
     ]);
+    // Calls with each lead from Google Calendar (start times, oldest first)
+    const callsBy = {};
+    for (const c of callsTab.rows) if (c.brand_id && c.start) (callsBy[c.brand_id] ||= []).push({ start: c.start, title: c.title || '' });
+    Object.values(callsBy).forEach(a => a.sort((x, y) => String(x.start).localeCompare(String(y.start))));
     const notesBy = {};
     for (const n of notesTab.rows) if (n.brand_id && n.text && n.kind !== 'deleted') (notesBy[n.brand_id] ||= []).push({ id: n.note_id, kind: n.kind, text: n.text, at: n.created_at });
     // Emails with each brand (from the Gmail script): counts, last sent, last reply, and the latest few
@@ -105,6 +110,7 @@ export default async function handler(req, res) {
           _row: b._row,
           contacts: (contactsBy[b.brand_id] || []).sort((x, y) => x.rank - y.rank),
           email: emailsBy[b.brand_id] || null,
+          calls: callsBy[b.brand_id] || [],
           notes: (notesBy[b.brand_id] || []).sort((x, y) => String(y.at).localeCompare(String(x.at))),
           grade: { grade: g.grade, score: g.score, label: g.label, reasons: g.reasons, stops: g.stops,
             revenue: g.revenue ? { value: g.revenue.value, basis: g.revenue.basis } : null },

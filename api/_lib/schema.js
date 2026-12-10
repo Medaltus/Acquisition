@@ -27,6 +27,7 @@ export const TABS = {
   DNC: 'Do Not Contact',           // emails or domains no email may go to (checked before anything sends)                  // notes on a brand: calls, decisions, what they told us
   EMAILS_SENT: 'Sent',             // in its own sheet (EMAIL_LOG_SHEET_ID), written by apps-script/email-log.gs
   EMAILS_REPLIES: 'Replies',
+  CALLS: 'Calls',                  // email log sheet too: calls with leads from Google Calendar (apps-script/email-log.gs)
 };
 
 // Emails with inbound leads live in their own sheet so the scanner sheet keeps its room
