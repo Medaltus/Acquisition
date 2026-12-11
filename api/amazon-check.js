@@ -8,7 +8,8 @@
  */
 import { TABS, STATUS, AMAZON_STATUS } from './_lib/schema.js';
 import { readTab, updateRows, logRun } from './_lib/sheets.js';
-import { isAuthorized, nowIso, appendUnique, parseSellerIds } from './_lib/util.js';
+import { isAuthorized, nowIso, appendUnique, parseSellerIds, fetchText } from './_lib/util.js';
+import { writeHeaderCells } from './_lib/sheets.js';
 import { gradeBrand } from './_lib/grade.js';
 import { lookupCodes, searchBrand, filterBrandHits, getOffers, sameBrand, titleWords } from './_lib/spapi.js';
 
@@ -27,6 +28,26 @@ const NAME_SEARCH_FIXED = Date.parse('2026-12-03T00:00:00Z');
 // Those brands are re-checked, which clears the wrong name.
 const BRAND_NAME_FIXED = Date.parse('2026-12-11T18:00:00Z');
 const wrongName = b => !!b.amazon_brand_name && !sameBrand(b.amazon_brand_name, b.brand_name) && !(Date.parse(b.amazon_checked_at) >= BRAND_NAME_FIXED);
+
+const STORES_PER_RUN = 10;   // brands per run that only need their Amazon store looked up
+
+/**
+ * The brand's Amazon store, from the "Visit the … Store" link on one of its listings.
+ * A store usually means the brand has Brand Registry, which shows intent on Amazon.
+ * Returns the store URL, 'No store', or "Couldn't read" when Amazon didn't serve the page.
+ */
+async function findBrandStore(asins) {
+  let blocked = false;
+  for (const asin of asins.slice(0, 2)) {
+    const r = await fetchText(`https://www.amazon.com/dp/${asin}`, { timeout: 12000, retries: 0 });
+    if (!r.ok || !r.text || /validateCaptcha|Robot Check|Type the characters you see/i.test(r.text)) { blocked = true; continue; }
+    const m = r.text.match(/href="(\/stores\/[^"?#]*\/page\/[0-9A-Fa-f-]{36})/);
+    if (m) return 'https://www.amazon.com' + m[1];
+    if (/id="bylineInfo"/.test(r.text)) return 'No store';
+    blocked = true;
+  }
+  return blocked ? "Couldn't read" : 'No store';
+}
 
 function median(nums) {
   const a = nums.filter(n => Number.isFinite(n)).sort((x, y) => x - y);
@@ -49,7 +70,8 @@ export default async function handler(req, res) {
     const titlesBy = {};
     for (const r of products.rows) (titlesBy[r.brand_id] ||= new Set()).add(r.product_title);
     const GRADE_ORDER = { A: 0, B: 1, C: 2, D: 3 };
-    const recheckRank = b => wrongName(b) ? (GRADE_ORDER[gradeBrand(b, { products: titlesBy[b.brand_id]?.size || 0 }).grade] ?? 4) : 5;
+    const recheckGrade = b => GRADE_ORDER[gradeBrand(b, { products: titlesBy[b.brand_id]?.size || 0 }).grade] ?? 4;
+    const recheckRank = b => wrongName(b) ? recheckGrade(b) : 5;
     const queue = req.query?.brand_id
       ? brands.rows.filter(b => b.brand_id === req.query.brand_id)
       : brands.rows.filter(b => READY.includes(b.discovery_status) && (
@@ -59,6 +81,8 @@ export default async function handler(req, res) {
           || (x.amazon_checked_at ? 1 : 0) - (y.amazon_checked_at ? 1 : 0)
           || (y.amazon_status === AMAZON_STATUS.NOT_ON_AMAZON) - (x.amazon_status === AMAZON_STATUS.NOT_ON_AMAZON))
         .slice(0, BRANDS_PER_RUN);
+
+    if (!brands.headers.includes('amazon_store')) { await writeHeaderCells(TABS.BRANDS, brands.headers.length, ['amazon_store']); brands.headers.push('amazon_store'); }
 
     for (const b of queue) {
       if (Date.now() > deadline - 40000) break;
@@ -177,6 +201,11 @@ export default async function handler(req, res) {
         const fbmCount = offerList.filter(o => o.buyBoxFba === 'FBM').length;
         if (fbmCount) notes.push(`${fbmCount} listing(s) with a merchant-fulfilled (FBM) Buy Box`);
 
+        // Their Amazon store, from a listing that is plainly theirs
+        const ownAsins = [...byCode.values()].filter(s => sameBrand(s.brand, b.brand_name)).map(s => s.asin);
+        const storeAsins = [...new Set([...ownAsins, ...heroAsins, ...brandHits.map(s => s.asin)])];
+        const store = storeAsins.length ? await findBrandStore(storeAsins) : '';
+
         const amazonBrands = [...new Set([...items.values()].map(s => s.brand).filter(Boolean))];
         const otherNames = amazonBrands.filter(x => x.toLowerCase() !== String(b.brand_name).toLowerCase());
         const listedAs = otherNames.find(x => sameBrand(x, b.brand_name));
@@ -192,6 +221,7 @@ export default async function handler(req, res) {
           amazon_checked_at: stamp,
           amazon_notes: notes.join('; '),
           amazon_brand_buybox: brandBuyBox,
+          amazon_store: store,
         };
         if (listedAs && !sameBrand(b.amazon_brand_name, b.brand_name)) data.amazon_brand_name = listedAs;
         else if (b.amazon_brand_name && !sameBrand(b.amazon_brand_name, b.brand_name)) data.amazon_brand_name = '';
@@ -204,6 +234,23 @@ export default async function handler(req, res) {
         errors.push(`${b.brand_name}: ${e.message}`);
       }
     }
+
+    // Store-only pass: brands already checked that have listings but no store lookup yet, best grade first
+    const done = new Set(queue.map(b => b.brand_id));
+    const storeQueue = req.query?.brand_id ? [] : brands.rows
+      .filter(b => !done.has(b.brand_id) && !b.amazon_store && +b.amazon_asin_count > 0 && !wrongName(b))
+      .sort((x, y) => recheckGrade(x) - recheckGrade(y)).slice(0, STORES_PER_RUN);
+    const storeUpdates = [];
+    for (const b of storeQueue) {
+      if (Date.now() > deadline - 20000) break;
+      const asins = [...new Set([...String(b.hero_asins || '').split(/[\s,|]+/),
+        ...products.rows.filter(p => p.brand_id === b.brand_id && p.match_method === 'upc').map(p => p.asin)])].filter(a => /^[A-Z0-9]{10}$/.test(a));
+      if (!asins.length) continue;
+      const store = await findBrandStore(asins);
+      storeUpdates.push({ row: b._row, data: { amazon_store: store } });
+      summary.push(`${b.brand_name}: store ${store}`);
+    }
+    if (storeUpdates.length) await updateRows(TABS.BRANDS, brands.headers, storeUpdates);
 
     await logRun({ job: 'amazon-check', processed: queue.length, updated: summary.length,
       errors: errors.join(' || '), notes: summary.join(' || ') });

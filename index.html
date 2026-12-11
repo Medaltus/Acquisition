@@ -854,6 +854,8 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
 .ox-lst{display:flex;flex-direction:column;gap:1px;font-size:11.5px;}
 .ox-lst a{color:var(--navy);text-decoration:underline;}
 .ox-lst span{color:var(--muted);font-size:11px;margin-bottom:4px;}
+.ox-store{display:flex;flex-direction:column;gap:2px;background:var(--green-dim);border-radius:6px;padding:6px 9px;}
+.ox-store span{font-size:11px;color:var(--green-ink);}
 .ox-lnk{font-size:11px;color:var(--navy);text-decoration:underline;align-self:flex-start;}
 .ox-fact .toggle{font-size:11.5px;}
 .ox-fact select{font-size:12px;padding:5px 8px;}
@@ -5500,6 +5502,10 @@ function oxFactsHtml(p, d) {
       ${p.amazon_notes ? `<div class="ox-fact-n">${esc(p.amazon_notes)}</div>` : ''}
       ${listHtml}${wrong ? `<div class="ox-fact-n">${wrong} of their barcodes land on unrelated products on Amazon and were left out.</div>` : ''}
       <a class="ox-lnk" href="https://www.amazon.com/s?k=${q}" target="_blank" rel="noopener">Search Amazon for ${esc(p.brand_name)}</a>
+      ${/^https:\/\/www\.amazon\.com\/stores\//.test(p.amazon_store || '') ? `<div class="ox-store"><a class="ox-lnk" href="${esc(p.amazon_store)}" target="_blank" rel="noopener">Open their Amazon brand store</a><span>A brand store usually means Brand Registry, so they’ve invested in Amazon.${/no active offers/i.test(p.amazon_status || '') ? ' Look for active listings here that the barcodes didn’t reach.' : ''}</span></div>`
+        : p.amazon_store === 'No store' ? '<div class="ox-fact-n">No Amazon brand store on their listings.</div>'
+        : p.amazon_store ? '<div class="ox-fact-n">Couldn’t read Amazon’s page for a brand store. Open a listing above and look for “Visit the … Store”.</div>'
+        : +p.amazon_asin_count > 0 ? '<div class="ox-fact-n">Brand store not looked up yet.</div>' : ''}
       <label class="toggle"><input type="checkbox" ${c.amazon ? 'checked' : ''} onchange="oxSetCheck('amazon',this.checked)"> I checked Amazon and it matches</label>
       ${+p.amazon_asin_count > 0 ? `<label class="toggle"><input type="checkbox" ${c.listing ? 'checked' : ''} onchange="oxSetCheck('listing',this.checked)"> I looked at their hero listing</label>` : ''}</div>
     <div class="ox-fact"><div class="ox-fact-hd"><b>Walmart</b><span class="ox-src guess">AI guess: ${ai(p.walmart_presence)}</span></div>

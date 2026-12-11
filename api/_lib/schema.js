@@ -59,6 +59,8 @@ export const HEADERS = {
     'amazon_price_gap', 'amazon_checked_at', 'amazon_notes',
     // The brand's own Amazon seller ID(s), comma-separated. Everyone else on its listings is a reseller.
     'amazon_seller_id', 'amazon_brand_buybox',
+    // The brand's Amazon store, read from a matched listing's "Visit the … Store" link: its URL, 'No store', or "Couldn't read"
+    'amazon_store',
     // HubSpot link (written by sync-hubspot.js). Linked brands' outreach fields are managed in HubSpot.
     'hubspot_company_id', 'hubspot_url', 'hubspot_owner', 'hubspot_stage', 'hubspot_synced_at',
     // Contact finding (find-contacts.js, match-linkedin.js)
