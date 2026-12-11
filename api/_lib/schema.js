@@ -27,6 +27,7 @@ export const TABS = {
   DNC: 'Do Not Contact',           // emails or domains no email may go to (checked before anything sends)                  // notes on a brand: calls, decisions, what they told us
   EMAILS_SENT: 'Sent',             // in its own sheet (EMAIL_LOG_SHEET_ID), written by apps-script/email-log.gs
   EMAILS_REPLIES: 'Replies',
+  OPENS: 'Email Opens',            // opens of hand-sent outreach emails (api/email-open.js tracking pixel)
   CALLS: 'Calls',                  // email log sheet too: calls with leads from Google Calendar (apps-script/email-log.gs)
 };
 
@@ -125,6 +126,7 @@ export const HEADERS = {
   // One row per brand set up for outbound outreach on the dashboard. flow = the choices made in Set up outreach (JSON),
   // events = sends, opens and replies once sending is connected (JSON), outcome = yes | notnow | notint.
   [TABS.FLOWS]: ['brand_id', 'brand_name', 'flow', 'outcome', 'events', 'saved_at', 'updated_at'],
+  [TABS.OPENS]: ['brand_id', 'step', 'opened_at', 'user_agent'],
   [TABS.DNC]: ['value', 'brand_id', 'brand_name', 'reason', 'added_at', 'removed_at'],
   [TABS.NOTES]: ['note_id', 'brand_id', 'brand_name', 'kind', 'text', 'created_at'],
   // Scanner-managed secrets and connection state (values encrypted). Don't edit by hand.

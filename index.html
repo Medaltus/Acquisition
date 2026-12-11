@@ -5207,10 +5207,29 @@ function oxTimeline(r) {
 
 /* ── Outbound Leads page ── */
 function oxBanner() {
-  return `<b>Sending is manual.</b> Set up a brand’s flow, then send each email yourself from Gmail. The email log picks up what you send and any reply within 15 minutes and moves the brand along; mark LinkedIn steps here. Opens can’t be tracked from Gmail.
+  return `<b>Sending is manual.</b> Set up a brand’s flow, then send each email yourself from Gmail. The email log picks up what you send and any reply within 15 minutes and moves the brand along; mark LinkedIn steps here. For opens, open the brand’s row and copy its tracking pixel into each email.
     <label class="toggle"><input type="checkbox" ${oxShowSamples() ? 'checked' : ''} onchange="oxSave('obx-samples',this.checked);renderOLeads();renderProspects?.()"> Show sample activity</label>`;
 }
 function setOxSeg(k) { OX.seg = k; renderOLeads(); }
+/* Open tracking: a 1x1 image per email, pasted at the end of the email in Gmail */
+function oxPixelBlock(r) {
+  const next = oxNext(r), id = esc(r.brand_id);
+  const btns = ['e1', 'e2', 'e3', 'e4'].map((st, i) => {
+    const sent = r.events.some(e => e.t === 'sent' && e.step === st), isNext = next && next.id === st;
+    return `<button class="btn ${isNext ? 'btn-primary' : 'btn-ghost'} btn-sm" onclick="oxCopyPixel('${id}','${st}')">${sent ? '✓ ' : ''}Email ${i + 1}</button>`;
+  }).join('');
+  return `<div style="margin:10px 0 4px"><h6>Open tracking</h6><div class="small muted" style="margin:2px 0 8px">Copy the pixel for the email you’re about to send, then paste it on its own line at the very end of the email in Gmail (after your signature). It’s invisible.</div><div style="display:flex;gap:6px;flex-wrap:wrap">${btns}</div></div>`;
+}
+async function oxCopyPixel(id, step) {
+  const f = (DATA?.flows || []).find(x => x.brand_id === id), url = f?.pixels?.[step];
+  if (!url) { toast('No pixel for this brand yet. Reload the dashboard.', true); return; }
+  const html = `<img src="${url}" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0">`;
+  try {
+    if (window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([url], { type: 'text/plain' }) })]);
+    else await navigator.clipboard.writeText(html);
+    toast(`Pixel for Email ${step.slice(1)} copied. Paste it at the end of the email in Gmail.`);
+  } catch (e) { toast('Couldn’t copy. Try again, or use a different browser.', true); }
+}
 /* LinkedIn steps are done by hand, so they're marked here (emails come from the email log) */
 function oxLiButtons(r) {
   if (!r.li || r.sample) return '';
@@ -5274,6 +5293,7 @@ function renderOLeads() {
       </tr>${OX.open === r.brand_id ? `<tr class="detail"><td colspan="8"><div class="ox-expand" onclick="event.stopPropagation()">
         <div><h6>Activity</h6>${oxTimeline(r)}</div>
         <div><h6>Flow</h6><dl class="kv"><dt>Email 1</dt><dd>${esc(OFLOW_EMAILS.e1.variants[r.e1]?.label)}</dd><dt>Email 2</dt><dd>${esc(OFLOW_EMAILS.e2.variants[r.e2]?.label)}</dd><dt>Email 3</dt><dd>${esc(OFLOW_EMAILS.e3.variants[r.e3]?.label)}</dd><dt>LinkedIn</dt><dd>${r.li ? 'Day 1 and Day 10' : 'Off'}</dd><dt>Started</dt><dd>${oxFmt(oxDay(r.start, 0))}</dd><dt>Contact</dt><dd>${esc(r.contact_email)}</dd></dl>
+        ${r.sample || !r.pixels ? '' : oxPixelBlock(r)}
         <div class="form-actions" style="justify-content:flex-start">${r.sample ? '<span class="small muted">Sample activity</span>' : `${oxLiButtons(r)}<button class="btn btn-ghost btn-sm" onclick="oxOpenSetup('${id}')">${st === 'ready' ? 'Edit flow' : 'View flow'}</button>`}</div></div>
       </div></td></tr>` : ''}`; }).join('')}</tbody></table>`;
 }

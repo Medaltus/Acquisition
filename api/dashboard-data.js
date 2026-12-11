@@ -5,6 +5,7 @@
  * Auth: x-dashboard-key header must equal DASHBOARD_PASSWORD.
  */
 import { TABS, STATUS, OUTREACH_STAGES, OUTREACH_CLOSED, EMAIL_LOG_SHEET_ID } from './_lib/schema.js';
+import { pixelUrl } from './email-open.js';
 import { readTab } from './_lib/sheets.js';
 import { isDashboardAuthorized } from './_lib/util.js';
 import { gradeBrand } from './_lib/grade.js';
@@ -38,7 +39,7 @@ const pick = (row, fields) => Object.fromEntries(fields.map(f => [f, row[f] ?? '
  * emails we sent before they replied fill Email 1-4 in order; replies, bounces and later emails are listed too.
  * Hand-marked steps (LinkedIn) are kept from the flow's saved events.
  */
-function flowEvents(flow, row, saved, mails) {
+function flowEvents(flow, row, saved, mails, opens = []) {
   const day = s => String(s || '').slice(0, 10);
   const startMs = Math.min(...[Date.parse(flow.start || ''), Date.parse(row.saved_at || '')].filter(n => !isNaN(n)));
   const from = isFinite(startMs) ? startMs - 86400000 : 0;
@@ -48,18 +49,24 @@ function flowEvents(flow, row, saved, mails) {
     if (Date.parse(m.sent_at) < from) continue;
     const at = day(m.sent_at);
     if (m.direction === 'Sent') {
-      if (!replied && n < steps.length) out.push({ t: 'sent', step: steps[n++], at, subject: m.subject || '', gmail_url: m.gmail_url || '' });
+      if (!replied && n < steps.length) out.push({ t: 'sent', step: steps[n++], at, ts: Date.parse(m.sent_at), subject: m.subject || '', gmail_url: m.gmail_url || '' });
       else out.push({ t: 'sent', at, label: 'Follow-up', subject: m.subject || '', gmail_url: m.gmail_url || '' });
     } else if (/mailer-daemon|postmaster/i.test(String(m.from || ''))) out.push({ t: 'bounce', at });
     else { replied = true; out.push({ t: 'reply', at, subject: m.subject || '', gmail_url: m.gmail_url || '' }); }
   }
-  return out.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  // Opens of the tracking pixel: only after that email was sent, and not in its first minute (your own Sent view)
+  for (const o of opens) {
+    const sent = out.find(e => e.t === 'sent' && e.step === o.step);
+    const t = Date.parse(o.opened_at);
+    if (sent && t > sent.ts + 60000) out.push({ t: 'open', step: o.step, at: day(o.opened_at), ts: t });
+  }
+  return out.sort((a, b) => String(a.at).localeCompare(String(b.at)) || (a.ts || 0) - (b.ts || 0));
 }
 
 export default async function handler(req, res) {
   if (!isDashboardAuthorized(req)) return res.status(401).json({ error: 'Wrong or missing dashboard password' });
   try {
-    const [partners, brands, products, contacts, inbound, cases, flows, sentMail, replyMail, notesTab, dncTab, callsTab] = await Promise.all([
+    const [partners, brands, products, contacts, inbound, cases, flows, sentMail, replyMail, notesTab, dncTab, callsTab, opensTab] = await Promise.all([
       readTab(TABS.PARTNERS).catch(() => ({ rows: [] })),
       readTab(TABS.BRANDS),
       readTab(TABS.PRODUCTS),
@@ -72,7 +79,11 @@ export default async function handler(req, res) {
       readTab(TABS.NOTES).catch(() => ({ rows: [] })),
       readTab(TABS.DNC).catch(() => ({ rows: [] })),
       readTab(TABS.CALLS, { sheet: EMAIL_LOG_SHEET_ID }).catch(() => ({ rows: [] })),
+      readTab(TABS.OPENS).catch(() => ({ rows: [] })),
     ]);
+    const opensBy = {};
+    for (const o of opensTab.rows) if (o.brand_id && o.step) (opensBy[o.brand_id] ||= []).push(o);
+    const base = `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
     // Calls with each lead from Google Calendar (start times, oldest first)
     const callsBy = {};
     for (const c of callsTab.rows) if (c.brand_id && c.start) (callsBy[c.brand_id] ||= []).push({ start: c.start, title: c.title || '' });
@@ -167,7 +178,8 @@ export default async function handler(req, res) {
         const parse = (v, d) => { try { return JSON.parse(v || '') ?? d; } catch { return d; } };
         const flow = parse(f.flow, {});
         return { ...flow, brand_id: f.brand_id, brand_name: f.brand_name, outcome: f.outcome || '',
-          events: flowEvents(flow, f, parse(f.events, []), mailsBy[f.brand_id] || []), saved_at: f.saved_at, sample: false };
+          events: flowEvents(flow, f, parse(f.events, []), mailsBy[f.brand_id] || [], opensBy[f.brand_id] || []), saved_at: f.saved_at, sample: false,
+          pixels: Object.fromEntries(['e1', 'e2', 'e3', 'e4'].map(s => [s, pixelUrl(base, f.brand_id, s)])) };
       }),
     });
   } catch (err) {
