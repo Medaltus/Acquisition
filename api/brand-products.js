@@ -10,7 +10,7 @@ import { isDashboardAuthorized } from './_lib/util.js';
 const FIELDS = [
   'product_title', 'variant_title', 'sku', 'upc', 'price', 'available', 'product_url', 'image_url',
   'asin', 'match_method', 'amazon_title', 'sales_rank', 'buy_box_price', 'buy_box_fba',
-  'offer_count', 'seller_count', 'price_gap',
+  'offer_count', 'seller_count', 'price_gap', 'amazon_brand', 'buy_box_seller',
 ];
 
 export default async function handler(req, res) {

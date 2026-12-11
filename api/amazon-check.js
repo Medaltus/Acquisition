@@ -9,7 +9,7 @@
 import { TABS, STATUS, AMAZON_STATUS } from './_lib/schema.js';
 import { readTab, updateRows, logRun } from './_lib/sheets.js';
 import { isAuthorized, nowIso, appendUnique, parseSellerIds } from './_lib/util.js';
-import { lookupCodes, searchBrand, filterBrandHits, getOffers } from './_lib/spapi.js';
+import { lookupCodes, searchBrand, filterBrandHits, getOffers, sameBrand, titleWords } from './_lib/spapi.js';
 
 const BRANDS_PER_RUN = 5;
 const MAX_UPCS_PER_BRAND = 100;
@@ -22,6 +22,10 @@ const READY = [STATUS.PRODUCTS_SCANNED, STATUS.PRODUCTS_PARTIAL, STATUS.NO_PRODU
 // Brand-name search learned shorter Amazon brand names on this date ("Innersense Organic Beauty" -> "INNERSENSE").
 // "Not on Amazon" results from before it are re-checked first.
 const NAME_SEARCH_FIXED = Date.parse('2026-12-03T00:00:00Z');
+// Before this date a retailer's or another company's name could be saved as the brand's Amazon name (Exponent Beauty -> "Credo").
+// Those brands are re-checked, which clears the wrong name.
+const BRAND_NAME_FIXED = Date.parse('2026-12-11T18:00:00Z');
+const wrongName = b => !!b.amazon_brand_name && !sameBrand(b.amazon_brand_name, b.brand_name) && !(Date.parse(b.amazon_checked_at) >= BRAND_NAME_FIXED);
 
 function median(nums) {
   const a = nums.filter(n => Number.isFinite(n)).sort((x, y) => x - y);
@@ -43,9 +47,10 @@ export default async function handler(req, res) {
     const queue = req.query?.brand_id
       ? brands.rows.filter(b => b.brand_id === req.query.brand_id)
       : brands.rows.filter(b => READY.includes(b.discovery_status) && (
-          !b.amazon_checked_at ||
+          !b.amazon_checked_at || wrongName(b) ||
           (b.amazon_status === AMAZON_STATUS.NOT_ON_AMAZON && Date.parse(b.amazon_checked_at) < Math.max(recheckBefore, NAME_SEARCH_FIXED))
         )).sort((x, y) => (x.amazon_checked_at ? 1 : 0) - (y.amazon_checked_at ? 1 : 0)
+          || wrongName(y) - wrongName(x)
           || (y.amazon_status === AMAZON_STATUS.NOT_ON_AMAZON) - (x.amazon_status === AMAZON_STATUS.NOT_ON_AMAZON))
         .slice(0, BRANDS_PER_RUN);
 
@@ -61,14 +66,26 @@ export default async function handler(req, res) {
         const codes = [...new Set([...heroUpcs, ...rows.map(r => r.upc)].map(c => String(c || '').replace(/\D/g, '')).filter(c => c.length === 12 || c.length === 13))]
           .slice(0, MAX_UPCS_PER_BRAND);
         const byCode = codes.length ? await lookupCodes(codes) : new Map();
+        // A barcode that lands on another brand's unrelated product (reused or wrong UPC) is not their listing.
+        // Same product under another name (a retailer such as Credo created the listing) is kept and noted.
+        const siteTitle = new Map(rows.map(r => [String(r.upc || '').replace(/\D/g, ''), `${r.product_title || ''} ${r.variant_title || ''}`]));
+        const wrongCodes = new Map();
+        for (const [code, hit] of byCode) {
+          if (sameBrand(hit.brand, b.brand_name)) continue;
+          const sw = new Set(titleWords(siteTitle.get(code)));
+          if (sw.size && !titleWords(hit.title).some(w => sw.has(w))) wrongCodes.set(code, hit);
+        }
+        for (const code of wrongCodes.keys()) byCode.delete(code);
+        if (wrongCodes.size) notes.push(`${wrongCodes.size} barcode${wrongCodes.size === 1 ? '' : 's'} from their site match unrelated products on Amazon; left out`);
 
         // 2) Brand-name catalog search (catches listings without UPC matches and name differences)
-        const searchName = b.amazon_brand_name || b.brand_name;
+        // Only trust a saved Amazon name that is the same brand written differently
+        const searchName = sameBrand(b.amazon_brand_name, b.brand_name) ? b.amazon_brand_name : b.brand_name;
         let brandHits = [];
         try {
           const f = filterBrandHits(await searchBrand(searchName), {
             siteTitles: [...new Set(rows.map(r => r.product_title).filter(Boolean))],
-            confirmedSpellings: [...byCode.values()].map(s => s.brand),
+            confirmedSpellings: [...byCode.values()].map(s => s.brand).filter(x => sameBrand(x, b.brand_name)),
             brandName: searchName,
           });
           brandHits = f.kept;
@@ -95,6 +112,12 @@ export default async function handler(req, res) {
           const code = String(r.upc || '').replace(/\D/g, '');
           if (!code) continue;
           const hit = byCode.get(code);
+          if (!hit && wrongCodes.has(code)) {
+            const w = wrongCodes.get(code);
+            productUpdates.push({ row: r._row, data: { asin: '', match_method: 'upc: unrelated product on Amazon', amazon_title: w.title, amazon_brand: w.brand,
+              buy_box_price: '', offer_count: '', seller_count: '', price_gap: '', buy_box_seller: '', last_amazon_check: stamp } });
+            continue;
+          }
           if (!hit) {
             productUpdates.push({ row: r._row, data: { match_method: 'upc: not found', last_amazon_check: stamp } });
             continue;
@@ -149,7 +172,10 @@ export default async function handler(req, res) {
         if (fbmCount) notes.push(`${fbmCount} listing(s) with a merchant-fulfilled (FBM) Buy Box`);
 
         const amazonBrands = [...new Set([...items.values()].map(s => s.brand).filter(Boolean))];
-        const listedAs = amazonBrands.find(x => x.toLowerCase() !== String(b.brand_name).toLowerCase());
+        const otherNames = amazonBrands.filter(x => x.toLowerCase() !== String(b.brand_name).toLowerCase());
+        const listedAs = otherNames.find(x => sameBrand(x, b.brand_name));
+        const foreign = otherNames.filter(x => !sameBrand(x, b.brand_name));
+        if (foreign.length) notes.push(`Some of their products are listed under another name on Amazon (${foreign.slice(0, 3).join(', ')}), often a retailer that created the listing. Check by hand`);
 
         const data = {
           amazon_status: status,
@@ -161,7 +187,8 @@ export default async function handler(req, res) {
           amazon_notes: notes.join('; '),
           amazon_brand_buybox: brandBuyBox,
         };
-        if (listedAs && !b.amazon_brand_name) data.amazon_brand_name = listedAs;
+        if (listedAs && !sameBrand(b.amazon_brand_name, b.brand_name)) data.amazon_brand_name = listedAs;
+        else if (b.amazon_brand_name && !sameBrand(b.amazon_brand_name, b.brand_name)) data.amazon_brand_name = '';
         if (b.amazon_status === AMAZON_STATUS.NOT_ON_AMAZON && status !== AMAZON_STATUS.NOT_ON_AMAZON) {
           data.signals = appendUnique(b.signals, `First Amazon listing detected ${stamp.slice(0, 10)}`);
         }

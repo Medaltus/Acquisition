@@ -155,6 +155,21 @@ export async function searchBrand(brandName) {
 const STOP = new Set(['the', 'and', 'for', 'with', 'set', 'kit', 'pack', 'duo', 'trio', 'mini', 'size', 'travel', 'new', 'gift', 'box', 'bundle', 'edition', 'limited', 'from', 'your', 'this', 'that', 'pcs', 'piece']);
 const BEAUTY_GROUP = /beauty|personal care|health|household|cosmetic|skin|hair|fragrance|baby|grocery|drugstore|premium/i;
 const words = t => String(t || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !STOP.has(w) && !/^\d+$/.test(w));
+export const titleWords = words;
+const GENERIC_FIRST = new Set(['the', 'beauty', 'skin', 'pure', 'natural', 'organic', 'body', 'hair', 'clean', 'true', 'good', 'little', 'simply']);
+/** True when two names are the same brand written differently ("Innersense Organic Beauty" / "INNERSENSE", "100% Pure" / "100 PCT PURE").
+ *  A retailer or another company ("Credo", "Folgers") is not. */
+export function sameBrand(a, b) {
+  const fold = x => String(x || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
+  const n = x => fold(x).replace(/&/g, 'and').replace(/%/g, 'pct').replace(/[^a-z0-9]/g, '');
+  const x = n(a), y = n(b);
+  if (!x || !y) return false;
+  if (x.includes(y) || y.includes(x)) return true;
+  const first = t => fold(t).split(/[^a-z0-9]+/).find(w => w.length >= 3);
+  const f1 = first(a), f2 = first(b);
+  return !!f1 && f1 === f2 && !GENERIC_FIRST.has(f1);
+}
+
 export function filterBrandHits(hits, { siteTitles = [], confirmedSpellings = [], brandName = '' } = {}) {
   const norm = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const confirmed = new Set(confirmedSpellings.map(norm).filter(Boolean));
