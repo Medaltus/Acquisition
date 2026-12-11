@@ -74,6 +74,8 @@ export const HEADERS = {
     'inbound_at', 'inbound_step', 'inbound_updated', 'inbound_attempts', 'inbound_note', 'inbound_answers',
     // Where an inbound lead is in the reply flow after the emails (set on the dashboard): call, proposal, outcome
     'reply_stage', 'reply_stage_at', 'call_at',
+    // Starred on Future Prospects: a brand someone wants to reach out to ('yes' or blank)
+    'starred',
     'audit_sent_at', 'audit_due', 'followup_case',
     // Prospect grade inputs (grade-brands.js). The grade itself is worked out in _lib/grade.js.
     'biz_street', 'biz_city', 'biz_state', 'biz_postal', 'biz_country', 'address_source',

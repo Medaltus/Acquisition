@@ -93,6 +93,11 @@ table.data-table tbody tr{border-bottom:1px solid var(--border2);}
 table.data-table.plain tbody tr:nth-child(odd){background:var(--bg);}
 table.data-table tbody td{padding:11px 12px;font-size:12px;color:var(--navy);vertical-align:middle;}
 .brand-cell{display:flex;align-items:center;gap:10px;min-width:200px;}
+.star-btn{border:none;background:none;cursor:pointer;font-size:17px;line-height:1;color:var(--silver);padding:2px;margin-right:-4px;flex:none;}
+.star-btn:hover{color:#E0A526;}
+.star-btn.on{color:#E0A526;}
+.star-btn.big{font-size:22px;align-self:flex-start;margin-top:8px;}
+.star-on{color:#E0A526;}
 .brand-mark{width:30px;height:30px;border-radius:50%;background:var(--white);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;font-family:var(--font-subheader);font-size:14px;color:var(--navy);}
 .brand-mark img{width:100%;height:100%;object-fit:contain;padding:3px;}
 .brand-name{font-family:var(--font-header);font-size:13px;color:var(--navy);}
@@ -1491,6 +1496,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
         <option value="name">Sort: name</option>
       </select>
       <label class="toggle"><input type="checkbox" id="f-hidefit" checked onchange="onFilter()"> Hide brands marked not a fit</label>
+      <label class="toggle"><input type="checkbox" id="f-starred" onchange="onFilter()"> <span class="star-on">★</span> Only starred</label>
       <label class="toggle"><input type="checkbox" id="f-warm" onchange="onFilter()"> Only warm intros</label>
       <label class="toggle"><input type="checkbox" id="f-hascontact" onchange="onFilter()"> Only with a contact</label>
       <span class="result-count" id="result-count"></span>
@@ -3048,6 +3054,7 @@ function filteredProspects() {
   const q = $('f-search').value.trim().toLowerCase();
   if (q) list = list.filter(p => [p.brand_name, p.website_url, p.amazon_brand_name].some(v => String(v).toLowerCase().includes(q)));
   const cat = $('f-category').value; if (cat) list = list.filter(p => p.category === cat);
+  if ($('f-starred')?.checked) list = list.filter(p => p.starred === 'yes');
   if ($('f-warm').checked) list = list.filter(p => p.warm_intros);
   if ($('f-hascontact').checked) list = list.filter(p => p.contact_name || (p.contacts || []).length);
   const src = $('f-source').value; if (src) list = list.filter(p => splitList(p.sources).includes(src));
@@ -3118,7 +3125,7 @@ function renderProspects() {
       <th>Brand</th><th>Grade</th><th>Category</th><th>Found at</th><th>Amazon</th><th>Products</th><th>Outreach</th><th>Outbound flow</th><th>Updated</th>
     </tr></thead><tbody>${page.map(p => `
     <tr class="row${UI.open === p.brand_id ? ' open' : ''}" onclick="openDrawer('${esc(p.brand_id)}')" tabindex="0" onkeydown="if(event.key==='Enter')openDrawer('${esc(p.brand_id)}')">
-      <td><div class="brand-cell">${brandMark(p.brand_name, p.logo_url)}<div>${p.scan_completed_at
+      <td><div class="brand-cell">${starBtn(p)}${brandMark(p.brand_name, p.logo_url)}<div>${p.scan_completed_at
         ? `<button class="brand-name brand-btn" title="Open scorecard" onclick="event.stopPropagation();openScorecard('${esc(p.brand_id)}')">${esc(p.brand_name)}</button><span class="sc-chip">Scorecard</span>`
         : `<div class="brand-name">${esc(p.brand_name)}</div>`}${p.warm_intros ? `<span class="warm-chip" title="${esc(p.warm_intros)}">Warm intro</span>` : ''}${manualScanStep(p) ? `<span class="pill st-warn" style="margin-left:6px">${PROSPECT_SCAN[p.inbound_step]}…</span>` : ''}${siteLink(p.website_url)}</div></div></td>
       <td class="nowrap">${gradeChip(p)}</td>
@@ -3175,7 +3182,7 @@ function drawerHtml(p) {
         <div class="products-box" id="prod-${id}"><div class="loading" style="padding:24px">Loading products…</div></div></div>`
     : tab === 'ed' ? drawerEdit(p) : drawerOverview(p);
   return `<div class="dw-scroll"><div class="dw-hd">
-      <div class="dw-top">${brandMark(p.brand_name, p.logo_url)}
+      <div class="dw-top">${starBtn(p, true)}${brandMark(p.brand_name, p.logo_url)}
         <div style="min-width:0">${p.scan_completed_at ? `<button class="dw-name" title="Open scorecard" onclick="openScorecard('${id}')">${esc(p.brand_name)}</button>` : `<div class="dw-name">${esc(p.brand_name)}</div>`}
           <div class="dw-meta">${meta}</div></div>
         <button class="dw-x" onclick="closeDrawer()" aria-label="Close">×</button></div>
@@ -3398,6 +3405,19 @@ async function hunterLookup(id, i, btn) {
 async function makePrimary(id, i) {
   const p = DATA.prospects.find(x => x.brand_id === id); const c = p?.contacts?.[i]; if (!c) return;
   await postOutreach(id, { contact_name: c.name, contact_title: c.title || '', contact_email: c.email || '', contact_linkedin: c.linkedin_url || '' });
+}
+/* Star a brand you want to reach out to. Saved to the sheet, so everyone sees it. */
+function starBtn(p, big) {
+  const on = p.starred === 'yes';
+  return `<button class="star-btn${on ? ' on' : ''}${big ? ' big' : ''}" title="${on ? 'Starred: remove star' : 'Star: want to reach out'}" aria-label="${on ? 'Remove star' : 'Star this brand'}" aria-pressed="${on}"
+    onclick="event.stopPropagation();toggleStar('${esc(p.brand_id)}')">${on ? '★' : '☆'}</button>`;
+}
+async function toggleStar(id) {
+  const p = DATA.prospects.find(x => x.brand_id === id); if (!p) return;
+  const prev = p.starred || '', next = prev === 'yes' ? '' : 'yes';
+  p.starred = next; renderProspects();
+  try { await api('/api/dashboard-update', { method: 'POST', body: JSON.stringify({ type: 'prospect', brand_id: id, data: { starred: next } }) }); toast(next ? `Starred ${p.brand_name}` : `Star removed from ${p.brand_name}`); }
+  catch (e) { p.starred = prev; renderProspects(); if (e.message !== 'unauthorized') toast(e.message, true); }
 }
 async function setOutreach(id, status) {
   await postOutreach(id, { outreach_status: status });
