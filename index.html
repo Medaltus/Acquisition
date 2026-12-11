@@ -228,6 +228,9 @@ textarea.input{resize:vertical;min-height:64px;line-height:1.5;}
 .products-box{border:1px solid var(--border);border-radius:var(--radius-sm);max-height:380px;overflow:auto;}
 .products-box table.data-table thead th{position:sticky;top:0;background:var(--navy);z-index:1;}
 .gap-neg{color:var(--danger);font-weight:600;}
+.gap-pos{color:var(--warn);font-weight:600;}
+.oth-hd{margin:18px 0 6px;font-family:var(--font-header);font-size:13px;color:var(--navy);}
+.oth-sub{font-size:11.5px;color:var(--muted);margin-bottom:8px;}
 
 /* Modal */
 .modal-bg{position:fixed;inset:0;background:rgba(0,31,96,.45);display:none;align-items:center;justify-content:center;z-index:70;padding:20px;}
@@ -3305,14 +3308,14 @@ function renderProductTable(id) {
   if (UI.missingOnly[id]) list = list.filter(r => !r.asin && String(r.match_method).startsWith('upc: not found'));
   if (!list.length) { box.innerHTML = `<div class="empty" style="padding:24px">Every product with a UPC was found on Amazon.</div>`; return; }
   box.innerHTML = `<table class="data-table plain"><thead><tr>
-      <th>Product</th><th>Price</th><th>UPC</th><th>Amazon</th><th>Buy Box</th><th>Buy Box seller</th><th>Sellers</th><th>vs site</th>
+      <th>Product</th><th>Site price</th><th>UPC</th><th>Amazon</th><th>Amazon price</th><th>Buy Box seller</th><th>Sellers</th><th>Amazon vs site</th>
     </tr></thead><tbody>${list.map(r => {
       const url = safeUrl(r.product_url);
       const title = esc(r.product_title) + (r.variant_title ? `<div class="small muted">${esc(r.variant_title)}</div>` : '');
       const az = r.asin ? `<a href="https://www.amazon.com/dp/${esc(r.asin)}" target="_blank" rel="noopener">${esc(r.asin)}</a>`
         : r.upc && String(r.match_method).startsWith('upc: not found') ? '<span class="pill az-not">Not on Amazon</span>'
         : r.upc ? '<span class="muted small">Not checked</span>' : '<span class="muted small">No UPC</span>';
-      const gap = r.price_gap ? `<span class="${/^-/.test(r.price_gap) ? 'gap-neg' : ''}">${esc(r.price_gap)}</span>` : '';
+      const gap = gapCell(r.price_gap);
       return `<tr>
         <td style="min-width:220px">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${title}</a>` : title}</td>
         <td class="nowrap">${money(r.price)}</td>
@@ -3322,7 +3325,34 @@ function renderProductTable(id) {
         <td>${bbSellerCell(r.buy_box_seller)}</td>
         <td>${esc(r.seller_count)}</td>
         <td>${gap}</td>
-      </tr>`; }).join('')}</tbody></table>`;
+      </tr>`; }).join('')}</tbody></table>` + otherListingsHtml(id);
+}
+/* Price on Amazon against their site: above = marked up (orange), below = undercutting their price (red) */
+function gapCell(g) {
+  if (!g) return '';
+  const n = parseFloat(String(g).replace('−', '-'));
+  const cls = n <= -10 ? 'gap-neg' : n >= 10 ? 'gap-pos' : '';
+  const word = n >= 10 ? ' above' : n <= -10 ? ' below' : '';
+  return `<span class="${cls}">${esc(g)}${word}</span>`;
+}
+/* Listings that carry their product names under another brand (e.g. Generic): likely resellers */
+function otherListingsHtml(id) {
+  const p = (DATA?.prospects || []).find(x => x.brand_id === id) || (DATA?.current || []).find(x => x.brand_id === id);
+  let L = []; try { L = JSON.parse(p?.amazon_other_listings || '[]'); } catch (e) {}
+  if (!L.length) return '';
+  const up = L.filter(x => parseFloat(x.gap) >= 10).length, down = L.filter(x => parseFloat(x.gap) <= -10).length;
+  return `<div class="oth-hd">Listings using their product names under another brand (${L.length})</div>
+    <div class="oth-sub">No barcode match, so these aren’t their own listings: usually resellers. Price is compared with the closest product on their site; check the match before quoting it.${up ? ` ${up} priced 10%+ above their site.` : ''}${down ? ` ${down} priced 10%+ below.` : ''}</div>
+    <table class="data-table plain"><thead><tr><th>Amazon listing</th><th>Listed as</th><th>Amazon price</th><th>Closest product on their site</th><th>Site price</th><th>Amazon vs site</th><th>Buy Box seller</th><th>Sellers</th></tr></thead><tbody>
+    ${L.map(x => `<tr>
+      <td style="min-width:220px"><a href="https://www.amazon.com/dp/${esc(x.asin)}" target="_blank" rel="noopener">${esc(x.title || x.asin)}</a></td>
+      <td>${esc(x.brand)}</td>
+      <td class="nowrap">${x.price !== '' ? money(x.price) + (x.fba ? ` <span class="small muted">${esc(x.fba)}</span>` : '') : '<span class="muted small">No offer</span>'}</td>
+      <td>${esc(x.site_product) || '<span class="muted small">No close match</span>'}</td>
+      <td class="nowrap">${x.site_price !== '' ? money(x.site_price) : ''}</td>
+      <td>${gapCell(x.gap)}</td>
+      <td>${bbSellerCell(x.seller)}</td>
+      <td>${x.sellers || ''}</td></tr>`).join('')}</tbody></table>`;
 }
 
 function bbSellerCell(v) {

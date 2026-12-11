@@ -61,6 +61,8 @@ export const HEADERS = {
     'amazon_seller_id', 'amazon_brand_buybox',
     // The brand's Amazon store, read from a matched listing's "Visit the … Store" link: its URL, 'No store', or "Couldn't read"
     'amazon_store',
+    // Listings carrying their product names under another brand (likely resellers), with prices vs their site. JSON.
+    'amazon_other_listings',
     // HubSpot link (written by sync-hubspot.js). Linked brands' outreach fields are managed in HubSpot.
     'hubspot_company_id', 'hubspot_url', 'hubspot_owner', 'hubspot_stage', 'hubspot_synced_at',
     // Contact finding (find-contacts.js, match-linkedin.js)

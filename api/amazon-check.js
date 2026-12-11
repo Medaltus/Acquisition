@@ -86,7 +86,8 @@ export default async function handler(req, res) {
           || (y.amazon_status === AMAZON_STATUS.NOT_ON_AMAZON) - (x.amazon_status === AMAZON_STATUS.NOT_ON_AMAZON))
         .slice(0, BRANDS_PER_RUN);
 
-    if (!brands.headers.includes('amazon_store')) { await writeHeaderCells(TABS.BRANDS, brands.headers.length, ['amazon_store']); brands.headers.push('amazon_store'); }
+    const addCols = ['amazon_store', 'amazon_other_listings'].filter(h => !brands.headers.includes(h));
+    if (addCols.length) { await writeHeaderCells(TABS.BRANDS, brands.headers.length, addCols); brands.headers.push(...addCols); }
 
     for (const b of queue) {
       if (Date.now() > deadline - 40000) break;
@@ -202,6 +203,24 @@ export default async function handler(req, res) {
           const names = [...new Set(titleListed.map(a => items.get(a)?.brand).filter(Boolean))].slice(0, 3).join(', ') || 'another brand';
           notes.push(`${titleListed.length} listing${titleListed.length === 1 ? '' : 's'} under ${names} use their product names${titleSold.length ? `; ${titleSold.length} ${titleSold.length === 1 ? 'has' : 'have'} sellers, likely resellers: ${titleSold.slice(0, 6).join(', ')}` : ', none with sellers'}`);
         }
+        // Each such listing next to the closest product on their site, so a markup or undercut is visible
+        const siteRows = rows.filter(r => parseFloat(r.price) > 0);
+        const closest = title => {
+          const tw = new Set(titleWords(title)); let best = null, bestN = 0;
+          for (const r of siteRows) {
+            const n = titleWords(`${r.product_title} ${r.variant_title || ''}`).filter(w => tw.has(w)).length;
+            if (n > bestN) { best = r; bestN = n; }
+          }
+          return bestN >= 2 || (best && bestN >= 1 && titleWords(best.product_title).length <= 2) ? best : null;
+        };
+        const otherListings = titleListed.slice(0, 25).map(a => {
+          const s = items.get(a) || {}, o = offers.get(a) || {}, r = closest(s.title);
+          const price = parseFloat(o.buyBoxPrice), site = r ? parseFloat(r.price) : NaN;
+          return { asin: a, title: String(s.title || '').slice(0, 110), brand: s.brand || '', price: Number.isFinite(price) ? price : '',
+            sellers: o.sellerCount || 0, fba: o.buyBoxFba || '', seller: o.buyBoxSellerId || '',
+            site_product: r ? String(`${r.product_title}${r.variant_title && r.variant_title !== 'Default Title' ? ' · ' + r.variant_title : ''}`).slice(0, 90) : '',
+            site_price: Number.isFinite(site) ? site : '', gap: Number.isFinite(price) && site > 0 ? pct((price - site) / site) : '' };
+        });
         if (!brandIds.length && titleSold.length && !ownListed.some(sold)) status = AMAZON_STATUS.RESELLERS_ONLY;
         else if (!ownListed.length && !titleSold.length) status = AMAZON_STATUS.NOT_ON_AMAZON;
 
@@ -245,6 +264,7 @@ export default async function handler(req, res) {
           amazon_notes: notes.join('; '),
           amazon_brand_buybox: brandBuyBox,
           amazon_store: store,
+          amazon_other_listings: otherListings.length ? JSON.stringify(otherListings) : '',
         };
         if (listedAs && !sameBrand(b.amazon_brand_name, b.brand_name)) data.amazon_brand_name = listedAs;
         else if (b.amazon_brand_name && !sameBrand(b.amazon_brand_name, b.brand_name)) data.amazon_brand_name = '';
