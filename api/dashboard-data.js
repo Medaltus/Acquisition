@@ -33,6 +33,29 @@ const HIDDEN = [STATUS.DUPLICATE];
 const isRetired = p => /^retired$/i.test(String(p.status || '').trim()) || Boolean(String(p.end_date || '').trim());
 const pick = (row, fields) => Object.fromEntries(fields.map(f => [f, row[f] ?? '']));
 
+/**
+ * Outreach progress for one brand, from the email log (sending is manual, from Gmail):
+ * emails we sent before they replied fill Email 1-4 in order; replies, bounces and later emails are listed too.
+ * Hand-marked steps (LinkedIn) are kept from the flow's saved events.
+ */
+function flowEvents(flow, row, saved, mails) {
+  const day = s => String(s || '').slice(0, 10);
+  const startMs = Math.min(...[Date.parse(flow.start || ''), Date.parse(row.saved_at || '')].filter(n => !isNaN(n)));
+  const from = isFinite(startMs) ? startMs - 86400000 : 0;
+  const steps = ['e1', 'e2', 'e3', 'e4'], out = saved.filter(e => e.manual);
+  let replied = false, n = 0;
+  for (const m of mails) {
+    if (Date.parse(m.sent_at) < from) continue;
+    const at = day(m.sent_at);
+    if (m.direction === 'Sent') {
+      if (!replied && n < steps.length) out.push({ t: 'sent', step: steps[n++], at, subject: m.subject || '', gmail_url: m.gmail_url || '' });
+      else out.push({ t: 'sent', at, label: 'Follow-up', subject: m.subject || '', gmail_url: m.gmail_url || '' });
+    } else if (/mailer-daemon|postmaster/i.test(String(m.from || ''))) out.push({ t: 'bounce', at });
+    else { replied = true; out.push({ t: 'reply', at, subject: m.subject || '', gmail_url: m.gmail_url || '' }); }
+  }
+  return out.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+}
+
 export default async function handler(req, res) {
   if (!isDashboardAuthorized(req)) return res.status(401).json({ error: 'Wrong or missing dashboard password' });
   try {
@@ -67,8 +90,13 @@ export default async function handler(req, res) {
     const subj = s => String(s || '').replace(/^(re|fwd?):\s*/i, '').trim().toLowerCase();
     const resent = e => e.direction === 'Sent' && sentMail.rows.some(o => o !== e && o.brand_id === e.brand_id && subj(o.subject) === subj(e.subject)
       && String(o.to).toLowerCase() !== String(e.to).toLowerCase() && Date.parse(o.sent_at) > Date.parse(e.sent_at) && Date.parse(o.sent_at) - Date.parse(e.sent_at) < 86400000);
+    // Bounce notices (logged with the brand they bounced from) count only toward outreach, never as a reply
+    const isBounce = e => e.direction !== 'Sent' && /mailer-daemon|postmaster/i.test(String(e.from || ''));
+    const mailsBy = {};   // every logged email per brand, oldest first, for outreach progress
     for (const e of emails.sort((a, b) => String(a.sent_at).localeCompare(String(b.sent_at)))) {
       if (!e.brand_id || resent(e)) continue;
+      (mailsBy[e.brand_id] ||= []).push(e);
+      if (isBounce(e)) continue;
       const x = (emailsBy[e.brand_id] ||= { sent: 0, received: 0, last_sent_at: '', last_reply_at: '', last_direction: '', recent: [] });
       if (e.direction === 'Sent') { x.sent++; x.last_sent_at = e.sent_at; } else { x.received++; x.last_reply_at = e.sent_at; }
       x.last_direction = e.direction;
@@ -137,8 +165,9 @@ export default async function handler(req, res) {
       caseStudies: cases.rows.filter(c => c.case_id).map(({ _row, ...c }) => c),
       flows: flows.rows.filter(f => f.brand_id).map(f => {
         const parse = (v, d) => { try { return JSON.parse(v || '') ?? d; } catch { return d; } };
-        return { ...parse(f.flow, {}), brand_id: f.brand_id, brand_name: f.brand_name, outcome: f.outcome || '',
-          events: parse(f.events, []), saved_at: f.saved_at, sample: false };
+        const flow = parse(f.flow, {});
+        return { ...flow, brand_id: f.brand_id, brand_name: f.brand_name, outcome: f.outcome || '',
+          events: flowEvents(flow, f, parse(f.events, []), mailsBy[f.brand_id] || []), saved_at: f.saved_at, sample: false };
       }),
     });
   } catch (err) {

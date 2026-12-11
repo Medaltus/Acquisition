@@ -14,6 +14,7 @@
  * { type: 'inbound', brand_id, action: 'sent' | 'unsent', date? }
  * { type: 'flow', brand_id, action: 'save', data: { ...outbound flow choices } }
  * { type: 'flow', brand_id, action: 'outcome', outcome: 'yes' | 'notnow' | 'notint' | '' }
+ * { type: 'flow', brand_id, action: 'mark', step: 'li1' | 'li2', done: true | false }   (LinkedIn steps, done by hand)
  * { type: 'note', action: 'add', brand_id, brand_name, kind: 'note' | 'call' | 'decision', text }
  * { type: 'note', action: 'delete', note_id }
  * { type: 'dnc', action: 'add' | 'remove', values: [email or domain], brand_id?, brand_name?, reason? }
@@ -218,6 +219,16 @@ export default async function handler(req, res) {
         const outcome = ['yes', 'notnow', 'notint'].includes(body.outcome) ? body.outcome : '';
         await updateRows(TABS.FLOWS, flows.headers, [{ row: row._row, data: { outcome, updated_at: stamp } }]);
         return res.status(200).json({ ok: true });
+      }
+      if (body.action === 'mark') {
+        if (!row) return res.status(404).json({ error: 'No outbound flow saved for this brand' });
+        const step = String(body.step || '');
+        if (!['li1', 'li2'].includes(step)) return res.status(400).json({ error: 'Only LinkedIn steps are marked by hand' });
+        let ev = []; try { ev = JSON.parse(row.events || '[]') || []; } catch { ev = []; }
+        ev = ev.filter(e => !(e.manual && e.step === step));
+        if (body.done !== false) ev.push({ t: 'li', step, at: stamp.slice(0, 10), manual: true });
+        await updateRows(TABS.FLOWS, flows.headers, [{ row: row._row, data: { events: JSON.stringify(ev), updated_at: stamp } }]);
+        return res.status(200).json({ ok: true, events: ev });
       }
       return res.status(400).json({ error: 'Unknown flow action' });
     }

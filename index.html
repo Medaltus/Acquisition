@@ -1253,7 +1253,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
     <div class="page-hd">
       <div>
         <div class="page-title">Outbound Leads</div>
-        <div class="page-sub">Every brand we have reached out to: which flow they are on, what has been sent, opened and replied, and what is next. HubSpot sends the emails from your inbox; this page reads the activity back every hour.</div>
+        <div class="page-sub">Every brand we have reached out to: which flow they are on, what has been sent and replied, and what is next. You send the emails from Gmail; the email log brings sends and replies back here every 15 minutes.</div>
       </div>
       <button class="btn btn-primary" onclick="oxPickBrand()">Set up outreach</button>
     </div>
@@ -5207,10 +5207,28 @@ function oxTimeline(r) {
 
 /* ── Outbound Leads page ── */
 function oxBanner() {
-  return `<b>Preview.</b> Flows you set up save to the Google Sheet (Outbound Flows tab). Nothing sends yet, so sends, opens and replies only show for the sample brands until sending is connected.
+  return `<b>Sending is manual.</b> Set up a brand’s flow, then send each email yourself from Gmail. The email log picks up what you send and any reply within 15 minutes and moves the brand along; mark LinkedIn steps here. Opens can’t be tracked from Gmail.
     <label class="toggle"><input type="checkbox" ${oxShowSamples() ? 'checked' : ''} onchange="oxSave('obx-samples',this.checked);renderOLeads();renderProspects?.()"> Show sample activity</label>`;
 }
 function setOxSeg(k) { OX.seg = k; renderOLeads(); }
+/* LinkedIn steps are done by hand, so they're marked here (emails come from the email log) */
+function oxLiButtons(r) {
+  if (!r.li || r.sample) return '';
+  return [['li1', 'LinkedIn 1'], ['li2', 'LinkedIn 2']].map(([step, l]) => {
+    const done = r.events.some(e => e.step === step);
+    return `<button class="btn btn-ghost btn-sm" onclick="oxMarkLi('${esc(r.brand_id)}','${step}',${!done})">${done ? '✓ ' + l + ' done' : 'Mark ' + l + ' done'}</button>`;
+  }).join('');
+}
+async function oxMarkLi(id, step, done) {
+  const f = (DATA?.flows || []).find(x => x.brand_id === id); if (!f) return;
+  try {
+    await api('/api/dashboard-update', { method: 'POST', body: JSON.stringify({ type: 'flow', brand_id: id, action: 'mark', step, done }) });
+    f.events = f.events.filter(e => e.step !== step);
+    if (done) f.events.push({ t: 'li', step, at: oxIso(new Date()), manual: true });
+    f.events.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+    renderOLeads(); toast(done ? 'LinkedIn step marked done' : 'LinkedIn step cleared');
+  } catch (e) { if (e.message !== 'unauthorized') toast(e.message, true); }
+}
 function oxSetOutcome(id, v) {
   const f = (DATA?.flows || []).find(x => x.brand_id === id);
   if (!f) { toast('Sample brands can’t be marked', true); return; }
@@ -5256,7 +5274,7 @@ function renderOLeads() {
       </tr>${OX.open === r.brand_id ? `<tr class="detail"><td colspan="8"><div class="ox-expand" onclick="event.stopPropagation()">
         <div><h6>Activity</h6>${oxTimeline(r)}</div>
         <div><h6>Flow</h6><dl class="kv"><dt>Email 1</dt><dd>${esc(OFLOW_EMAILS.e1.variants[r.e1]?.label)}</dd><dt>Email 2</dt><dd>${esc(OFLOW_EMAILS.e2.variants[r.e2]?.label)}</dd><dt>Email 3</dt><dd>${esc(OFLOW_EMAILS.e3.variants[r.e3]?.label)}</dd><dt>LinkedIn</dt><dd>${r.li ? 'Day 1 and Day 10' : 'Off'}</dd><dt>Started</dt><dd>${oxFmt(oxDay(r.start, 0))}</dd><dt>Contact</dt><dd>${esc(r.contact_email)}</dd></dl>
-        <div class="form-actions" style="justify-content:flex-start">${r.sample ? '<span class="small muted">Sample activity</span>' : `<button class="btn btn-ghost btn-sm" onclick="oxOpenSetup('${id}')">${st === 'ready' ? 'Edit flow' : 'View flow'}</button>`}</div></div>
+        <div class="form-actions" style="justify-content:flex-start">${r.sample ? '<span class="small muted">Sample activity</span>' : `${oxLiButtons(r)}<button class="btn btn-ghost btn-sm" onclick="oxOpenSetup('${id}')">${st === 'ready' ? 'Edit flow' : 'View flow'}</button>`}</div></div>
       </div></td></tr>` : ''}`; }).join('')}</tbody></table>`;
 }
 

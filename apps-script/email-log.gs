@@ -17,6 +17,10 @@
  *   - the exact address in the brand's contact_email / role_emails, or the Contacts tab
  *     (needed for people writing from gmail.com, outlook.com and similar).
  * Each row keeps a short preview of the message itself (quoted earlier emails are cut off) and a Gmail link.
+ * Outreach is sent by hand from Gmail, so this log is also how the dashboard's Outbound Leads tracks each brand: emails you
+ * send fill in Email 1-4, their replies stop the sequence, and Gmail's "message not delivered" notices are logged on the
+ * Replies tab (from mailer-daemon) so a bounced address shows as Bounced. The contact address saved on a brand's outreach
+ * flow counts too, even if it isn't on the Brands tab.
  *
  * It also logs calls on your Google Calendar with a lead to the "Calls" tab (the last 60 days and the next 90),
  * so the dashboard knows when a call is booked, moved or cancelled without you entering it. An event counts when a guest
@@ -122,7 +126,9 @@ function run_(query, maxThreads) {
           if (ours) lastOurs = m;
           const id = m.getId();
           if (seen.has(id)) return;
-          const outside = from.concat(to, cc).filter(a => !OUR_DOMAINS.includes(domain_(a)));
+          const bounce = !ours && from.some(a => /^(mailer-daemon|postmaster)@/.test(a));
+          // A bounce notice names the address that failed in its text, not its headers
+          const outside = (bounce ? addresses_(m.getPlainBody().slice(0, 3000)) : from.concat(to, cc)).filter(a => !OUR_DOMAINS.includes(domain_(a)) && !/^(mailer-daemon|postmaster)@/.test(a));
           if (!outside.length) return;                     // internal email only
           const brand = outside.map(a => brands.byEmail[a] || (!FREE_MAIL.includes(domain_(a)) && brands.byDomain[domain_(a)])).find(Boolean);
           if (!brand) return;
@@ -186,7 +192,8 @@ function brandIndex_(ss) {
     return v.slice(1).map(r => Object.fromEntries(h.map((k, i) => [k, r[i]])));
   };
   const names = {};
-  const flowIds = new Set(read('Outbound Flows').map(f => String(f.brand_id)));
+  const flowRows = read('Outbound Flows');
+  const flowIds = new Set(flowRows.map(f => String(f.brand_id)));
   const started = b => b.inbound_at || flowIds.has(String(b.brand_id)) || !['', 'Not Contacted'].includes(String(b.outreach_status || '').trim());
   read('Brands').forEach(b => {
     if (!b.brand_id || !started(b) || b.discovery_status === 'Duplicate') return;   // leads we're talking to only
@@ -198,6 +205,10 @@ function brandIndex_(ss) {
     if (cn.includes(' ') && !byName[cn]) byName[cn] = brand;          // full names only, so "Josh" alone never matches
     [b.contact_email, b.role_emails].join(',').split(/[,;\s]+/).map(e => e.trim().toLowerCase()).filter(e => e.includes('@'))
       .forEach(e => { byEmail[e] = byEmail[e] || brand; });
+  });
+  flowRows.forEach(f => {                                           // the address each outreach flow is sent to
+    let e = ''; try { e = String(JSON.parse(f.flow || '{}').contact_email || '').trim().toLowerCase(); } catch (err) {}
+    if (e.includes('@') && names[f.brand_id] && !byEmail[e]) byEmail[e] = { id: String(f.brand_id), name: names[f.brand_id] };
   });
   read('Contacts').forEach(c => {
     const e = String(c.email || '').trim().toLowerCase();
