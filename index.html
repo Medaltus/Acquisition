@@ -1399,7 +1399,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
     <div class="page-hd">
       <div>
         <div class="page-title">Outbound Flow</div>
-        <div class="page-sub">Day 0 is the day email 1 goes out. What happens to an outbound brand from the first finding to a yes or a close-out, who does each part, and what each touch is for. HubSpot sends every email. Click any box for the detail.</div>
+        <div class="page-sub">Day 0 is the day email 1 goes out. What happens to an outbound brand from the first finding to a yes or a close-out, who does each part, and what each touch is for. For now you send every email yourself from Gmail, and the email log tracks it. Click any box for the detail.</div>
       </div>
       <div class="seg fl-tabs" id="of-tabs"></div>
     </div>
@@ -4837,16 +4837,16 @@ const OFLOW = [
   { id: 'e2', tick: 'Day 3', sub: 'email 2', status: 'planned',
     title: 'Email 2: a second look', when: 'Day 3, in the same thread',
     goal: 'A second, different finding, so email 1 doesn’t read as a one-off.',
-    scanner: ['Uses the second finding from the scan, often a competitor or channel angle', 'HubSpot sends it in the same thread unless they replied'],
-    you: ['Nothing'],
-    chips: { scanner: 'Second finding', you: '', lead: 'Another angle on their brand' },
+    scanner: ['Uses the second finding from the scan, often a competitor or channel angle', 'The dashboard shows it ready on Day 3 unless they replied'],
+    you: ['Copy it into Gmail as a reply in the email 1 thread and send'],
+    chips: { scanner: 'Second finding', you: 'Send it', lead: 'Another angle on their brand' },
     cost: [] },
   { id: 'e3', tick: 'Day 7', sub: 'email 3', status: 'planned',
     title: 'Email 3: proof', when: 'Day 7, new thread',
     goal: 'Show what fixing this has looked like for a brand like theirs.',
-    scanner: ['Picks the case study or article whose topic matches their lead finding', 'HubSpot sends it unless they replied'],
-    you: ['Nothing. You can change the story before it goes'],
-    chips: { scanner: 'Match the story', you: '', lead: 'A case study or article' },
+    scanner: ['Picks the case study or article whose topic matches their lead finding', 'The dashboard shows it ready on Day 7 unless they replied'],
+    you: ['Copy it into Gmail and send. You can change the story first'],
+    chips: { scanner: 'Match the story', you: 'Send it', lead: 'A case study or article' },
     cost: [] },
   { id: 'li2', tick: 'Day 10', sub: 'LinkedIn', status: 'planned',
     title: 'LinkedIn message', when: 'Day 10, only if they accepted the connection',
@@ -4858,9 +4858,9 @@ const OFLOW = [
   { id: 'e4', tick: 'Day 14', sub: 'email 4', status: 'planned',
     title: 'Email 4: close-out', when: 'Day 14, in the email 1 thread',
     goal: 'An easy, no-pressure way to say yes, later or no. Often the email that gets the most replies.',
-    scanner: ['HubSpot sends it unless they replied', 'If no reply after 3 days, moves the brand to Nurture'],
-    you: ['Nothing'],
-    chips: { scanner: 'Send, then move to Nurture', you: '', lead: 'Should I close this out?' },
+    scanner: ['The dashboard shows it ready on Day 14 unless they replied', 'If no reply after 3 days, moves the brand to Nurture'],
+    you: ['Copy it into Gmail as a reply in the email 1 thread and send'],
+    chips: { scanner: 'Move to Nurture after', you: 'Send it', lead: 'Should I close this out?' },
     cost: [] },
   { id: 'yes', tick: 'Yes', sub: 'they want it', cls: 'post', status: 'planned',
     title: 'They say yes', when: 'Any day they reply yes',
@@ -4937,7 +4937,7 @@ We put together a short growth and gap analysis for brands we think we can help.
   li1: { review: true, why: 'Sent by hand from your LinkedIn profile. LinkedIn caps connection notes at a short length, so this stays brief and has no ask.', variants: [
     { label: 'Connection note', subj: 'LinkedIn connection request', body: `
 Hi {{Dana}}, I work with skincare and wellness brands on Amazon, Walmart and TikTok Shop, and I've enjoyed seeing what {{Solace Botanica}} is building. I'd love to connect.` }] },
-  e2: { review: false, why: 'HubSpot sends it in the email 1 thread unless they replied. It uses a different finding from email 1, so it adds something new.', variants: [
+  e2: { review: true, why: 'You send it from Gmail as a reply in the email 1 thread, unless they replied. It uses a different finding from email 1, so it adds something new.', variants: [
     { label: 'Competitor angle', subj: 'Re: Your {{Vitamin C Serum}} on Amazon', body: `
 Hi {{Dana}},
 
@@ -4954,7 +4954,7 @@ One more thing that stood out. {{Your Vitamin C Serum listing uses 4 images, whi
 It's a small change on its own, but it tends to be one of the first places shoppers decide between two products that look alike in search.
 
 The growth and gap analysis covers this along with pricing and search. Happy to send it over if it would be useful.` }] },
-  e3: { review: false, why: 'HubSpot sends it unless they replied. The scanner matches the story to their lead finding; none of the stories name the brand.', variants: [
+  e3: { review: true, why: 'You send it from Gmail unless they replied. The scanner matches the story to their lead finding; none of the stories name the brand.', variants: [
     { label: 'Pricing and sellers', subj: 'What this looked like for another brand', body: `
 Hi {{Dana}},
 
@@ -4990,7 +4990,7 @@ If you'd like us to look at it for {{Solace Botanica}} specifically, the growth 
   li2: { review: true, why: 'Sent by hand, and only if they accepted the connection.', variants: [
     { label: 'LinkedIn message', subj: 'LinkedIn message', body: `
 Thanks for connecting, {{Dana}}. I sent a note by email about {{your Vitamin C Serum on Amazon}}, but I know inboxes get busy. If a short growth and gap analysis for {{Solace Botanica}} would be useful, I'm happy to send it here instead.` }] },
-  e4: { review: false, why: 'HubSpot sends it in the email 1 thread unless they replied. Short and gracious, and it makes “not now” an easy answer.', variants: [
+  e4: { review: true, why: 'You send it from Gmail as a reply in the email 1 thread, unless they replied. Short and gracious, and it makes “not now” an easy answer.', variants: [
     { label: 'Close-out', subj: 'Re: Your {{Vitamin C Serum}} on Amazon', body: `
 Hi {{Dana}},
 
@@ -5076,8 +5076,7 @@ function renderOFlow() {
     <span><span class="fl-st built">Built</span> works today</span>
     <span><span class="fl-st partial">Partly built</span> pieces in place</span>
     <span><span class="fl-st planned">Planned</span> to build</span>
-    <span><em class="fl-rv rv">You send</em> ${mails.filter(([, e]) => e.review).length} emails, reviewed and sent from HubSpot</span>
-    <span><em class="fl-rv auto">HubSpot sends</em> ${mails.filter(([, e]) => !e.review).length} emails in the sequence</span>
+    <span><em class="fl-rv rv">You send</em> ${mails.filter(([, e]) => e.review).length} emails, copied from the dashboard and sent from Gmail</span>
     <span>${E.length - mails.length} LinkedIn touches, sent by hand</span></div>`;
   renderOFlowBody();
   $('of-open').innerHTML = `<div class="when">To settle before the first send</div><h2>Open decisions</h2>
