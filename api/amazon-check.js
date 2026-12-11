@@ -11,11 +11,11 @@ import { readTab, updateRows, logRun } from './_lib/sheets.js';
 import { isAuthorized, nowIso, appendUnique, parseSellerIds, fetchText } from './_lib/util.js';
 import { writeHeaderCells } from './_lib/sheets.js';
 import { gradeBrand } from './_lib/grade.js';
-import { lookupCodes, searchBrand, filterBrandHits, getOffers, sameBrand, titleWords } from './_lib/spapi.js';
+import { lookupCodes, searchBrand, searchTitle, filterBrandHits, getOffers, sameBrand, titleWords } from './_lib/spapi.js';
 
 const BRANDS_PER_RUN = 5;
 const MAX_UPCS_PER_BRAND = 100;
-const MAX_ASINS_FOR_OFFERS = 40;
+const MAX_ASINS_FOR_OFFERS = 60;
 const RECHECK_DAYS = 30;
 const PRICE_FLAG = 0.10;               // note a Buy Box 10%+ above or below the brand's own site price
 const TIME_BUDGET_MS = 250000;
@@ -130,11 +130,19 @@ export default async function handler(req, res) {
         if (searchedAs && searchedAs !== searchName) notes.push(`Found on Amazon under "${brandHits[0].brand}"`);
 
         // 3) Offers / Buy Box for everything found
+        // Listings under another brand (often "Generic") whose titles start with their name: usually resellers
+        let titleHits = [];
+        try { titleHits = await searchTitle(b.brand_name); } catch (e) { notes.push(`Title search failed: ${e.message}`); }
         const items = new Map();
         for (const s of byCode.values()) items.set(s.asin, s);
         for (const s of brandHits) if (!items.has(s.asin)) items.set(s.asin, s);
+        titleHits = titleHits.filter(s => !items.has(s.asin));
+        for (const s of titleHits) items.set(s.asin, s);
+        const titleOnly = new Set(titleHits.map(s => s.asin));
         const heroAsins = String(b.hero_asins || '').split(/[\s,|]+/).filter(a => /^[A-Z0-9]{10}$/.test(a));
-        const asins = [...new Set([...heroAsins, ...items.keys()])].slice(0, MAX_ASINS_FOR_OFFERS);
+        // Read offers on their own listings first, then other-name listings, then retailer-created ones
+        const rankOf = a => { const s = items.get(a); return heroAsins.includes(a) ? 0 : titleOnly.has(a) ? 2 : sameBrand(s?.brand, b.brand_name) ? 1 : 3; };
+        const asins = [...new Set([...heroAsins, ...items.keys()])].sort((x, y) => rankOf(x) - rankOf(y)).slice(0, MAX_ASINS_FOR_OFFERS);
         const offers = asins.length ? await getOffers(asins) : new Map();
 
         // 4) Write product-level matches
@@ -186,6 +194,16 @@ export default async function handler(req, res) {
           status = brandSells ? (others ? AMAZON_STATUS.BRAND_RESELLERS : AMAZON_STATUS.BRAND_ONLY) : AMAZON_STATUS.RESELLERS_ONLY;
         }
         else status = maxSellers >= 2 ? AMAZON_STATUS.MULTIPLE : AMAZON_STATUS.ONE;
+        // Listings that only carry their name (another brand, no barcode match) are not theirs
+        const sold = a => (offers.get(a)?.offerCount || 0) > 0;
+        const titleListed = asins.filter(a => titleOnly.has(a)), titleSold = titleListed.filter(sold);
+        const ownListed = asins.filter(a => !titleOnly.has(a));
+        if (titleListed.length) {
+          const names = [...new Set(titleListed.map(a => items.get(a)?.brand).filter(Boolean))].slice(0, 3).join(', ') || 'another brand';
+          notes.push(`${titleListed.length} listing${titleListed.length === 1 ? '' : 's'} under ${names} use their product names${titleSold.length ? `; ${titleSold.length} ${titleSold.length === 1 ? 'has' : 'have'} sellers, likely resellers: ${titleSold.slice(0, 6).join(', ')}` : ', none with sellers'}`);
+        }
+        if (!brandIds.length && titleSold.length && !ownListed.some(sold)) status = AMAZON_STATUS.RESELLERS_ONLY;
+        else if (!ownListed.length && !titleSold.length) status = AMAZON_STATUS.NOT_ON_AMAZON;
 
         if (status === AMAZON_STATUS.NO_OFFERS) notes.push('No sellers in Amazon’s offer data. Items sold through Whole Foods Market on Amazon don’t show up there, so open a listing to confirm before saying no one sells it');
         if (!codes.length && !asins.length) notes.push('No UPCs on their site and nothing found under their name. Check Amazon by hand before calling them not on Amazon');

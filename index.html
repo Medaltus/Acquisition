@@ -3193,6 +3193,8 @@ function drawerHtml(p) {
       <div class="dw-tabs">${tabs}</div>
     </div><div class="dw-body">${body}</div></div>`;
 }
+/* ASINs in scanner notes become links to the listing */
+const asinLinks = t => esc(t).replace(/\b(B0[A-Z0-9]{8})\b/g, '<a href="https://www.amazon.com/dp/$1" target="_blank" rel="noopener">$1</a>');
 const storeUrlOf = p => /^https:\/\/www\.amazon\.com\/stores\//.test(p.amazon_store || '') ? p.amazon_store : '';
 function amazonPillOnly(p) { const a = azInfo(p.amazon_status); return `<span class="pill ${a.cls}">${esc(a.label)}</span>${priceTag(p.amazon_price_gap)}`; }
 function drawerOverview(p) {
@@ -3242,7 +3244,7 @@ function drawerOverview(p) {
       <dt>Price vs site</dt><dd>${esc(p.amazon_price_gap) || '—'}</dd>
       ${p.amazon_brand_buybox ? `<dt>Brand's Buy Box</dt><dd>${esc(p.amazon_brand_buybox)} listings</dd>` : ''}
       <dt>Checked</dt><dd>${fmtDate(p.amazon_checked_at) || (p.amazon_seller_id ? 'Re-checking within the hour' : 'Not yet')}</dd></dl>
-      ${p.amazon_notes ? `<ul class="signals" style="margin-top:10px">${splitNotes(p.amazon_notes).map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</div>`;
+      ${p.amazon_notes ? `<ul class="signals" style="margin-top:10px">${splitNotes(p.amazon_notes).map(n => `<li>${asinLinks(n)}</li>`).join('')}</ul>` : ''}</div>`;
   const signals = splitList(p.signals);
   const about = signals.length ? `<div class="dw-card"><h3>Signals <span class="r">${esc(p.discovery_status || '')}</span></h3><ul class="signals">${signals.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
   return kpis + emailCard(p) + where + why + two + amazon + about;
@@ -5526,7 +5528,7 @@ function oxFactsHtml(p, d) {
   return `<div class="ox-facts">${badName ? `<div class="ox-warn" style="margin:0">The last Amazon check searched under “${esc(p.amazon_brand_name)}”, which isn’t this brand. It’s queued to re-run, so don’t use these Amazon facts yet.</div>` : ''}
     <div class="ox-fact"><div class="ox-fact-hd"><b>Amazon</b><span class="ox-src real">Amazon data${p.amazon_checked_at ? ' · ' + oxFmt(p.amazon_checked_at) : ''}</span></div>
       <div class="ox-fact-v">${esc(p.amazon_status || 'Not checked yet')}${bits.length ? ' · ' + esc(bits.join(' · ')) : ''}</div>
-      ${p.amazon_notes ? `<div class="ox-fact-n">${esc(p.amazon_notes)}</div>` : ''}
+      ${p.amazon_notes ? `<div class="ox-fact-n">${asinLinks(p.amazon_notes)}</div>` : ''}
       ${listHtml}${wrong ? `<div class="ox-fact-n">${wrong} of their barcodes land on unrelated products on Amazon and were left out.</div>` : ''}
       <a class="ox-lnk" href="https://www.amazon.com/s?k=${q}" target="_blank" rel="noopener">Search Amazon for ${esc(p.brand_name)}</a>
       ${/^https:\/\/www\.amazon\.com\/stores\//.test(p.amazon_store || '') ? `<div class="ox-store"><a class="ox-lnk" href="${esc(p.amazon_store)}" target="_blank" rel="noopener">Open their Amazon brand store</a><span>A brand store usually means Brand Registry, so they’ve invested in Amazon.${/no active offers/i.test(p.amazon_status || '') ? ' Look for active listings here that the barcodes didn’t reach.' : ''}</span></div>`

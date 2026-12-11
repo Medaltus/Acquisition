@@ -156,6 +156,25 @@ const STOP = new Set(['the', 'and', 'for', 'with', 'set', 'kit', 'pack', 'duo', 
 const BEAUTY_GROUP = /beauty|personal care|health|household|cosmetic|skin|hair|fragrance|baby|grocery|drugstore|premium/i;
 const words = t => String(t || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !STOP.has(w) && !/^\d+$/.test(w));
 export const titleWords = words;
+
+/**
+ * Listings that carry the brand's name in the title but sit under another brand (often "Generic"),
+ * with no barcode match. Usually third-party resellers. Only titles that START with the brand name count,
+ * and only for names long enough not to be a common word.
+ */
+export async function searchTitle(brandName) {
+  const v = brandNameVariants(brandName);
+  const core = v[1] || v[0];
+  const n = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+  const coreN = n(core);
+  if (coreN.length < 6 || !/\s/.test(core.trim()) && coreN.length < 8) return [];
+  const qs = new URLSearchParams({ keywords: core, marketplaceIds: MARKETPLACE_ID, includedData: INCLUDED, pageSize: '20' });
+  const data = await sp(`/catalog/2022-04-01/items?${qs}`);
+  return (data.items || []).map(summarize).filter(s => {
+    const group = String(s.salesRank || '').replace(/^#[\d,]+ in /, '');
+    return n(s.title).startsWith(coreN) && !sameBrand(s.brand, brandName) && (!group || BEAUTY_GROUP.test(group));
+  });
+}
 const GENERIC_FIRST = new Set(['the', 'beauty', 'skin', 'pure', 'natural', 'organic', 'body', 'hair', 'clean', 'true', 'good', 'little', 'simply']);
 /** True when two names are the same brand written differently ("Innersense Organic Beauty" / "INNERSENSE", "100% Pure" / "100 PCT PURE").
  *  A retailer or another company ("Credo", "Folgers") is not. */
