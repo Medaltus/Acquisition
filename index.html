@@ -5504,6 +5504,7 @@ function oxFactsHtml(p, d) {
       <a class="ox-lnk" href="https://www.amazon.com/s?k=${q}" target="_blank" rel="noopener">Search Amazon for ${esc(p.brand_name)}</a>
       ${/^https:\/\/www\.amazon\.com\/stores\//.test(p.amazon_store || '') ? `<div class="ox-store"><a class="ox-lnk" href="${esc(p.amazon_store)}" target="_blank" rel="noopener">Open their Amazon brand store</a><span>A brand store usually means Brand Registry, so they’ve invested in Amazon.${/no active offers/i.test(p.amazon_status || '') ? ' Look for active listings here that the barcodes didn’t reach.' : ''}</span></div>`
         : p.amazon_store === 'No store' ? '<div class="ox-fact-n">No Amazon brand store on their listings.</div>'
+        : p.amazon_store === 'Other brand' ? '<div class="ox-fact-n">Their matched listings link to another brand’s store. Check by hand.</div>'
         : p.amazon_store ? '<div class="ox-fact-n">Couldn’t read Amazon’s page for a brand store. Open a listing above and look for “Visit the … Store”.</div>'
         : +p.amazon_asin_count > 0 ? '<div class="ox-fact-n">Brand store not looked up yet.</div>' : ''}
       ${/no active offers/i.test(p.amazon_status || '') ? '<div class="ox-fact-n">Amazon’s offer data can miss real sellers, such as items sold through Whole Foods Market. Open the listings and their store before saying no one sells them.</div>' : ''}

@@ -34,19 +34,23 @@ const STORES_PER_RUN = 10;   // brands per run that only need their Amazon store
 /**
  * The brand's Amazon store, from the "Visit the … Store" link on one of its listings.
  * A store usually means the brand has Brand Registry, which shows intent on Amazon.
- * Returns the store URL, 'No store', or "Couldn't read" when Amazon didn't serve the page.
+ * Returns the store URL, 'No store', 'Other brand' (the listing links to someone else's store), or "Couldn't read".
  */
-async function findBrandStore(asins) {
-  let blocked = false;
+async function findBrandStore(asins, brandName) {
+  let blocked = false, other = false;
   for (const asin of asins.slice(0, 2)) {
     const r = await fetchText(`https://www.amazon.com/dp/${asin}`, { timeout: 12000, retries: 0 });
     if (!r.ok || !r.text || /validateCaptcha|Robot Check|Type the characters you see/i.test(r.text)) { blocked = true; continue; }
-    const m = r.text.match(/href="(\/stores\/[^"?#]*\/page\/[0-9A-Fa-f-]{36})/);
-    if (m) return 'https://www.amazon.com' + m[1];
+    const m = r.text.match(/href="(\/stores\/([^"?#\/]*)\/page\/[0-9A-Fa-f-]{36})/);
+    if (m) {
+      let slug = m[2]; try { slug = decodeURIComponent(slug); } catch (e) {}
+      if (sameBrand(slug, brandName)) return 'https://www.amazon.com' + m[1];
+      other = true; continue;   // another brand's store: not theirs, try the next listing
+    }
     if (/id="bylineInfo"/.test(r.text)) return 'No store';
     blocked = true;
   }
-  return blocked ? "Couldn't read" : 'No store';
+  return other ? 'Other brand' : blocked ? "Couldn't read" : 'No store';
 }
 
 function median(nums) {
@@ -205,7 +209,7 @@ export default async function handler(req, res) {
         // Their Amazon store, from a listing that is plainly theirs
         const ownAsins = [...byCode.values()].filter(s => sameBrand(s.brand, b.brand_name)).map(s => s.asin);
         const storeAsins = [...new Set([...ownAsins, ...heroAsins, ...brandHits.map(s => s.asin)])];
-        const store = storeAsins.length ? await findBrandStore(storeAsins) : '';
+        const store = storeAsins.length ? await findBrandStore(storeAsins, b.brand_name) : '';
 
         const amazonBrands = [...new Set([...items.values()].map(s => s.brand).filter(Boolean))];
         const otherNames = amazonBrands.filter(x => x.toLowerCase() !== String(b.brand_name).toLowerCase());
@@ -247,7 +251,7 @@ export default async function handler(req, res) {
       const asins = [...new Set([...String(b.hero_asins || '').split(/[\s,|]+/),
         ...products.rows.filter(p => p.brand_id === b.brand_id && p.match_method === 'upc').map(p => p.asin)])].filter(a => /^[A-Z0-9]{10}$/.test(a));
       if (!asins.length) continue;
-      const store = await findBrandStore(asins);
+      const store = await findBrandStore(asins, b.brand_name);
       storeUpdates.push({ row: b._row, data: { amazon_store: store } });
       summary.push(`${b.brand_name}: store ${store}`);
     }
