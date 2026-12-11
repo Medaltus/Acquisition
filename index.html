@@ -3328,7 +3328,7 @@ function renderProductTable(id) {
         <td class="nowrap">${money(r.price)}</td>
         <td class="small" style="font-family:var(--mono)">${esc(r.upc)}</td>
         <td>${az}</td>
-        <td class="nowrap">${r.buy_box_price ? money(r.buy_box_price) + (r.buy_box_fba ? ` <span class="small muted">${esc(r.buy_box_fba)}</span>` : '') : ''}</td>
+        <td class="nowrap">${r.buy_box_price ? money(r.buy_box_price) + (r.buy_box_fba ? ` <span class="small muted">${esc(r.buy_box_fba)}</span>` : '') : r.asin && String(r.offer_count) === '0' ? '<span class="small muted" title="Amazon’s seller data shows no offers, so there’s no price. Open the listing to see if it can be bought.">No sellers, no price</span>' : ''}</td>
         <td>${bbSellerCell(r.buy_box_seller)}</td>
         <td>${esc(r.seller_count)}</td>
         <td>${gap}</td>
