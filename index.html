@@ -498,7 +498,7 @@ textarea.input{resize:vertical;min-height:64px;line-height:1.5;}
 .how-c em{display:none;font-style:normal;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);}
 .how-c ul{margin:0;padding-left:16px;}
 .how-c li{margin-bottom:3px;line-height:1.45;}
-.how-c.gate span{display:block;background:var(--green-dim);color:var(--green-ink);border-radius:6px;padding:6px 9px;line-height:1.4;}
+.how-c.how-gate span{display:block;background:var(--green-dim);color:var(--green-ink);border-radius:6px;padding:6px 9px;line-height:1.4;}
 .how-foot{font-size:12px;color:var(--muted);margin-top:6px;}
 @media (max-width:900px){.how-cols{display:none;}.how-row{grid-template-columns:1fr;gap:8px;}.how-c em{display:block;margin-bottom:3px;}}
 .fl-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;}
@@ -5122,7 +5122,7 @@ function renderOFlowHow() {
     ${OF_HOW.map((g, gi) => `<div class="how-group ph${gi}"><div class="how-gh"><b>${esc(g.phase)}</b> · ${esc(g.where)}</div>
       ${g.steps.map(st => `<div class="how-row"><div class="how-t"><span class="how-n">${++n}</span><b>${esc(st.t)}</b></div>
         <div class="how-c dash"><em>The dashboard</em>${li(st.dash)}</div><div class="how-c you"><em>You</em>${li(st.you)}</div>
-        <div class="how-c gate"><em>Move on when</em><span>${esc(st.gate)}</span></div></div>`).join('')}</div>`).join('')}
+        <div class="how-c how-gate"><em>Move on when</em><span>${esc(st.gate)}</span></div></div>`).join('')}</div>`).join('')}
     <div class="how-foot">Every finding in an email comes from the scan and is checked by a person first. If the data doesn’t support an angle, the dashboard won’t offer it.</div>`;
 }
 function setOFlowView(v) { OF.view = v; renderOFlow(); }
