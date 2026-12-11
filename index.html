@@ -477,6 +477,30 @@ textarea.input{resize:vertical;min-height:64px;line-height:1.5;}
 .fl-st.planned{background:var(--bg2);color:var(--slate);}
 .fl-st.hold{background:#FBF0E2;color:var(--warn);border:1px dashed var(--warn);}
 .fl-detail{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;}
+.how-strip{display:flex;align-items:stretch;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
+.how-ph{flex:1;min-width:120px;border-radius:8px;padding:10px 14px;display:flex;flex-direction:column;gap:2px;}
+.how-ph b{font-family:var(--font-bold);font-size:14px;}
+.how-ph span{font-size:11.5px;opacity:.8;}
+.how-arr{align-self:center;font-style:normal;color:var(--slate);}
+.ph0 .how-gh,.how-ph.ph0{background:var(--navy-dim);color:var(--navy);}
+.ph1 .how-gh,.how-ph.ph1{background:#FBF0E2;color:#8a5520;}
+.ph2 .how-gh,.how-ph.ph2{background:var(--green-dim);color:var(--green-ink);}
+.ph3 .how-gh,.how-ph.ph3{background:var(--bg2);color:var(--slate);}
+.how-cols,.how-row{display:grid;grid-template-columns:200px 1fr 1fr 190px;gap:14px;}
+.how-cols{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding:0 12px 6px;}
+.how-group{margin-bottom:12px;border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.how-gh{font-size:12px;padding:7px 12px;}
+.how-gh b{font-family:var(--font-bold);}
+.how-row{padding:12px;border-top:1px solid var(--border2);font-size:12.5px;}
+.how-t{display:flex;align-items:flex-start;gap:10px;}
+.how-t b{font-family:var(--font-bold);font-size:13.5px;line-height:1.35;}
+.how-n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:11.5px;display:flex;align-items:center;justify-content:center;font-family:var(--font-bold);}
+.how-c em{display:none;font-style:normal;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);}
+.how-c ul{margin:0;padding-left:16px;}
+.how-c li{margin-bottom:3px;line-height:1.45;}
+.how-c.gate span{display:block;background:var(--green-dim);color:var(--green-ink);border-radius:6px;padding:6px 9px;line-height:1.4;}
+.how-foot{font-size:12px;color:var(--muted);margin-top:6px;}
+@media (max-width:900px){.how-cols{display:none;}.how-row{grid-template-columns:1fr;gap:8px;}.how-c em{display:block;margin-bottom:3px;}}
 .fl-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;}
 .fl-card h2{font-family:var(--font-header);font-size:20px;font-weight:500;margin:4px 0 2px;}
 .fl-card .when{font-family:var(--font-subheader);font-style:italic;color:var(--slate);font-size:15px;}
@@ -813,6 +837,26 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
 .ox-opts button.on em{color:var(--green);}
 .ox-fill textarea{min-height:58px;font-size:12px;}
 .ox-hint{font-size:11px;color:var(--muted);margin:-2px 0 8px;}
+.ox-opts button:disabled{opacity:.4;cursor:not-allowed;}
+.ox-opts button.warn{border-color:var(--warn);}
+.ox-opts button em.chk{color:var(--warn);}
+.ox-why{display:block;font-size:11px;color:var(--warn);margin:5px 0 0;line-height:1.4;}
+.ox-fill textarea.need{border-color:var(--warn);background:#FFF9F1;}
+.ox-facts{display:flex;flex-direction:column;gap:8px;}
+.ox-fact{border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:12px;display:flex;flex-direction:column;gap:5px;}
+.ox-fact-hd{display:flex;align-items:center;gap:8px;}
+.ox-fact-hd b{font-family:var(--font-bold);}
+.ox-src{margin-left:auto;font-size:10px;border-radius:999px;padding:1px 8px;white-space:nowrap;}
+.ox-src.real{background:var(--green-dim);color:var(--green-ink);}
+.ox-src.guess{background:#FBF0E2;color:var(--warn);}
+.ox-fact-v{color:var(--navy);}
+.ox-fact-n{color:var(--muted);font-size:11px;}
+.ox-lnk{font-size:11px;color:var(--navy);text-decoration:underline;align-self:flex-start;}
+.ox-fact .toggle{font-size:11.5px;}
+.ox-fact select{font-size:12px;padding:5px 8px;}
+.ox-warn{border:1px solid rgba(200,125,47,.45);background:#FFF9F1;border-radius:8px;padding:10px 14px;font-size:12px;margin-bottom:14px;color:var(--navy);}
+.ox-warn ul{margin:4px 0 0 16px;padding:0;}
+.ox-ok{border:1px solid rgba(36,233,163,.5);background:var(--green-dim);border-radius:8px;padding:10px 14px;font-size:12px;margin-bottom:14px;color:var(--green-ink);}
 .ox-touch{margin-bottom:16px;}
 .ox-touch-hd{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:6px;}
 .ox-touch-hd b{font-family:var(--font-bold);}
@@ -1403,6 +1447,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
       </div>
       <div class="seg fl-tabs" id="of-tabs"></div>
     </div>
+    <div class="fl-wrap" id="of-how-wrap" hidden><div class="fl-card" id="of-how"></div></div>
     <div class="fl-wrap" id="of-cases-wrap" hidden><div class="fl-card" id="of-cases"></div></div>
     <div class="fl-wrap" id="of-all-wrap" hidden><div class="fl-card"><div class="fl-key" id="of-key"></div><div class="fl-all" id="of-all"></div></div></div>
     <div class="fl-wrap" id="of-map-wrap">
@@ -4887,7 +4932,7 @@ const OFLOW_OPEN = [
   ['Analysis capacity', 'Outbound yeses share the same analysis queue as inbound. See Growth Plan › Outbound for the weekly count at the current channel mix.'],
   ['Day spacing', 'Day 0, 1, 3, 7, 10 and 14, then a 90-day nurture. Does that spacing feel right?'],
 ];
-const OF = { sel: 'e1', view: 'map' };
+const OF = { sel: 'e1', view: 'how' };
 const OF_TO = '{{Dana Reyes <dana@solacebotanica.com>}}';
 
 /* Example emails. {{x}} = filled in from the prospect's scan; [[x]] = still needs real content from us.
@@ -4927,33 +4972,45 @@ We put together a short growth and gap analysis for brands we think we can help.
     { label: 'A channel they’re missing', subj: '{{Solace Botanica}} on Walmart', body: `
 Hi {{Dana}},
 
-I was looking at where {{Solace Botanica}} sells today and noticed you're on {{Amazon and your own site, but not Walmart}}, where {{two brands in your category at a similar price point are already selling}}.
+I was looking at where {{Solace Botanica}} sells today and noticed you're on {{your own site and Amazon}}, but I couldn't find you on Walmart. Is that a channel you've looked at?
 
 Walmart often gets treated as a backup plan, but for skincare brands with steady Amazon sales it can grow into a meaningful channel of its own.
 
 I'm Jaclyn, a brand manager at Medaltus. We run Walmart, Amazon and TikTok Shop for skincare and wellness brands, and we only earn when our partners' sales grow.
 
-We put together a short growth and gap analysis for brands we think we can help. Would it be helpful if I sent yours over?` }] },
+We put together a short growth and gap analysis for brands we think we can help. Would it be helpful if I sent yours over?` },
+    { label: 'Listed, nobody selling', subj: '{{Solace Botanica}} on Amazon', body: `
+Hi {{Dana}},
+
+I was looking at {{Solace Botanica}} on Amazon and noticed {{your Vitamin C Serum has a listing there, but no one is selling it right now}}. Is Amazon something you're planning to grow into, or did it fall off the list?
+
+I'm Jaclyn, a brand manager at Medaltus. We help skincare and wellness brands launch and grow on Amazon, Walmart and TikTok Shop, and we only earn when your sales grow.
+
+We put together a short growth and gap analysis for brands like yours, covering what launching would look like and where the opportunity is. Would it be helpful if I sent yours over?` }] },
   li1: { review: true, why: 'Sent by hand from your LinkedIn profile. LinkedIn caps connection notes at a short length, so this stays brief and has no ask.', variants: [
     { label: 'Connection note', subj: 'LinkedIn connection request', body: `
 Hi {{Dana}}, I work with skincare and wellness brands on Amazon, Walmart and TikTok Shop, and I've enjoyed seeing what {{Solace Botanica}} is building. I'd love to connect.` }] },
   e2: { review: true, why: 'You send it from Gmail as a reply in the email 1 thread, unless they replied. It uses a different finding from email 1, so it adds something new.', variants: [
-    { label: 'Competitor angle', subj: 'Re: Your {{Vitamin C Serum}} on Amazon', body: `
+    { label: 'Walmart', subj: 'Re: Your {{Vitamin C Serum}} on Amazon', body: `
 Hi {{Dana}},
 
-I wanted to share one more thing we noticed. {{Two serum brands at a similar price point have added Walmart this year, and both now show up there when shoppers search for vitamin C serum. Solace Botanica doesn't yet.}}
+I wanted to share one more thing we noticed: I couldn't find {{Solace Botanica}} on Walmart. Is that a channel you've looked at?
 
-Your reviews and your story are stronger than either of theirs, which is why it stood out to us.
+Walmart often gets treated as a backup plan, but for skincare brands it can grow into a meaningful channel of its own.
 
 The growth and gap analysis goes into this alongside what we found on Amazon. Happy to send it over if it would be useful.` },
     { label: 'Listing angle', subj: 'Re: Your {{Vitamin C Serum}} on Amazon', body: `
 Hi {{Dana}},
 
-One more thing that stood out. {{Your Vitamin C Serum listing uses 4 images, while the leading serums use 7 or more to show texture, results and how to use it.}}
+One more thing that stood out. {{Your Vitamin C Serum listing has 4 images and no video.}}
 
 It's a small change on its own, but it tends to be one of the first places shoppers decide between two products that look alike in search.
 
-The growth and gap analysis covers this along with pricing and search. Happy to send it over if it would be useful.` }] },
+The growth and gap analysis covers this along with pricing and search. Happy to send it over if it would be useful.` },
+    { label: 'Check-in', subj: 'Re: Your {{Vitamin C Serum}} on Amazon', body: `
+Hi {{Dana}},
+
+Just bringing this back to the top of your inbox. If a short growth and gap analysis for {{Solace Botanica}} would be useful, I'm happy to send it over. And if the timing isn't right, no worries at all.` }] },
   e3: { review: true, why: 'You send it from Gmail unless they replied. The scanner matches the story to their lead finding; none of the stories name the brand.', variants: [
     { label: 'Pricing and sellers', subj: 'What this looked like for another brand', body: `
 Hi {{Dana}},
@@ -5032,6 +5089,42 @@ function ofCard(id) {
 }
 const ofTag = id => { const e = OFLOW_EMAILS[id]; if (!e) return ''; const li = /^li/.test(id);
   return `<em class="fl-rv ${e.review ? 'rv' : 'auto'}">${li ? 'You, LinkedIn' : e.review ? 'You send' : 'HubSpot sends'}</em>`; };
+/* Step by step: from a Future Prospect to a sent sequence, who does what, and when it's ready to move on */
+const OF_HOW = [
+  { phase: 'Choose', where: 'Future Prospects', steps: [
+    { t: 'Pick the brand', dash: ['Lists the brands the scanner found, with a grade, the Amazon check and an AI guess at their other channels'],
+      you: ['Pick a brand that fits our size and category and isn’t already a partner', 'Mark the ones that don’t fit as Not a Fit'], gate: 'The brand fits' },
+    { t: 'Find the right person', dash: ['Shows any contact it found: name, role and email'],
+      you: ['Confirm it’s a decision maker: founder, CEO or head of ecommerce', 'Add or fix the name and email if needed'], gate: 'A named person with a real email' } ] },
+  { phase: 'Prepare', where: 'Set up outreach', steps: [
+    { t: 'Check the facts', dash: ['Shows each fact with its source and date: Amazon data, or an AI guess', 'Links straight to the brand on Amazon and Walmart'],
+      you: ['Open Amazon, confirm it matches, tick “I checked Amazon”', 'Search Walmart and record what you found', 'Look at their hero listing if they have one'], gate: 'At least one fact checked by you' },
+    { t: 'Pick the angles', dash: ['Only offers angles your checked facts support, and greys out the rest with the reason', 'Email 2 is a check-in unless there’s a second checked finding', 'Suggests the email 3 story'],
+      you: ['Choose email 1’s lead finding, email 2’s angle and email 3’s story'], gate: 'No orange warnings on the angles' },
+    { t: 'Write the findings', dash: ['Gives a blank box for each finding with the real numbers beside it', 'Example wording is a hint only and never goes in the email'],
+      you: ['Write each finding in your words', 'Anything you haven’t confirmed becomes a question, or comes out'], gate: 'The preview turns green: ready to copy' } ] },
+  { phase: 'Send', where: 'Outbound Leads', steps: [
+    { t: 'Save the flow', dash: ['Moves the brand to Outbound Leads', 'Sets each touch’s date from the email 1 date', 'Adds open tracking to the copied emails'],
+      you: ['Click Save flow'], gate: 'The brand shows on Outbound Leads' },
+    { t: 'Send each touch on its day', dash: ['Shows what’s due: Day 0 email 1, Day 1 LinkedIn, Day 3 email 2, Day 7 email 3, Day 10 LinkedIn, Day 14 email 4', 'Stops the sequence when they reply'],
+      you: ['Copy subject and body into Gmail and send. Emails 2 and 4 go as replies in the email 1 thread', 'Send LinkedIn by hand, then click Mark LinkedIn done'], gate: 'Each touch sent on its day' },
+    { t: 'Let the log track it', dash: ['The email log reads sends, replies and bounces from Gmail and ticks off each step', 'Opens are counted from the tracking pixel'],
+      you: ['Nothing, unless they reply: answer within a day', 'If it bounces, find another contact'], gate: 'A reply, or the sequence ends' } ] },
+  { phase: 'Close', where: 'Outbound Leads', steps: [
+    { t: 'Set the outcome', dash: ['Flags replies as “Replied: needs you”'],
+      you: ['Yes: they move to the inbound flow and get their growth and gap analysis', 'Not now, or no reply after email 4: nurture', 'Not interested: close it out'], gate: 'Every brand ends with an outcome' } ] },
+];
+function renderOFlowHow() {
+  let n = 0;
+  const li = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  $('of-how').innerHTML = `<div class="how-strip">${OF_HOW.map((g, i) => `<div class="how-ph ph${i}"><b>${esc(g.phase)}</b><span>${esc(g.where)}</span></div>${i < OF_HOW.length - 1 ? '<i class="how-arr">→</i>' : ''}`).join('')}</div>
+    <div class="how-cols"><span></span><span>The dashboard</span><span>You or a teammate</span><span>Ready to move on when</span></div>
+    ${OF_HOW.map((g, gi) => `<div class="how-group ph${gi}"><div class="how-gh"><b>${esc(g.phase)}</b> · ${esc(g.where)}</div>
+      ${g.steps.map(st => `<div class="how-row"><div class="how-t"><span class="how-n">${++n}</span><b>${esc(st.t)}</b></div>
+        <div class="how-c dash"><em>The dashboard</em>${li(st.dash)}</div><div class="how-c you"><em>You</em>${li(st.you)}</div>
+        <div class="how-c gate"><em>Move on when</em><span>${esc(st.gate)}</span></div></div>`).join('')}</div>`).join('')}
+    <div class="how-foot">Every finding in an email comes from the scan and is checked by a person first. If the data doesn’t support an angle, the dashboard won’t offer it.</div>`;
+}
 function setOFlowView(v) { OF.view = v; renderOFlow(); }
 function selectOFlow(id) { OF.sel = id; renderOFlow(); }
 function renderOFlowBody() {
@@ -5053,10 +5146,12 @@ function renderOFlowBody() {
 const ofCost = c => c.map(x => x === 'hunter' ? '<i>Email lookup</i>' : flowCost([x])).join('');
 
 function renderOFlow() {
-  $('of-tabs').innerHTML = [['map', 'Flow map'], ['emails', 'Read the emails'], ['cases', 'Case studies']].map(([v, l]) => `<button class="${OF.view === v ? 'active' : ''}" onclick="setOFlowView('${v}')">${l}</button>`).join('');
+  $('of-tabs').innerHTML = [['how', 'Step by step'], ['map', 'Flow map'], ['emails', 'Read the emails'], ['cases', 'Case studies']].map(([v, l]) => `<button class="${OF.view === v ? 'active' : ''}" onclick="setOFlowView('${v}')">${l}</button>`).join('');
   $('of-map-wrap').hidden = OF.view !== 'map';
   $('of-all-wrap').hidden = OF.view !== 'emails';
   $('of-cases-wrap').hidden = OF.view !== 'cases';
+  $('of-how-wrap').hidden = OF.view !== 'how';
+  if (OF.view === 'how') { renderOFlowHow(); return; }
   if (OF.view === 'emails') { renderOFlowBody(); return; }
   if (OF.view === 'cases') { renderCaseLibrary('of-cases', 'Used by email 3 on day 7'); return; }
   const cols = OFLOW.map(s => `<div class="fl-tick ${s.cls || ''}"><b>${esc(s.tick)}</b><span>${esc(s.sub)}</span>${ofTag(s.id)}</div>`).join('');
@@ -5096,7 +5191,7 @@ const OX_STATUS = {
   yes: ['Yes → inbound flow', 'st-ok'], notnow: ['Not now', 'st-na'], notint: ['Not interested', 'st-na'],
   finished: ['Finished → nurture', 'st-na'], bounced: ['Bounced', 'st-bad'],
 };
-const OX_E3_MATCH = [4, 1, 1, 3]; // email 1 finding → suggested proof story
+const OX_E3_MATCH = [4, 1, 1, 3, 1]; // email 1 finding → suggested proof story
 const OX = { seg: '', open: null, draft: null };
 const oxLS = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch (e) { return d; } };
 const oxSave = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -5333,22 +5428,86 @@ function oxSuggestE1(p) {
   if (+(p?.amazon_max_sellers || 0) > 1 || /sold by others|reseller/.test(az)) return 0;
   return 2;
 }
+/* What the data supports. Every finding comes from the scan and is checked by a person before it goes in an email.
+   Email 1 angles: 0 other sellers · 1 not on Amazon · 2 search · 3 Walmart · 4 listed, nobody selling. */
+const OX_PRIORITY = [0, 4, 1, 3, 2];
+const oxProspect = id => (DATA?.prospects || []).find(x => x.brand_id === id);
+function oxAngles(p, d) {
+  if (!p) return OFLOW_EMAILS.e1.variants.map(() => ({ data: true, ok: true, why: '' }));
+  const st = String(p.amazon_status || ''), c = d.checks || {};
+  const az = c.amazon ? '' : 'Tick “I checked Amazon” first';
+  const A = [
+    /multiple|resellers|reseller signals/i.test(st) || +p.amazon_max_sellers > 1 ? { data: true, why: az } : { data: false, why: 'The Amazon check found no other sellers' },
+    st === 'Not on Amazon' ? { data: true, why: az } : { data: false, why: st ? 'The Amazon check found them on Amazon' : 'Amazon check hasn’t run yet' },
+    /ready|sent|done|complete|built/i.test(p.audit_status || '') ? { data: true, why: '' } : { data: false, why: 'Needs search data from a growth and gap analysis' },
+    c.walmart === 'no' ? { data: true, why: '' } : { data: false, why: c.walmart === 'yes' ? 'You found them on Walmart' : 'Check Walmart by hand first' },
+    /listed, no active offers/i.test(st) ? { data: true, why: az } : { data: false, why: 'Only when the listing has no sellers' },
+  ];
+  return A.map(a => ({ ...a, ok: a.data && !a.why }));
+}
+function oxE2Angles(p, d) {
+  if (!p) return OFLOW_EMAILS.e2.variants.map(() => ({ data: true, ok: true, why: '' }));
+  const c = d.checks || {};
+  const A = [
+    c.walmart === 'no' && d.e1 !== 3 ? { data: true, why: '' } : { data: false, why: d.e1 === 3 ? 'Email 1 already covers Walmart' : 'Check Walmart by hand first' },
+    c.listing ? { data: true, why: '' } : { data: false, why: 'Tick “I looked at their listing” first' },
+    { data: true, why: '' },
+  ];
+  return A.map(a => ({ ...a, ok: a.data && !a.why }));
+}
+function oxSuggest(p, d) { const A = oxAngles(p, d); return OX_PRIORITY.find(i => A[i].data) ?? -1; }
+/* Why a touch can't be copied yet (empty when it's ready) */
+function oxIssues(d, id) {
+  const p = oxProspect(d.brand_id), out = [];
+  const a1 = oxAngles(p, d)[d.e1], a2 = oxE2Angles(p, d)[d.e2];
+  if (['e1', 'e3', 'li2'].includes(id) || !id) { if (!a1?.ok) out.push(`Email 1: ${a1?.why || 'pick a lead finding the scan supports'}`); }
+  if (id === 'e2' || !id) { if (!a2?.ok) out.push(`Email 2: ${a2.why}`); }
+  return out;
+}
+function oxSetCheck(k, v) { (OX.draft.checks ||= {})[k] = v; oxRenderSetup(); }
+function oxFactsHtml(p, d) {
+  if (!p) return '<div class="ox-hint">Sample brand: no scan data, so every angle is open.</div>';
+  const c = d.checks || {}, q = encodeURIComponent(p.amazon_brand_name || p.brand_name);
+  const ai = v => v === 'yes' ? 'yes' : v === 'no' ? 'no' : 'unknown';
+  const bits = [p.amazon_upc_matches && `${p.amazon_upc_matches} barcodes found`, p.amazon_asin_count !== '' && p.amazon_asin_count != null && `${p.amazon_asin_count} listing${+p.amazon_asin_count === 1 ? '' : 's'}`,
+    `${+p.amazon_max_sellers || 0} seller${+p.amazon_max_sellers === 1 ? '' : 's'} at most`, p.amazon_price_gap && `Amazon price vs their site ${p.amazon_price_gap}`].filter(Boolean);
+  return `<div class="ox-facts">
+    <div class="ox-fact"><div class="ox-fact-hd"><b>Amazon</b><span class="ox-src real">Amazon data${p.amazon_checked_at ? ' · ' + oxFmt(p.amazon_checked_at) : ''}</span></div>
+      <div class="ox-fact-v">${esc(p.amazon_status || 'Not checked yet')}${bits.length ? ' · ' + esc(bits.join(' · ')) : ''}</div>
+      ${p.amazon_notes ? `<div class="ox-fact-n">${esc(p.amazon_notes)}</div>` : ''}
+      <a class="ox-lnk" href="https://www.amazon.com/s?k=${q}" target="_blank" rel="noopener">Open on Amazon</a>
+      <label class="toggle"><input type="checkbox" ${c.amazon ? 'checked' : ''} onchange="oxSetCheck('amazon',this.checked)"> I checked Amazon and it matches</label>
+      ${+p.amazon_asin_count > 0 ? `<label class="toggle"><input type="checkbox" ${c.listing ? 'checked' : ''} onchange="oxSetCheck('listing',this.checked)"> I looked at their hero listing</label>` : ''}</div>
+    <div class="ox-fact"><div class="ox-fact-hd"><b>Walmart</b><span class="ox-src guess">AI guess: ${ai(p.walmart_presence)}</span></div>
+      <a class="ox-lnk" href="https://www.walmart.com/search?q=${q}" target="_blank" rel="noopener">Search Walmart</a>
+      <select class="input" onchange="oxSetCheck('walmart',this.value)"><option value="">Not checked by hand</option><option value="yes"${c.walmart === 'yes' ? ' selected' : ''}>I found them selling there</option><option value="no"${c.walmart === 'no' ? ' selected' : ''}>I couldn’t find them</option></select></div>
+    <div class="ox-fact"><div class="ox-fact-hd"><b>Target · TikTok Shop</b><span class="ox-src guess">AI guess: ${ai(p.target_presence)} · ${ai(p.tiktok_shop_presence)}</span></div>
+      <div class="ox-fact-n">For context only. No email claims these yet.</div></div></div>`;
+}
+const OX_HINTS = {
+  'three other sellers offering your Vitamin C Serum, the lowest at about 18% below your own site': p => `How many other sellers you saw and their lowest price against the brand's site.${p ? ` Scan: ${+p.amazon_max_sellers || 0} sellers at most, price vs site ${p.amazon_price_gap || 'not measured'}.` : ''}`,
+  'searches for your brand name turn up other vitamin C serums instead of yours': () => 'Search their brand name on Amazon and say what you saw, or remove this line with Edit.',
+  "you're on the first page for 2 of the 10 biggest searches for vitamin C serums, while brands at a similar price point hold 6 or 7": () => 'From the search pull in their growth and gap analysis.',
+  'your own site and Amazon': () => 'Where you confirmed they sell today.',
+  'your Vitamin C Serum has a listing there, but no one is selling it right now': p => `Name the product you checked.${p ? ` Scan: ${p.amazon_upc_matches || '?'} barcodes found, no sellers.` : ''}`,
+  'Your Vitamin C Serum listing has 4 images and no video.': () => 'What you saw on their own hero listing. Their listing only, no comparisons to other brands.',
+};
 function oxNextBizDay() { const d = new Date(); d.setDate(d.getDate() + 1); while ([0, 6].includes(d.getDay())) d.setDate(d.getDate() + 1); return oxIso(d); }
 function oxOpenSetup(id) {
   const p = (DATA?.prospects || []).find(x => x.brand_id === id);
   const saved = oxSaved()[id], rec = oxFor(id);
   const name = p?.brand_name || rec?.brand_name || 'Solace Botanica';
-  const sug = oxSuggestE1(p);
+  const sug = oxSuggest(p, { checks: {} });
   OX.draft = saved ? JSON.parse(JSON.stringify(saved)) : {
     brand_id: id, brand_name: name, contact_name: p?.contact_name || rec?.contact_name || '', contact_email: p?.contact_email || rec?.contact_email || '',
     product: String(p?.hero_products || '').split(/[,;|]/)[0].trim(), sender: OX_SENDERS[0], start: oxNextBizDay(),
-    e1: sug, e2: 0, e3: OX_E3_MATCH[sug], li: true, fills: {}, events: [] };
-  OX.draft.sug = sug; OX.draft.locked = false; OX.editing = null;
+    e1: Math.max(0, sug), e2: 2, e3: OX_E3_MATCH[Math.max(0, sug)], li: true, fills: {}, checks: {}, events: [] };
+  OX.draft.checks ||= {}; OX.draft.sug = sug; OX.draft.locked = false; OX.editing = null;
   $('ox-modal').classList.add('open'); oxRenderSetup();
 }
 function oxSet(k, v) { OX.draft[k] = v; if (k === 'e1') OX.draft.e3 = OX_E3_MATCH[v]; oxRenderSetup(k); }
 function oxFill(snip, v) { OX.draft.fills[snip] = v; oxRenderPreview(); }
-const OX_FIXED = s => s === 'Dana' || s === 'Solace Botanica' || s === 'Vitamin C Serum' || /^medaltus\.com\//.test(s) || s === 'Wednesday';
+const OX_FIXED = s => s === 'Dana' || s === 'Solace Botanica' || s === 'Vitamin C Serum' || /^medaltus\.com\//.test(s) || s === 'Wednesday' || s === 'your Vitamin C Serum on Amazon';
 function oxResolve(s, d, raw) {
   const first = (d.contact_name || '').trim().split(/\s+/)[0] || '[[first name]]';
   const sub = t => t.replace(/Solace Botanica/g, d.brand_name).replace(/Vitamin C Serum/g, d.product || 'hero product').replace(/\bDana\b/g, first);
@@ -5357,13 +5516,15 @@ function oxResolve(s, d, raw) {
   if (s === 'Vitamin C Serum') return d.product || '[[hero product]]';
   if (s === 'Wednesday') return 'two business days from their reply';
   if (/^medaltus\.com\//.test(s)) return s;
-  return d.fills[s] ?? sub(s);
+  if (s === 'your Vitamin C Serum on Amazon') return sub(s);
+  return String(d.fills[s] || '').trim() || '[[fill in from the scan]]';
 }
 function oxTouches(d) {
   const pick = (id, i) => OFLOW_EMAILS[id].variants[i] || OFLOW_EMAILS[id].variants[0];
   return OX_STEPS.filter(([id]) => d.li || !id.startsWith('li')).map(([id, off, label]) => {
     const vi = id === 'e1' ? d.e1 : id === 'e2' ? d.e2 : id === 'e3' ? d.e3 : 0;
-    const v = pick(id, vi), custom = (d.custom || {})[`${id}:${vi}`] || null;
+    let v = pick(id, vi); const custom = (d.custom || {})[`${id}:${vi}`] || null;
+    if (/^Re: /.test(v.subj) && id !== 'e1') v = { ...v, subj: 'Re: ' + pick('e1', d.e1).subj };
     return { id, off, label, v, vi, key: `${id}:${vi}`, custom };
   });
 }
@@ -5373,11 +5534,14 @@ function oxSnippets(d) {
   return [...set.keys()];
 }
 function oxRenderSetup(changed) {
-  const d = OX.draft, E = OFLOW_EMAILS, lock = '';
-  const opts = (k, list, extra = () => '') => `<div class="ox-opts">${list.map((v, i) => `<button ${lock} class="${d[k] === i ? 'on' : ''}" onclick="oxSet('${k}',${i})">${esc(v.label)}${extra(i)}</button>`).join('')}</div>`;
+  const d = OX.draft, E = OFLOW_EMAILS, lock = '', p = oxProspect(d.brand_id);
+  const A1 = oxAngles(p, d), A2 = oxE2Angles(p, d), sug = oxSuggest(p, d);
+  const opts = (k, list, extra = () => '', st = null) => `<div class="ox-opts">${list.map((v, i) => { const a = st?.[i];
+    return `<button ${lock} class="${d[k] === i ? 'on' : ''}${a && !a.ok ? ' warn' : ''}" ${a && !a.data ? 'disabled' : ''} title="${esc(a?.why || '')}" onclick="oxSet('${k}',${i})">${esc(v.label)}${a && a.data && !a.ok ? '<em class="chk">Check first</em>' : ''}${extra(i)}</button>`; }).join('')}</div>`;
+  const why = (st, i) => st[i] && !st[i].ok ? `<div class="ox-why">${esc(st[i].why)}</div>` : '';
   const snips = oxSnippets(d);
   $('ox-modal-inner').innerHTML = `<div class="ox-mhd"><div><h3>Outreach flow: ${esc(d.brand_name)}</h3>
-      <p>Pick the flow, then edit any touch on the right to make it yours for this brand. Green is filled from the brand; orange still needs you. You can come back and change it anytime.</p></div><button class="x" onclick="closeModal('ox-modal')">×</button></div>
+      <p>Check what the scan found, pick angles the data supports, then write each finding in your words. Orange still needs you. Copy unlocks once a touch is ready, and you can come back and change it anytime.</p></div><button class="x" onclick="closeModal('ox-modal')">×</button></div>
     <div class="ox-mbody"><div class="ox-left">
       <h5>Contact and sender</h5>
       <div class="ox-two"><label>Contact name<input ${lock} class="input" value="${esc(d.contact_name)}" oninput="OX.draft.contact_name=this.value;oxRenderPreview()" onchange="oxRenderSetup()"></label>
@@ -5385,12 +5549,13 @@ function oxRenderSetup(changed) {
       <div class="ox-two"><label>Sender<select ${lock} class="input" onchange="OX.draft.sender=this.value;oxRenderPreview()">${OX_SENDERS.map(s => `<option${d.sender === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
       <label>Email 1 goes out<input ${lock} class="input" type="date" value="${d.start}" onchange="OX.draft.start=this.value;oxRenderPreview()"></label></div>
       <label>Hero product<input ${lock} class="input" value="${esc(d.product)}" placeholder="e.g. Vitamin C Serum" oninput="OX.draft.product=this.value;oxRenderPreview()" onchange="oxRenderSetup()"></label>
-      <h5>Email 1: lead finding</h5>${opts('e1', E.e1.variants, i => i === d.sug ? '<em>Suggested</em>' : '')}
-      <h5>Email 2: second angle</h5>${opts('e2', E.e2.variants)}
+      <h5>What the scan found</h5>${oxFactsHtml(p, d)}
+      <h5>Email 1: lead finding</h5>${sug < 0 ? '<div class="ox-why">Nothing in the scan supports a lead finding yet. Check Walmart by hand above, or run a growth and gap analysis.</div>' : ''}${opts('e1', E.e1.variants, i => i === sug && A1[i].ok ? '<em>Suggested</em>' : '', A1)}${why(A1, d.e1)}
+      <h5>Email 2: second angle</h5>${opts('e2', E.e2.variants, () => '', A2)}${why(A2, d.e2)}
       <h5>Email 3: proof story</h5>${opts('e3', E.e3.variants, i => i === OX_E3_MATCH[d.e1] ? '<em>Matches</em>' : '')}
       <h5>LinkedIn</h5><label class="toggle"><input ${lock} type="checkbox" ${d.li ? 'checked' : ''} onchange="oxSet('li',this.checked)"> Connection on Day 1 and a message on Day 10</label>
-      ${snips.length ? `<h5>Fill in the findings</h5><div class="ox-hint">Start from the scan, then make each one true and specific for ${esc(d.brand_name)}.</div>
-        <div class="ox-fill">${snips.map(s => `<label><textarea ${lock} class="input" oninput="oxFill(${esc(JSON.stringify(s))},this.value)">${esc(oxResolve(s, d))}</textarea></label>`).join('')}</div>` : ''}
+      ${snips.length ? `<h5>Write the findings</h5><div class="ox-hint">In your words, only from what the scan found and you checked. Anything you haven't confirmed becomes a question, or comes out.</div>
+        <div class="ox-fill">${snips.map(s => `<label><textarea ${lock} class="input${String(d.fills[s] || '').trim() ? '' : ' need'}" placeholder="${esc('Example only: ' + s)}" oninput="oxFill(${esc(JSON.stringify(s))},this.value);this.classList.toggle('need',!this.value.trim())">${esc(d.fills[s] || '')}</textarea>${OX_HINTS[s] ? `<span class="ox-why">${esc(OX_HINTS[s](p))}</span>` : ''}</label>`).join('')}</div>` : ''}
     </div><div class="ox-right" id="ox-preview"></div></div>
     <div class="ox-mft"><span class="note">Sending is manual: use Copy subject and Copy body on each email, paste into Gmail and send. Save the flow first so the copied body includes the open-tracking pixel.</span>
       <button class="btn btn-ghost" onclick="closeModal('ox-modal')">Close</button>
@@ -5405,7 +5570,10 @@ function oxRenderPreview() {
   const paras = t => String(t).split(/\n\s*\n/).map(x => x.trim()).filter(Boolean).map(x => `<p>${x.replace(/\n/g, '<br>')}</p>`).join('');
   const ts = oxTouches(d);
   const from = d.sender.startsWith('Jaclyn') ? FLOW_FROM : esc(d.sender);
-  el.innerHTML = ts.map(({ id, off, label, v, key, custom }) => {
+  const issues = oxIssues(d), blanks = ts.filter(t => /\[\[/.test(oxTouchText(t.key)?.subj + ' ' + oxTouchText(t.key)?.body)).map(t => t.label);
+  const banner = issues.length || blanks.length ? `<div class="ox-warn"><b>Not ready to send yet</b><ul>${issues.map(x => `<li>${esc(x)}</li>`).join('')}${blanks.length ? `<li>Still to write: ${esc([...new Set(blanks)].join(', '))}</li>` : ''}</ul></div>`
+    : '<div class="ox-ok">Every touch is backed by a checked finding. Ready to copy.</div>';
+  el.innerHTML = banner + ts.map(({ id, off, label, v, key, custom }) => {
     const li = id.startsWith('li'), editing = OX.editing === key;
     const subjHtml = custom ? esc(custom.subj) : fill(v.subj, true);
     const body = editing ? '' : custom ? paras(esc(custom.body)) : paras(fill(v.body, true));
@@ -5434,8 +5602,9 @@ function oxEditSave(key) {
 function oxEditReset(key) { const d = OX.draft; if (d.custom) delete d.custom[key]; oxRenderPreview(); }
 async function oxCopyTouch(key, part) {
   const t = oxTouchText(key); if (!t) return;
-  const leftover = /\[\[(.+?)\]\]/.exec(t.subj + ' ' + t.body);
-  if (leftover) toast(`Heads up: “${leftover[1]}” still needs filling in`, true);
+  const leftover = /\[\[(.+?)\]\]/.exec(t.subj + ' ' + t.body), issue = oxIssues(OX.draft, t.id)[0];
+  if (issue) return toast(`Not ready: ${issue}`, true);
+  if (leftover) return toast(`Not ready: “${leftover[1]}” still needs writing`, true);
   try {
     if (part === 'subj') { await navigator.clipboard.writeText(t.subj); toast('Subject copied'); return; }
     const px = !t.li && (DATA?.flows || []).find(f => f.brand_id === OX.draft.brand_id)?.pixels?.[t.id];
