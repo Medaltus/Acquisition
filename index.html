@@ -3162,7 +3162,8 @@ function drawerHtml(p) {
     p.tiktok_handle && `<a href="https://www.tiktok.com/${esc(p.tiktok_handle.startsWith('@') ? p.tiktok_handle : '@' + p.tiktok_handle)}" target="_blank" rel="noopener">TikTok</a>`,
   ].filter(Boolean);
   const srcs = splitList(p.sources);
-  const meta = [siteLink(p.website_url), p.category && `<span class="chip">${esc(p.category)}</span>`, p.platform && `<span class="chip">${esc(p.platform)}</span>`,
+  const storeUrl = /^https:\/\/www\.amazon\.com\/stores\//.test(p.amazon_store || '') ? p.amazon_store : '';
+  const meta = [siteLink(p.website_url), storeUrl && `<a href="${esc(storeUrl)}" target="_blank" rel="noopener">Amazon store ↗</a>`, p.category && `<span class="chip">${esc(p.category)}</span>`, p.platform && `<span class="chip">${esc(p.platform)}</span>`,
     p.first_seen && `found ${fmtDate(p.first_seen)}${srcs.length ? ' at ' + esc(srcs.slice(0, 3).join(', ')) + (srcs.length > 3 ? ` +${srcs.length - 3}` : '') : ''}`, ...social].filter(Boolean).join(' · ');
   const next = r ? `<span class="lbl">Next</span><span>${esc(String(oxStepText(r)).replace(/^Next:\s*/i, ''))}</span>${oxDots(r)}`
     : p.next_step ? `<span class="lbl">Next</span><span>${esc(p.next_step)}</span>` : `<span class="lbl">Next</span><span class="muted">No next step yet. Set one on the Outreach &amp; notes tab.</span>`;
@@ -3224,7 +3225,8 @@ function drawerOverview(p) {
         <dt>US trademark</dt><dd>${tmCell(p)}</dd></dl></div></div>`;
   const amazon = `<div class="dw-card"><h3>Amazon details</h3><dl class="kv">
       <dt>Status</dt><dd>${amazonCell(p)}</dd>
-      <dt>Listed as</dt><dd>${esc(p.amazon_brand_name) || esc(p.brand_name)}</dd>
+      <dt>Brand store</dt><dd>${storeUrl ? `<a href="${esc(storeUrl)}" target="_blank" rel="noopener">Open their Amazon store ↗</a>` : p.amazon_store === 'No store' ? 'None on their listings' : p.amazon_store === 'Other brand' ? 'Listings link to another brand’s store' : p.amazon_store ? 'Couldn’t read; check a listing by hand' : +p.amazon_asin_count > 0 ? 'Not looked up yet' : '—'}</dd>
+      <dt>Listed as</dt><dd>${oxStaleAmazon(p) ? `${esc(p.brand_name)} <span class="muted small">(re-checking; “${esc(p.amazon_brand_name)}” was another company)</span>` : esc(p.amazon_brand_name) || esc(p.brand_name)}</dd>
       <dt>Listings found</dt><dd>${esc(p.amazon_asin_count) || '—'}</dd>
       <dt>UPC matches</dt><dd>${esc(p.amazon_upc_matches) || '—'}</dd>
       <dt>Most sellers</dt><dd>${esc(p.amazon_max_sellers) || '—'}</dd>
