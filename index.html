@@ -3162,7 +3162,7 @@ function drawerHtml(p) {
     p.tiktok_handle && `<a href="https://www.tiktok.com/${esc(p.tiktok_handle.startsWith('@') ? p.tiktok_handle : '@' + p.tiktok_handle)}" target="_blank" rel="noopener">TikTok</a>`,
   ].filter(Boolean);
   const srcs = splitList(p.sources);
-  const storeUrl = /^https:\/\/www\.amazon\.com\/stores\//.test(p.amazon_store || '') ? p.amazon_store : '';
+  const storeUrl = storeUrlOf(p);
   const meta = [siteLink(p.website_url), storeUrl && `<a href="${esc(storeUrl)}" target="_blank" rel="noopener">Amazon store ↗</a>`, p.category && `<span class="chip">${esc(p.category)}</span>`, p.platform && `<span class="chip">${esc(p.platform)}</span>`,
     p.first_seen && `found ${fmtDate(p.first_seen)}${srcs.length ? ' at ' + esc(srcs.slice(0, 3).join(', ')) + (srcs.length > 3 ? ` +${srcs.length - 3}` : '') : ''}`, ...social].filter(Boolean).join(' · ');
   const next = r ? `<span class="lbl">Next</span><span>${esc(String(oxStepText(r)).replace(/^Next:\s*/i, ''))}</span>${oxDots(r)}`
@@ -3186,6 +3186,7 @@ function drawerHtml(p) {
       <div class="dw-tabs">${tabs}</div>
     </div><div class="dw-body">${body}</div></div>`;
 }
+const storeUrlOf = p => /^https:\/\/www\.amazon\.com\/stores\//.test(p.amazon_store || '') ? p.amazon_store : '';
 function amazonPillOnly(p) { const a = azInfo(p.amazon_status); return `<span class="pill ${a.cls}">${esc(a.label)}</span>${priceTag(p.amazon_price_gap)}`; }
 function drawerOverview(p) {
   const id = esc(p.brand_id), g = p.grade || {};
@@ -3223,6 +3224,7 @@ function drawerOverview(p) {
       <dl class="kv" style="margin-top:10px">
         <dt>Ships to</dt><dd>${esc(p.ships_to) || '<span class="muted">Not checked</span>'}</dd>
         <dt>US trademark</dt><dd>${tmCell(p)}</dd></dl></div></div>`;
+  const storeUrl = storeUrlOf(p);
   const amazon = `<div class="dw-card"><h3>Amazon details</h3><dl class="kv">
       <dt>Status</dt><dd>${amazonCell(p)}</dd>
       <dt>Brand store</dt><dd>${storeUrl ? `<a href="${esc(storeUrl)}" target="_blank" rel="noopener">Open their Amazon store ↗</a>` : p.amazon_store === 'No store' ? 'None on their listings' : p.amazon_store === 'Other brand' ? 'Listings link to another brand’s store' : p.amazon_store ? 'Couldn’t read; check a listing by hand' : +p.amazon_asin_count > 0 ? 'Not looked up yet' : '—'}</dd>
