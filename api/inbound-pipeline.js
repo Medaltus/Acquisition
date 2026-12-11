@@ -98,6 +98,8 @@ async function runBrand(req, id) {
   let { brands, brand } = await freshBrand(id);
   if (!brand) return { brand_id: id, error: 'Brand not found' };
   if (!ALL_STEPS.includes(brand.inbound_step)) return { brand_id: id, step: brand.inbound_step, note: 'Nothing to run' };
+  // Our own team's form tests are never scanned or emailed
+  if (/@medaltus\.com$/i.test(String(brand.contact_email || '').trim()) && !String(brand.lead_source || '').includes('inbound-test')) return { brand_id: id, step: brand.inbound_step, note: 'Skipped: medaltus.com test' };
 
   const step = brand.inbound_step;
   await updateRows(TABS.BRANDS, brands.headers, [{ row: brand._row, data: { inbound_updated: nowIso() } }]);
@@ -151,7 +153,7 @@ export default async function handler(req, res) {
 
     // Cron: restart leads whose step never reported back
     const { rows } = await readTab(TABS.BRANDS);
-    const stalled = rows.filter(b => ALL_STEPS.includes(b.inbound_step)
+    const stalled = rows.filter(b => ALL_STEPS.includes(b.inbound_step) && !(/@medaltus\.com$/i.test(String(b.contact_email || '').trim()) && !String(b.lead_source || '').includes('inbound-test'))
       && (!b.inbound_updated || Date.now() - Date.parse(b.inbound_updated) > STALE_MS))
       .slice(0, MAX_KICKS_PER_CRON);
     for (const b of stalled) await kickPipeline(req, b.brand_id);
