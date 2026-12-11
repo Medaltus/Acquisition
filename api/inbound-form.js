@@ -58,6 +58,11 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, outcome: 'Already received' });
     }
     if (!sub.email) return finish('Skipped: no email in submission');
+    // Our own team testing the form: log it, never create or scan a brand, never count it
+    if (/@medaltus\.com$/i.test(String(sub.email).trim())) {
+      await appendRows(TABS.INBOUND, log.headers, [{ ...logRow, outcome: 'TEST: medaltus.com email, not processed' }]);
+      return res.status(200).json({ ok: true, outcome: 'Test (medaltus.com email): not processed', test: true });
+    }
 
     const website = guessWebsite(sub);
     logRow.website_guess = website;

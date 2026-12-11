@@ -14,7 +14,8 @@ const TZ = 'America/New_York';
 const dayOf = iso => new Date(iso).toLocaleDateString('en-CA', { timeZone: TZ });
 function shift(date, n) { const d = new Date(`${date}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 const inRange = (d, a, b) => d >= a && d <= b;
-const isTest = l => /^test/i.test(String(l.form_name || '')) || /^test$/i.test(String(l.name || '').split(' ')[0] || '');
+// Test rows: a form named Test, someone named Test, or anyone at medaltus.com (our own team testing the form)
+const isTest = l => /^test/i.test(String(l.form_name || '')) || /^test$/i.test(String(l.name || '').split(' ')[0] || '') || /@medaltus\.com$/i.test(String(l.email || '').trim());
 const cleanPath = p => { const s = String(p || '/').split('?')[0].split('#')[0]; return s.length > 1 ? s.replace(/\/$/, '') : '/'; };
 
 export default async function handler(req, res) {

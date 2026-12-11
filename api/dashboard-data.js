@@ -118,8 +118,10 @@ export default async function handler(req, res) {
     // Form submissions the scanner couldn't turn into a brand (personal email, no brand name), last 30 days.
     // Partner submissions and duplicates are logged too but aren't listed here.
     const since = Date.now() - INBOUND_UNMATCHED_DAYS * 86400000;
+    // Our own test submissions (anyone at medaltus.com, or test- rows) never show anywhere
+    const ourTest = (id, email) => String(id || '').startsWith('test-') || /@medaltus\.com$/i.test(String(email || '').trim());
     const inboundUnmatched = inbound.rows
-      .filter(r => !r.brand_id && /No brand/.test(r.outcome) && Date.parse(r.received_at) > since)
+      .filter(r => !r.brand_id && /No brand/.test(r.outcome) && Date.parse(r.received_at) > since && !ourTest('', r.email))
       .map(r => pick(r, ['received_at', 'form_name', 'page', 'name', 'email', 'brand_text', 'requests', 'outcome']))
       .reverse();
     const contactsBy = {};
@@ -140,7 +142,7 @@ export default async function handler(req, res) {
     }
 
     const prospects = brands.rows
-      .filter(b => !HIDDEN.includes(b.discovery_status))
+      .filter(b => !HIDDEN.includes(b.discovery_status) && !ourTest(b.brand_id, b.contact_email))
       .map(b => {
         const s = stats[b.brand_id];
         const g = gradeBrand(b, s ? { products: s.titles.size } : null);
