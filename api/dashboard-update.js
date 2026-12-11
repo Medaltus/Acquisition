@@ -21,6 +21,7 @@
  * { type: 'inbound', brand_id, action: 'stage', stage, call_at? }   (call_at: when the call was or is booked, ISO)
  * Setting a prospect to "Signed" adds it to Partner Brands (sign_date = today) if it isn't there yet.
  */
+import { pixelUrl } from './email-open.js';
 import { TABS, HEADERS, OUTREACH_STAGES, OUTREACH_CLOSED, STATUS, INBOUND_DONE } from './_lib/schema.js';
 import { kickPipeline } from './_lib/inbound.js';
 import { readTab, appendRows, updateRows, writeHeaderCells } from './_lib/sheets.js';
@@ -212,7 +213,9 @@ export default async function handler(req, res) {
         if (flow.length > 45000) return res.status(400).json({ error: 'Flow is too large to save' });
         if (row) await updateRows(TABS.FLOWS, flows.headers, [{ row: row._row, data: { brand_name: d.brand_name || row.brand_name, flow, updated_at: stamp } }]);
         else await appendRows(TABS.FLOWS, flows.headers, [{ brand_id: body.brand_id, brand_name: d.brand_name || '', flow, outcome: '', events: '[]', saved_at: stamp, updated_at: stamp }]);
-        return res.status(200).json({ ok: true, saved_at: row?.saved_at || stamp });
+        const base = `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
+        return res.status(200).json({ ok: true, saved_at: row?.saved_at || stamp,
+          pixels: Object.fromEntries(['e1', 'e2', 'e3', 'e4'].map(s => [s, pixelUrl(base, body.brand_id, s)])) });
       }
       if (body.action === 'outcome') {
         if (!row) return res.status(404).json({ error: 'No outbound flow saved for this brand' });

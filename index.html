@@ -225,7 +225,7 @@ textarea.input{resize:vertical;min-height:64px;line-height:1.5;}
 .gap-neg{color:var(--danger);font-weight:600;}
 
 /* Modal */
-.modal-bg{position:fixed;inset:0;background:rgba(0,31,96,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;}
+.modal-bg{position:fixed;inset:0;background:rgba(0,31,96,.45);display:none;align-items:center;justify-content:center;z-index:70;padding:20px;}
 .modal-bg.open{display:flex;}
 .modal{background:var(--white);border-radius:var(--radius);padding:24px;width:100%;max-width:480px;box-shadow:0 20px 50px rgba(0,31,96,.25);}
 .modal-wide{max-width:600px;max-height:90vh;overflow-y:auto;}
@@ -242,7 +242,7 @@ textarea.input{resize:vertical;min-height:64px;line-height:1.5;}
 .gate-err{color:var(--danger);font-size:11.5px;margin-top:8px;min-height:16px;}
 
 /* Toast + loading */
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:9px 18px;border-radius:999px;font-size:12px;opacity:0;pointer-events:none;transition:all .2s;z-index:60;}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:9px 18px;border-radius:999px;font-size:12px;opacity:0;pointer-events:none;transition:all .2s;z-index:80;}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 .toast.err{background:var(--danger);}
 .loading{padding:60px 24px;text-align:center;color:var(--muted);}
@@ -818,6 +818,11 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
 .ox-touch-hd b{font-family:var(--font-bold);}
 .ox-touch-hd span{color:var(--muted);}
 .ox-touch-hd em{margin-left:auto;}
+.ox-tools{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 8px}
+.ox-tools .btn{padding:3px 10px;font-size:11px}
+.ox-edit textarea{width:100%;font:inherit;font-size:13px;line-height:1.5}
+.ox-edit .subj-in{margin-bottom:8px}
+.ox-custom{font-size:10px;font-family:var(--font-bold);color:var(--green-dark,#0a8f63);background:rgba(36,233,163,.15);border-radius:999px;padding:2px 8px}
 .ox-hs{margin-top:8px;font-size:12px;}
 .ox-hs summary{cursor:pointer;font-family:var(--font-bold);color:var(--navy);}
 .ox-hs table{width:100%;border-collapse:collapse;margin-top:8px;font-size:11.5px;}
@@ -5339,7 +5344,7 @@ function oxOpenSetup(id) {
     brand_id: id, brand_name: name, contact_name: p?.contact_name || rec?.contact_name || '', contact_email: p?.contact_email || rec?.contact_email || '',
     product: String(p?.hero_products || '').split(/[,;|]/)[0].trim(), sender: OX_SENDERS[0], start: oxNextBizDay(),
     e1: sug, e2: 0, e3: OX_E3_MATCH[sug], li: true, fills: {}, events: [] };
-  OX.draft.sug = sug; OX.draft.locked = !!(rec && rec.events.length);
+  OX.draft.sug = sug; OX.draft.locked = false; OX.editing = null;
   $('ox-modal').classList.add('open'); oxRenderSetup();
 }
 function oxSet(k, v) { OX.draft[k] = v; if (k === 'e1') OX.draft.e3 = OX_E3_MATCH[v]; oxRenderSetup(k); }
@@ -5358,8 +5363,9 @@ function oxResolve(s, d, raw) {
 function oxTouches(d) {
   const pick = (id, i) => OFLOW_EMAILS[id].variants[i] || OFLOW_EMAILS[id].variants[0];
   return OX_STEPS.filter(([id]) => d.li || !id.startsWith('li')).map(([id, off, label]) => {
-    const v = id === 'e1' ? pick('e1', d.e1) : id === 'e2' ? pick('e2', d.e2) : id === 'e3' ? pick('e3', d.e3) : pick(id, 0);
-    return { id, off, label, v };
+    const vi = id === 'e1' ? d.e1 : id === 'e2' ? d.e2 : id === 'e3' ? d.e3 : 0;
+    const v = pick(id, vi), custom = (d.custom || {})[`${id}:${vi}`] || null;
+    return { id, off, label, v, vi, key: `${id}:${vi}`, custom };
   });
 }
 function oxSnippets(d) {
@@ -5368,11 +5374,11 @@ function oxSnippets(d) {
   return [...set.keys()];
 }
 function oxRenderSetup(changed) {
-  const d = OX.draft, E = OFLOW_EMAILS, lock = d.locked ? 'disabled' : '';
+  const d = OX.draft, E = OFLOW_EMAILS, lock = '';
   const opts = (k, list, extra = () => '') => `<div class="ox-opts">${list.map((v, i) => `<button ${lock} class="${d[k] === i ? 'on' : ''}" onclick="oxSet('${k}',${i})">${esc(v.label)}${extra(i)}</button>`).join('')}</div>`;
   const snips = oxSnippets(d);
-  $('ox-modal-inner').innerHTML = `<div class="ox-mhd"><div><h3>${d.locked ? 'Outreach flow' : 'Set up outreach'}: ${esc(d.brand_name)}</h3>
-      <p>${d.locked ? 'This flow is already sending, so it is read-only.' : 'Pick the flow this brand gets. Every touch on the right fills in as you choose. Green is filled from the brand; orange still needs you.'}</p></div><button class="x" onclick="closeModal('ox-modal')">×</button></div>
+  $('ox-modal-inner').innerHTML = `<div class="ox-mhd"><div><h3>Outreach flow: ${esc(d.brand_name)}</h3>
+      <p>Pick the flow, then edit any touch on the right to make it yours for this brand. Green is filled from the brand; orange still needs you. You can come back and change it anytime.</p></div><button class="x" onclick="closeModal('ox-modal')">×</button></div>
     <div class="ox-mbody"><div class="ox-left">
       <h5>Contact and sender</h5>
       <div class="ox-two"><label>Contact name<input ${lock} class="input" value="${esc(d.contact_name)}" oninput="OX.draft.contact_name=this.value;oxRenderPreview()" onchange="oxRenderSetup()"></label>
@@ -5387,9 +5393,9 @@ function oxRenderSetup(changed) {
       ${snips.length ? `<h5>Fill in the findings</h5><div class="ox-hint">Start from the scan, then make each one true and specific for ${esc(d.brand_name)}.</div>
         <div class="ox-fill">${snips.map(s => `<label><textarea ${lock} class="input" oninput="oxFill(${esc(JSON.stringify(s))},this.value)">${esc(oxResolve(s, d))}</textarea></label>`).join('')}</div>` : ''}
     </div><div class="ox-right" id="ox-preview"></div></div>
-    <div class="ox-mft"><span class="note">Enroll turns on once the HubSpot sequence is connected. Until then, Save keeps this flow on the dashboard.</span>
-      <button class="btn btn-ghost" onclick="closeModal('ox-modal')">${d.locked ? 'Close' : 'Cancel'}</button>
-      ${d.locked ? '' : `<button class="btn btn-ghost" onclick="oxSaveFlow()">Save flow</button><button class="btn btn-primary" disabled title="Needs the HubSpot sequence and a Sales Hub Professional seat">Enroll in HubSpot</button>`}</div>`;
+    <div class="ox-mft"><span class="note">Sending is manual: use Copy subject and Copy body on each email, paste into Gmail and send. Save the flow first so the copied body includes the open-tracking pixel.</span>
+      <button class="btn btn-ghost" onclick="closeModal('ox-modal')">Close</button>
+      <button class="btn btn-primary" onclick="oxSaveFlow()">Save flow</button></div>`;
   oxRenderPreview();
 }
 function oxRenderPreview() {
@@ -5397,28 +5403,58 @@ function oxRenderPreview() {
   const fill = (t, html) => { const r = String(t).replace(/\{\{(.+?)\}\}/g, (m, s) => `\u0001${oxResolve(s, d)}\u0002`);
     if (!html) return r.replace(/[\u0001\u0002]/g, '');
     return esc(r).replace(/\u0001(.*?)\u0002/gs, '<mark class="fl-m">$1</mark>').replace(/\[\[(.+?)\]\]/g, '<mark class="fl-need">$1</mark>'); };
+  const paras = t => String(t).split(/\n\s*\n/).map(x => x.trim()).filter(Boolean).map(x => `<p>${x.replace(/\n/g, '<br>')}</p>`).join('');
   const ts = oxTouches(d);
   const from = d.sender.startsWith('Jaclyn') ? FLOW_FROM : esc(d.sender);
-  el.innerHTML = ts.map(({ id, off, label, v }) => {
-    const li = id.startsWith('li'), body = fill(v.body, true).split(/\n\s*\n/).map(x => x.trim()).filter(Boolean).map(x => `<p>${x.replace(/\n/g, '<br>')}</p>`).join('');
-    return `<div class="ox-touch"><div class="ox-touch-hd"><b>Day ${off} · ${label}</b><span>${oxFmt(oxDay(d.start, off))}</span>${ofTag(id)}</div>
-      <div class="fl-mail"><div class="fl-mail-hd"><span>From</span><b>${li ? esc(d.sender) + ' on LinkedIn' : from}</b><span>To</span><b>${esc(d.contact_name || '[[contact]]')}${li ? '' : ` &lt;${esc(d.contact_email || 'email')}&gt;`}</b><div class="subj">${fill(v.subj, true)}</div></div>
-      <div class="fl-mail-body">${body}${li ? '' : FLOW_SIG}</div></div></div>`;
-  }).join('') + `<details class="ox-hs"><summary>What gets written to the HubSpot contact</summary><table>
-    ${[['ob_flow', `${OFLOW_EMAILS.e1.variants[d.e1].label} / ${OFLOW_EMAILS.e2.variants[d.e2].label} / ${OFLOW_EMAILS.e3.variants[d.e3].label}`], ['ob_sender', d.sender], ['ob_start_date', d.start], ['ob_linkedin', d.li ? 'Yes' : 'No'],
-      ...ts.flatMap(({ id, v }) => id.startsWith('li') ? [[`ob_${id}_note`, fill(v.body).trim().slice(0, 90) + '…']] : [[`ob_${id}_subject`, fill(v.subj)], [`ob_${id}_body`, fill(v.body).trim().slice(0, 90) + '…']])]
-      .map(([k, v]) => `<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join('')}</table>
-    <div class="small muted" style="margin-top:6px">The HubSpot sequence holds one step per touch, and each template is just these tokens, so every brand gets its own flow from one sequence.</div></details>`;
+  el.innerHTML = ts.map(({ id, off, label, v, key, custom }) => {
+    const li = id.startsWith('li'), editing = OX.editing === key;
+    const subjHtml = custom ? esc(custom.subj) : fill(v.subj, true);
+    const body = editing ? '' : custom ? paras(esc(custom.body)) : paras(fill(v.body, true));
+    const tools = `<div class="ox-tools">${editing
+      ? `<button class="btn btn-primary btn-sm" onclick="oxEditSave('${key}')">Done</button><button class="btn btn-ghost btn-sm" onclick="OX.editing=null;oxRenderPreview()">Cancel</button>`
+      : `<button class="btn btn-ghost btn-sm" onclick="OX.editing='${key}';oxRenderPreview()">Edit</button>${custom ? `<button class="btn btn-ghost btn-sm" onclick="oxEditReset('${key}')">Back to template</button>` : ''}
+         ${li ? `<button class="btn btn-ghost btn-sm" onclick="oxCopyTouch('${key}','body')">Copy message</button>` : `<button class="btn btn-ghost btn-sm" onclick="oxCopyTouch('${key}','subj')">Copy subject</button><button class="btn btn-ghost btn-sm" onclick="oxCopyTouch('${key}','body')">Copy body</button>`}`}</div>`;
+    const editor = editing ? `<div class="ox-edit">${li ? '' : `<input class="input subj-in" id="ox-ed-subj" value="${esc(custom ? custom.subj : fill(v.subj))}">`}<textarea class="input" id="ox-ed-body" rows="12">${esc(custom ? custom.body : fill(v.body).trim())}</textarea></div>` : '';
+    return `<div class="ox-touch"><div class="ox-touch-hd"><b>Day ${off} · ${label}</b><span>${oxFmt(oxDay(d.start, off))}</span>${custom ? '<span class="ox-custom">Edited</span>' : ''}${ofTag(id)}</div>${tools}
+      <div class="fl-mail"><div class="fl-mail-hd"><span>From</span><b>${li ? esc(d.sender) + ' on LinkedIn' : from}</b><span>To</span><b>${esc(d.contact_name || '[[contact]]')}${li ? '' : ` &lt;${esc(d.contact_email || 'email')}&gt;`}</b>${li || editing ? '' : `<div class="subj">${subjHtml}</div>`}</div>
+      <div class="fl-mail-body">${editing ? editor : body + (li ? '' : FLOW_SIG)}</div></div></div>`;
+  }).join('');
+}
+/* Per-brand edits to a touch's wording (kept per variant, so switching variants doesn't lose them) */
+function oxTouchText(key) {
+  const d = OX.draft, t = oxTouches(d).find(x => x.key === key); if (!t) return null;
+  if (t.custom) return { ...t.custom, li: t.id.startsWith('li'), id: t.id };
+  const fill = x => String(x).replace(/\{\{(.+?)\}\}/g, (m, s) => oxResolve(s, d));
+  return { subj: fill(t.v.subj || ''), body: fill(t.v.body).trim(), li: t.id.startsWith('li'), id: t.id };
+}
+function oxEditSave(key) {
+  const d = OX.draft, subj = $('ox-ed-subj')?.value ?? '', body = $('ox-ed-body')?.value ?? '';
+  (d.custom ||= {})[key] = { subj, body };
+  OX.editing = null; oxRenderPreview(); toast('Edit kept. Save the flow to keep it for this brand.');
+}
+function oxEditReset(key) { const d = OX.draft; if (d.custom) delete d.custom[key]; oxRenderPreview(); }
+async function oxCopyTouch(key, part) {
+  const t = oxTouchText(key); if (!t) return;
+  const leftover = /\[\[(.+?)\]\]/.exec(t.subj + ' ' + t.body);
+  if (leftover) toast(`Heads up: “${leftover[1]}” still needs filling in`, true);
+  try {
+    if (part === 'subj') { await navigator.clipboard.writeText(t.subj); toast('Subject copied'); return; }
+    const px = !t.li && (DATA?.flows || []).find(f => f.brand_id === OX.draft.brand_id)?.pixels?.[t.id];
+    const html = t.body.split(/\n\s*\n/).map(p => `<p>${esc(p.trim()).replace(/\n/g, '<br>')}</p>`).join('') + (px ? `<img src="${px}" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0">` : '');
+    if (window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([t.body], { type: 'text/plain' }) })]);
+    else await navigator.clipboard.writeText(t.body);
+    toast(t.li ? 'Message copied' : px ? 'Body copied, with the tracking pixel' : 'Body copied. Save the flow to include open tracking next time.');
+  } catch (e) { toast('Couldn’t copy. Try again.', true); }
 }
 async function oxSaveFlow() {
   const d = OX.draft;
-  const { sug, locked, events, outcome, sample, ...rec } = d;
+  const { sug, locked, events, outcome, sample, pixels, saved_at, ...rec } = d;
   try {
     const r = await api('/api/dashboard-update', { method: 'POST', body: JSON.stringify({ type: 'flow', brand_id: d.brand_id, action: 'save', data: rec }) });
     const flows = (DATA.flows ||= []), cur = flows.find(f => f.brand_id === d.brand_id);
-    const next = { ...rec, events: cur?.events || [], outcome: cur?.outcome || '', sample: false, saved_at: r.saved_at };
+    const next = { ...rec, events: cur?.events || [], outcome: cur?.outcome || '', sample: false, saved_at: r.saved_at, pixels: r.pixels || cur?.pixels };
     if (cur) Object.assign(cur, next); else flows.push(next);
-    closeModal('ox-modal'); toast(`Flow saved for ${d.brand_name}`);
+    toast(`Flow saved for ${d.brand_name}. Copy buttons now include open tracking.`);
     renderOLeads(); renderProspects();
   } catch (e) { if (e.message !== 'unauthorized') toast(e.message, true); }
 }
