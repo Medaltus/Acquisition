@@ -9,6 +9,7 @@
 import { TABS, STATUS, AMAZON_STATUS } from './_lib/schema.js';
 import { readTab, updateRows, logRun } from './_lib/sheets.js';
 import { isAuthorized, nowIso, appendUnique, parseSellerIds } from './_lib/util.js';
+import { gradeBrand } from './_lib/grade.js';
 import { lookupCodes, searchBrand, filterBrandHits, getOffers, sameBrand, titleWords } from './_lib/spapi.js';
 
 const BRANDS_PER_RUN = 5;
@@ -44,13 +45,18 @@ export default async function handler(req, res) {
     const [brands, products] = await Promise.all([readTab(TABS.BRANDS), readTab(TABS.PRODUCTS)]);
     const recheckBefore = Date.now() - RECHECK_DAYS * 86400000;
 
+    // Brands with a wrong saved Amazon name go first, best grade first (A, then B, C, D, ungraded), then everything else as before
+    const titlesBy = {};
+    for (const r of products.rows) (titlesBy[r.brand_id] ||= new Set()).add(r.product_title);
+    const GRADE_ORDER = { A: 0, B: 1, C: 2, D: 3 };
+    const recheckRank = b => wrongName(b) ? (GRADE_ORDER[gradeBrand(b, { products: titlesBy[b.brand_id]?.size || 0 }).grade] ?? 4) : 5;
     const queue = req.query?.brand_id
       ? brands.rows.filter(b => b.brand_id === req.query.brand_id)
       : brands.rows.filter(b => READY.includes(b.discovery_status) && (
           !b.amazon_checked_at || wrongName(b) ||
           (b.amazon_status === AMAZON_STATUS.NOT_ON_AMAZON && Date.parse(b.amazon_checked_at) < Math.max(recheckBefore, NAME_SEARCH_FIXED))
-        )).sort((x, y) => (x.amazon_checked_at ? 1 : 0) - (y.amazon_checked_at ? 1 : 0)
-          || wrongName(y) - wrongName(x)
+        )).sort((x, y) => recheckRank(x) - recheckRank(y)
+          || (x.amazon_checked_at ? 1 : 0) - (y.amazon_checked_at ? 1 : 0)
           || (y.amazon_status === AMAZON_STATUS.NOT_ON_AMAZON) - (x.amazon_status === AMAZON_STATUS.NOT_ON_AMAZON))
         .slice(0, BRANDS_PER_RUN);
 
