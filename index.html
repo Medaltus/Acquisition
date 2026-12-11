@@ -225,7 +225,7 @@ tr.detail > td{padding:0 !important;background:var(--white) !important;}
 textarea.input{resize:vertical;min-height:64px;line-height:1.5;}
 .form-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:10px;}
 .products-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap;}
-.products-box{border:1px solid var(--border);border-radius:var(--radius-sm);max-height:380px;overflow:auto;}
+.products-box{border:1px solid var(--border);border-radius:var(--radius-sm);overflow:auto;}
 .products-box table.data-table thead th{position:sticky;top:0;background:var(--navy);z-index:1;}
 .gap-neg{color:var(--danger);font-weight:600;}
 .gap-pos{color:var(--warn);font-weight:600;}
@@ -3306,6 +3306,12 @@ function renderProductTable(id) {
   let list = UI.productCache[id] || [];
   if (!list.length) { box.innerHTML = `<div class="empty" style="padding:24px">No products captured yet. They appear after the product scan runs.</div>`; return; }
   if (UI.missingOnly[id]) list = list.filter(r => !r.asin && String(r.match_method).startsWith('upc: not found'));
+  // Gift cards aren't products: one summary line at the end instead of a row per amount
+  const isGift = r => /gift ?card|e-?gift|gift certificate/i.test(r.product_title || '');
+  const gifts = list.filter(isGift);
+  // Products found on Amazon first, then ones with a UPC, then the rest
+  const rank = r => r.asin ? 0 : r.upc ? 1 : 2;
+  list = list.filter(r => !isGift(r)).sort((a, b) => rank(a) - rank(b));
   if (!list.length) { box.innerHTML = `<div class="empty" style="padding:24px">Every product with a UPC was found on Amazon.</div>`; return; }
   box.innerHTML = `<table class="data-table plain"><thead><tr>
       <th>Product</th><th>Site price</th><th>UPC</th><th>Amazon</th><th>Amazon price</th><th>Buy Box seller</th><th>Sellers</th><th>Amazon vs site</th>
@@ -3325,7 +3331,7 @@ function renderProductTable(id) {
         <td>${bbSellerCell(r.buy_box_seller)}</td>
         <td>${esc(r.seller_count)}</td>
         <td>${gap}</td>
-      </tr>`; }).join('')}</tbody></table>` + otherListingsHtml(id);
+      </tr>`; }).join('')}${gifts.length ? `<tr><td colspan="8" class="small muted">Plus ${gifts.length} gift card amount${gifts.length === 1 ? '' : 's'} (${[...new Set(gifts.map(g => money(g.price)))].slice(0, 8).join(', ')}${gifts.length > 8 ? '…' : ''}), left out of the list</td></tr>` : ''}</tbody></table>` + otherListingsHtml(id);
 }
 /* Price on Amazon against their site: above = marked up (orange), below = undercutting their price (red) */
 function gapCell(g) {
