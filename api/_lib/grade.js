@@ -65,7 +65,9 @@ export function revenueOf(b) {
 }
 
 export function gradeBrand(b, stats) {
+  const disqualified = b.outreach_status === 'Disqualified';
   if (!b.grade_checked_at && !b.est_revenue && !b.rev_amazon_30d && !b.rev_dtc_monthly) {
+    if (disqualified) return { grade: 'D', score: null, label: 'Not a fit', reasons: [], stops: ['Marked disqualified'] };
     return { grade: '', score: null, label: 'Not graded yet', reasons: [], stops: [] };
   }
   let score = 0;
@@ -87,6 +89,7 @@ export function gradeBrand(b, stats) {
 
   // Category
   if (b.discovery_status === 'Not a Fit') stops.push('Marked not a fit');
+  if (disqualified) stops.push('Marked disqualified');
   if (BEAUTY.includes(b.category)) add(15, `Category: ${b.category}`);
   else add(5, b.category ? `Category: ${b.category}` : 'Category unknown');
 

@@ -3005,7 +3005,7 @@ const GRADE_MEANING = {
   A: 'Ideal partner. In our $50K–$50M range, US-based, and several gaps we can fill. Start the manual review here.',
   B: 'Strong fit. Worth a manual review; one or two things are missing or unknown.',
   C: 'Nurture. Some fit, but not a priority to reach out to yet.',
-  D: 'Not a fit right now. Scored under 40, or hit a hard stop (revenue outside $50K–$50M, or marked not a fit). Being outside the US scores 0 for location but is not a hard stop.',
+  D: 'Not a fit right now. Scored under 40, or hit a hard stop (revenue outside $50K–$50M, marked not a fit, or disqualified). Being outside the US scores 0 for location but is not a hard stop.',
 };
 function gradePopHtml(p) {
   const g = p.grade || {};
@@ -3404,9 +3404,12 @@ async function saveOutreach(e, id) {
 }
 async function postOutreach(id, data) {
   const p = DATA.prospects.find(x => x.brand_id === id);
+  const dqChange = 'outreach_status' in data && (data.outreach_status === 'Disqualified') !== (p?.outreach_status === 'Disqualified');
   try {
     const res = await api('/api/dashboard-update', { method: 'POST', body: JSON.stringify({ type: 'prospect', brand_id: id, data }) });
     Object.assign(p, data);
+    // Disqualified brands are graded D · Not a fit; reload so the grade follows the change either way
+    if (dqChange) { toast(data.outreach_status === 'Disqualified' ? 'Saved. Moved to D · Not a fit.' : 'Saved. Grade recalculated.'); await load(); return; }
     if (res.outreach_updated) p.outreach_updated = res.outreach_updated;
     if (res.amazon_seller_id !== undefined) p.amazon_seller_id = res.amazon_seller_id;
     if (res.recheck) { p.amazon_checked_at = ''; toast('Saved. Amazon status will update within the hour.'); renderProspects(); return; }
