@@ -5458,7 +5458,7 @@ function oxAngles(p, d) {
     st === 'Not on Amazon' ? { data: true, why: az } : { data: false, why: st ? 'The Amazon check found them on Amazon' : 'Amazon check hasn’t run yet' },
     /ready|sent|done|complete|built/i.test(p.audit_status || '') ? { data: true, why: '' } : { data: false, why: 'Needs search data from a growth and gap analysis' },
     c.walmart === 'no' ? { data: true, why: '' } : { data: false, why: c.walmart === 'yes' ? 'You found them on Walmart' : 'Check Walmart by hand first' },
-    /listed, no active offers/i.test(st) ? { data: true, why: az } : { data: false, why: 'Only when the listing has no sellers' },
+    /listed, no active offers/i.test(st) ? { data: true, why: c.amazon ? '' : 'Open the listings and their store first: Whole Foods items can look unsold' } : { data: false, why: 'Only when the listing has no sellers' },
   ];
   return A.map(a => ({ ...a, ok: a.data && !a.why }));
 }
@@ -5490,11 +5490,11 @@ function oxFactsHtml(p, d) {
   const byAsin = [...new Map(listed.map(r => [r.asin, r])).values()];
   const wrong = (prods || []).filter(r => /unrelated/.test(r.match_method || '')).length;
   const listHtml = !prods ? '<div class="ox-fact-n">Loading the matched listings…</div>' : byAsin.length
-    ? `<div class="ox-lst">${byAsin.slice(0, 6).map(r => `<a href="https://www.amazon.com/dp/${esc(r.asin)}" target="_blank" rel="noopener">${esc(r.amazon_title || r.product_title)}</a><span>${r.seller_count !== '' ? `${+r.seller_count} seller${+r.seller_count === 1 ? '' : 's'}` : ''}${r.amazon_brand && !same(r.amazon_brand, p.brand_name) ? ` · listed under “${esc(r.amazon_brand)}”` : ''}</span>`).join('')}${byAsin.length > 6 ? `<span>+${byAsin.length - 6} more</span>` : ''}</div>`
+    ? `<div class="ox-lst">${byAsin.slice(0, 6).map(r => `<a href="https://www.amazon.com/dp/${esc(r.asin)}" target="_blank" rel="noopener">${esc(r.amazon_title || r.product_title)}</a><span>${r.seller_count !== '' ? (+r.seller_count ? `${+r.seller_count} seller${+r.seller_count === 1 ? '' : 's'}` : 'no sellers in offer data') : ''}${r.amazon_brand && !same(r.amazon_brand, p.brand_name) ? ` · listed under “${esc(r.amazon_brand)}”` : ''}</span>`).join('')}${byAsin.length > 6 ? `<span>+${byAsin.length - 6} more</span>` : ''}</div>`
     : '<div class="ox-fact-n">No listings matched by barcode.</div>';
   const ai = v => v === 'yes' ? 'yes' : v === 'no' ? 'no' : 'unknown';
   const bits = [p.amazon_upc_matches && `${p.amazon_upc_matches} barcodes found`, p.amazon_asin_count !== '' && p.amazon_asin_count != null && `${p.amazon_asin_count} listing${+p.amazon_asin_count === 1 ? '' : 's'}`,
-    `${+p.amazon_max_sellers || 0} seller${+p.amazon_max_sellers === 1 ? '' : 's'} at most`, p.amazon_price_gap && `Amazon price vs their site ${p.amazon_price_gap}`].filter(Boolean);
+    +p.amazon_max_sellers ? `${+p.amazon_max_sellers} seller${+p.amazon_max_sellers === 1 ? '' : 's'} at most` : 'no sellers in Amazon’s offer data', p.amazon_price_gap && `Amazon price vs their site ${p.amazon_price_gap}`].filter(Boolean);
   const badName = oxStaleAmazon(p);
   return `<div class="ox-facts">${badName ? `<div class="ox-warn" style="margin:0">The last Amazon check searched under “${esc(p.amazon_brand_name)}”, which isn’t this brand. It’s queued to re-run, so don’t use these Amazon facts yet.</div>` : ''}
     <div class="ox-fact"><div class="ox-fact-hd"><b>Amazon</b><span class="ox-src real">Amazon data${p.amazon_checked_at ? ' · ' + oxFmt(p.amazon_checked_at) : ''}</span></div>
@@ -5506,6 +5506,7 @@ function oxFactsHtml(p, d) {
         : p.amazon_store === 'No store' ? '<div class="ox-fact-n">No Amazon brand store on their listings.</div>'
         : p.amazon_store ? '<div class="ox-fact-n">Couldn’t read Amazon’s page for a brand store. Open a listing above and look for “Visit the … Store”.</div>'
         : +p.amazon_asin_count > 0 ? '<div class="ox-fact-n">Brand store not looked up yet.</div>' : ''}
+      ${/no active offers/i.test(p.amazon_status || '') ? '<div class="ox-fact-n">Amazon’s offer data can miss real sellers, such as items sold through Whole Foods Market. Open the listings and their store before saying no one sells them.</div>' : ''}
       <label class="toggle"><input type="checkbox" ${c.amazon ? 'checked' : ''} onchange="oxSetCheck('amazon',this.checked)"> I checked Amazon and it matches</label>
       ${+p.amazon_asin_count > 0 ? `<label class="toggle"><input type="checkbox" ${c.listing ? 'checked' : ''} onchange="oxSetCheck('listing',this.checked)"> I looked at their hero listing</label>` : ''}</div>
     <div class="ox-fact"><div class="ox-fact-hd"><b>Walmart</b><span class="ox-src guess">AI guess: ${ai(p.walmart_presence)}</span></div>
@@ -5519,7 +5520,7 @@ const OX_HINTS = {
   'searches for your brand name turn up other vitamin C serums instead of yours': () => 'Search their brand name on Amazon and say what you saw, or remove this line with Edit.',
   "you're on the first page for 2 of the 10 biggest searches for vitamin C serums, while brands at a similar price point hold 6 or 7": () => 'From the search pull in their growth and gap analysis.',
   'your own site and Amazon': () => 'Where you confirmed they sell today.',
-  'your Vitamin C Serum has a listing there, but no one is selling it right now': p => `Name the product you checked.${p ? ` Scan: ${p.amazon_upc_matches || '?'} barcodes found, no sellers.` : ''}`,
+  'your Vitamin C Serum has a listing there, but no one is selling it right now': p => `Only if you opened the listing and it can’t be bought (not sold by Whole Foods or anyone else). Name the product.${p ? ` Scan: ${p.amazon_upc_matches || '?'} barcodes found, no sellers in offer data.` : ''}`,
   'Your Vitamin C Serum listing has 4 images and no video.': () => 'What you saw on their own hero listing. Their listing only, no comparisons to other brands.',
 };
 function oxNextBizDay() { const d = new Date(); d.setDate(d.getDate() + 1); while ([0, 6].includes(d.getDay())) d.setDate(d.getDate() + 1); return oxIso(d); }

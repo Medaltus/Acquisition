@@ -183,6 +183,7 @@ export default async function handler(req, res) {
         }
         else status = maxSellers >= 2 ? AMAZON_STATUS.MULTIPLE : AMAZON_STATUS.ONE;
 
+        if (status === AMAZON_STATUS.NO_OFFERS) notes.push('No sellers in Amazon’s offer data. Items sold through Whole Foods Market on Amazon don’t show up there, so open a listing to confirm before saying no one sells it');
         if (!codes.length && !asins.length) notes.push('No UPCs on their site and nothing found under their name. Check Amazon by hand before calling them not on Amazon');
         if (asins.length && !byCode.size) notes.push('Found by brand search only; verify listings belong to this brand');
         if (medianGap !== null && Math.abs(medianGap) >= PRICE_FLAG) notes.push(`Amazon priced ${pct(medianGap)} vs site`);
