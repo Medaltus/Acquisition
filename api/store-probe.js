@@ -7,7 +7,7 @@
  */
 import { fetchText } from './_lib/util.js';
 
-const TEST_ASINS = ['B0BHGNNBBG', 'B07HJFDRX5', 'B0B3ZM5NY2']; // Everyday Oil listings
+const TEST_ASINS = ['B0BHGNNBBG', 'B07HJFDRX5', 'B0B3ZM5NY2', 'B0FR1TY36D']; // Everyday Oil listings, Exponent's serum
 
 export default async function handler(req, res) {
   const out = [];
@@ -22,6 +22,11 @@ export default async function handler(req, res) {
       store: (text.match(/href="(\/stores\/[^"?#]*\/page\/[0-9A-Fa-f-]{36})/) || [])[1] || '',
       storeName: (text.match(/Visit the (.{1,60}?) Store/) || [])[1] || '',
       title: ((text.match(/<title>([^<]{0,120})/) || [])[1] || '').trim(),
+      addToCart: /id="add-to-cart-button"/.test(text),
+      unavailable: /Currently unavailable/i.test(text),
+      wholeFoods: /Whole Foods Market/i.test(text),
+      soldBy: (text.match(/(?:Sold by|merchant-info)[\s\S]{0,400}?>([^<>]{2,60})<\/(?:a|span)>/) || [])[1]?.trim() || '',
+      price: (text.match(/class="a-offscreen">\$([\d.,]+)/) || [])[1] || '',
       error: r.error || '',
     });
   }
