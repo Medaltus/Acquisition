@@ -98,6 +98,10 @@ table.data-table tbody td{padding:11px 12px;font-size:12px;color:var(--navy);ver
 .star-btn.on{color:#E0A526;}
 .star-btn.big{font-size:22px;align-self:flex-start;margin-top:8px;}
 .star-on{color:#E0A526;}
+.note-ic{display:inline-flex;align-items:center;gap:2px;border:none;background:var(--navy-dim);color:var(--navy);border-radius:999px;padding:2px 6px;margin-left:6px;cursor:pointer;vertical-align:middle;font-size:10px;font-family:var(--font-bold);}
+.note-ic:hover{background:var(--green-dim);}
+.bp-hd h1 .note-ic{font-size:11px;padding:3px 8px;}
+.brand-cell .note-ic{margin-left:0;margin-top:2px;}
 .brand-mark{width:30px;height:30px;border-radius:50%;background:var(--white);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;font-family:var(--font-subheader);font-size:14px;color:var(--navy);}
 .brand-mark img{width:100%;height:100%;object-fit:contain;padding:3px;}
 .brand-name{font-family:var(--font-header);font-size:13px;color:var(--navy);}
@@ -3130,7 +3134,7 @@ function renderProspects() {
     <tr class="row${UI.open === p.brand_id ? ' open' : ''}" onclick="openDrawer('${esc(p.brand_id)}')" tabindex="0" onkeydown="if(event.key==='Enter')openDrawer('${esc(p.brand_id)}')">
       <td><div class="brand-cell">${starBtn(p)}${brandMark(p.brand_name, p.logo_url)}<div>${p.scan_completed_at
         ? `<button class="brand-name brand-btn" title="Open scorecard" onclick="event.stopPropagation();openScorecard('${esc(p.brand_id)}')">${esc(p.brand_name)}</button><span class="sc-chip">Scorecard</span>`
-        : `<div class="brand-name">${esc(p.brand_name)}</div>`}${p.warm_intros ? `<span class="warm-chip" title="${esc(p.warm_intros)}">Warm intro</span>` : ''}${manualScanStep(p) ? `<span class="pill st-warn" style="margin-left:6px">${PROSPECT_SCAN[p.inbound_step]}…</span>` : ''}${siteLink(p.website_url)}</div></div></td>
+        : `<div class="brand-name">${esc(p.brand_name)}</div>`}${noteIcon(p)}${p.warm_intros ? `<span class="warm-chip" title="${esc(p.warm_intros)}">Warm intro</span>` : ''}${manualScanStep(p) ? `<span class="pill st-warn" style="margin-left:6px">${PROSPECT_SCAN[p.inbound_step]}…</span>` : ''}${siteLink(p.website_url)}</div></div></td>
       <td class="nowrap">${gradeChip(p)}</td>
       <td>${esc(p.category) ? `<span class="chip">${esc(p.category)}</span>` : '<span class="muted">—</span>'}</td>
       <td style="max-width:220px">${splitList(p.sources).map(s => `<span class="chip">${esc(s)}</span>`).join('')}</td>
@@ -3446,6 +3450,15 @@ async function makePrimary(id, i) {
   await postOutreach(id, { contact_name: c.name, contact_title: c.title || '', contact_email: c.email || '', contact_linkedin: c.linkedin_url || '' });
 }
 /* Star a brand you want to reach out to. Saved to the sheet, so everyone sees it. */
+/* A note icon when someone has written about the brand (Notes tab or Outreach notes). Hover for the latest; click to open the notes. */
+function noteIcon(p) {
+  const n = (p.notes || [])[0], extra = String(p.outreach_notes || '').trim();
+  if (!n && !extra) return '';
+  const count = (p.notes || []).length + (extra ? 1 : 0);
+  const latest = n ? `${fmtDate(n.at)}: ${n.text}` : extra;
+  const tip = `${count} note${count === 1 ? '' : 's'}. Latest: ${String(latest).slice(0, 220)}`;
+  return `<button class="note-ic" title="${esc(tip)}" aria-label="${esc(tip)}" onclick="event.stopPropagation();openBrand('${esc(p.brand_id)}','prospects');BP.tab='notes';renderBrand()"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 1.5h7l3 3v10H3z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5.5 7h5M5.5 9.5h5M5.5 12h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>${count > 1 ? `<span>${count}</span>` : ''}</button>`;
+}
 function starBtn(p, big) {
   const on = p.starred === 'yes';
   return `<button class="star-btn${on ? ' on' : ''}${big ? ' big' : ''}" title="${on ? 'Starred: remove star' : 'Star: want to reach out'}" aria-label="${on ? 'Remove star' : 'Star this brand'}" aria-pressed="${on}"
@@ -6521,7 +6534,7 @@ function renderBrand() {
     <div class="bp-card"><h3>Conversation <span class="r">${p.email ? `${p.email.sent} sent · ${p.email.received} repl${p.email.received === 1 ? 'y' : 'ies'}` : ''}</span></h3>${bpMails(p, 4)}<div class="bp-sec">Notes</div>${bpNotes(p, true)}</div></div>`;
   const back = { inbound: 'Inbound leads', prospects: 'Future prospects', oleads: 'Outbound leads', today: 'Today' }[BP.from] || 'Back';
   box.innerHTML = `<div class="bp-crumb"><button onclick="bpBack()">← ${back}</button><span>/</span><b>${esc(p.brand_name)}</b></div>
-    <div class="bp-hd">${brandMark(p.brand_name, p.logo_url)}<div style="min-width:0"><h1>${esc(p.brand_name)}</h1><div class="bp-sub">${sub}</div></div>
+    <div class="bp-hd">${brandMark(p.brand_name, p.logo_url)}<div style="min-width:0"><h1>${esc(p.brand_name)}${noteIcon(p)}</h1><div class="bp-sub">${sub}</div></div>
       <div class="bp-acts">${gradeChip(p)}<button class="btn btn-ghost btn-sm" onclick="dncToggle('${id}')">${dnc ? 'Allow contact again' : 'Do not contact'}</button>${p.scan_completed_at || p.inbound_step === 'review' || p.inbound_step === 'sent' ? `<button class="btn btn-primary btn-sm" onclick="buildAudit('${id}')">Open audit</button>` : ''}</div></div>
     ${dnc ? `<div class="bp-dnc"><b>Do not contact.</b> ${esc(dnc.reason || '')}${dnc.added_at ? ` · added ${esc(fmtDate(dnc.added_at))}` : ''}. No emails go to this brand.</div>` : ''}
     ${p.inbound_at ? bpProgress(p) : ''}
