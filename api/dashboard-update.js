@@ -272,7 +272,7 @@ export default async function handler(req, res) {
     if (body.type === 'note') {
       const notes = await readTab(TABS.NOTES);
       if (body.action === 'add') {
-        const text = String(body.text || '').trim().slice(0, 4000);
+        const text = String(body.text || '').trim().slice(0, 20000);
         if (!text) return res.status(400).json({ error: 'The note is empty' });
         const kind = ['note', 'call', 'decision'].includes(body.kind) ? body.kind : 'note';
         const note = { note_id: `N${Date.now().toString(36)}`, brand_id: String(body.brand_id || ''), brand_name: String(body.brand_name || ''),
