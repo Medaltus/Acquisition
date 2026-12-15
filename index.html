@@ -1158,6 +1158,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
 .bp-note-f{display:flex;flex-direction:column;gap:6px}
 .bp-note-f textarea{width:100%;min-height:62px;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;font-size:12.5px;resize:vertical;box-sizing:border-box}
 .bp-note-f .row{display:flex;gap:6px;align-items:center}
+.bp-note-f textarea.bp-note-edit{min-height:360px;line-height:1.5}
 .bp-note{border-top:1px solid var(--border2);padding:8px 0;font-size:12.5px}.bp-note:first-of-type{border-top:none}
 .bp-note .m{font-size:11px;color:var(--muted);display:flex;gap:8px;align-items:center}
 .bp-note .tx{white-space:pre-wrap;margin-top:3px;line-height:1.5}
@@ -6511,7 +6512,11 @@ function bpNotes(p, compact) {
   const id = esc(p.brand_id), notes = p.notes || [];
   const form = `<form class="bp-note-f" onsubmit="bpAddNote(event,'${id}')"><textarea name="text" placeholder="Add a note: calls, decisions, what they told us" required></textarea>
     <div class="row"><select name="kind">${Object.entries(NOTE_KIND).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select><button class="btn btn-primary btn-sm" type="submit">Add note</button></div></form>`;
-  const list = (compact ? notes.slice(0, 3) : notes).map(n => `<div class="bp-note"><div class="m"><span class="pill st-na">${NOTE_KIND[n.kind] || 'Note'}</span>${esc(fmtWhen(n.at))}<button class="btn-link small" onclick="bpDelNote('${id}','${esc(n.id)}')">Delete</button></div><div class="tx">${esc(n.text)}</div></div>`).join('');
+  const list = (compact ? notes.slice(0, 3) : notes).map(n => BP.editNote === n.id
+    ? `<div class="bp-note"><div class="m"><span class="pill st-na">${NOTE_KIND[n.kind] || 'Note'}</span>${esc(fmtWhen(n.at))}</div>
+      <form class="bp-note-f" onsubmit="bpSaveNote(event,'${id}','${esc(n.id)}')"><textarea name="text" class="bp-note-edit" required>${esc(n.text)}</textarea>
+      <div class="row"><button class="btn btn-primary btn-sm" type="submit">Save changes</button><button class="btn btn-ghost btn-sm" type="button" onclick="BP.editNote=null;renderBrand()">Cancel</button></div></form></div>`
+    : `<div class="bp-note"><div class="m"><span class="pill st-na">${NOTE_KIND[n.kind] || 'Note'}</span>${esc(fmtWhen(n.at))}<button class="btn-link small" onclick="BP.editNote='${esc(n.id)}';renderBrand()">Edit</button><button class="btn-link small" onclick="bpDelNote('${id}','${esc(n.id)}')">Delete</button></div><div class="tx">${esc(n.text)}</div></div>`).join('');
   return form + (list ? `<div style="margin-top:8px">${list}</div>` : '') + (compact && notes.length > 3 ? `<button class="btn-link small" onclick="bpTab('notes')">All ${notes.length} notes</button>` : '');
 }
 async function bpAddNote(e, id) {
@@ -6522,6 +6527,16 @@ async function bpAddNote(e, id) {
     const r = await api('/api/dashboard-update', { method: 'POST', body: JSON.stringify({ type: 'note', action: 'add', brand_id: id, brand_name: p.brand_name, kind: f.kind.value, text: f.text.value }) });
     p.notes = [{ id: r.note.note_id, kind: r.note.kind, text: r.note.text, at: r.note.created_at }, ...(p.notes || [])];
     toast('Note saved'); renderBrand();
+  } catch (err) { if (err.message !== 'unauthorized') toast(err.message, true); btn.disabled = false; }
+}
+async function bpSaveNote(e, id, nid) {
+  e.preventDefault();
+  const p = DATA.prospects.find(x => x.brand_id === id), f = e.target, btn = f.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try {
+    const r = await api('/api/dashboard-update', { method: 'POST', body: JSON.stringify({ type: 'note', action: 'edit', note_id: nid, text: f.text.value }) });
+    const n = (p.notes || []).find(x => x.id === nid); if (n) n.text = r.note.text;
+    BP.editNote = null; toast('Note updated'); renderBrand();
   } catch (err) { if (err.message !== 'unauthorized') toast(err.message, true); btn.disabled = false; }
 }
 async function bpDelNote(id, nid) {
