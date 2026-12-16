@@ -60,7 +60,7 @@ async function inboundAction(req, body, brands, b) {
   }
 
   if (body.action === 'stage') {
-    const STAGES = ['', 'call_booked', 'no_show', 'call_held', 'proposal_sent', 'won', 'not_now', 'lost'];
+    const STAGES = ['', 'call_booked', 'no_show', 'call_held', 'proposal_sent', 'won', 'not_now', 'not_fit', 'lost'];
     const stage = String(body.stage || '');
     if (!STAGES.includes(stage)) return { status: 400, error: 'Unknown stage' };
     const data = { reply_stage: stage, reply_stage_at: stage ? stamp : '' };

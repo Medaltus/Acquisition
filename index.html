@@ -4691,7 +4691,7 @@ function emailCard(p) {
 /* Where an inbound lead is in the reply flow (Inbound Flow › Once they reply). Touches come from the email log;
    the call, proposal and outcome are set by hand. */
 const IB_FLOW = [['reply', 'First reply'], ['touch2', 'Follow-up'], ['touch3', 'Touch 3'], ['replied', 'They replied'], ['call', 'Call'], ['proposal', 'Proposal'], ['won', 'Partner']];
-const IB_STAGES = { call_booked: 'Call booked', no_show: 'No-show', call_held: 'Call held', proposal_sent: 'Proposal sent', won: 'Partner', not_now: 'Not now', lost: 'Closed out' };
+const IB_STAGES = { call_booked: 'Call booked', no_show: 'No-show', call_held: 'Call held', proposal_sent: 'Proposal sent', won: 'Partner', not_now: 'Not now', not_fit: 'Not a fit', lost: 'Closed out' };
 function ibFlow(p) {
   const msgs = [...(p.email?.recent || [])].sort((a, b) => String(a.sent_at).localeCompare(String(b.sent_at)));
   const firstIn = msgs.find(m => m.direction !== 'Sent');
@@ -4738,6 +4738,7 @@ function ibFlow(p) {
   let text, next = '', due = null, tone = 'st-na', nextId = '';
   if (st === 'won') { text = 'Partner'; tone = 'st-ok'; }
   else if (st === 'not_now') { text = 'Not now · quarterly nurture'; }
+  else if (st === 'not_fit') { text = 'Not a fit'; }
   else if (st === 'lost') { text = 'Closed out'; }
   else if (st === 'proposal_sent') { text = `Proposal sent ${shortDay(parseDate(p.reply_stage_at))}`; next = 'Follow up on the proposal'; due = bday(p.reply_stage_at, 3); nextId = 'won'; }
   else if (st === 'call_held') { const d = callAt || parseDate(p.reply_stage_at); text = `Call held ${shortDay(d)} · ${ago(d)}`; next = 'Recap + proposal'; due = addBizDays(d, 1); nextId = 'proposal'; }
@@ -4765,7 +4766,7 @@ function ibFlow(p) {
     else { next = 'No reply after 3 touches: quarterly nurture'; }
   }
   const left = due ? dayDiff(due, new Date()) : null;
-  return { done, skip, text, next, due, left, overdue: left !== null && left < 0, tone, nextId, stopped: ['not_now', 'lost'].includes(st) };
+  return { done, skip, text, next, due, left, overdue: left !== null && left < 0, tone, nextId, stopped: ['not_now', 'not_fit', 'lost'].includes(st) };
 }
 function ibProgressCell(p) {
   const f = ibFlow(p), id = esc(p.brand_id);
