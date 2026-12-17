@@ -72,8 +72,17 @@ async function inboundAction(req, body, brands, b) {
       // Older sheets: add the column the first time a call date is saved
       if (!brands.headers.includes('call_at')) { await writeHeaderCells(TABS.BRANDS, brands.headers.length, ['call_at']); brands.headers.push('call_at'); }
     }
+    // "Not now" carries the date to check back in; any other stage clears it
+    if (body.nurture_at !== undefined || (stage !== 'not_now' && b.nurture_at)) {
+      const raw = stage === 'not_now' ? String(body.nurture_at || '').trim() : '';
+      const d = raw ? new Date(raw) : null;
+      if (raw && isNaN(d)) return { status: 400, error: 'Follow-up date not understood' };
+      data.nurture_at = d ? d.toISOString() : '';
+      if (!brands.headers.includes('nurture_at')) { await writeHeaderCells(TABS.BRANDS, brands.headers.length, ['nurture_at']); brands.headers.push('nurture_at'); }
+    }
     await updateRows(TABS.BRANDS, brands.headers, [{ row: b._row, data }]);
-    return { ok: true, reply_stage: stage, reply_stage_at: data.reply_stage_at, ...(data.call_at !== undefined ? { call_at: data.call_at } : {}) };
+    return { ok: true, reply_stage: stage, reply_stage_at: data.reply_stage_at, nurture_at: data.nurture_at ?? (stage === 'not_now' ? b.nurture_at || '' : ''),
+      ...(data.call_at !== undefined ? { call_at: data.call_at } : {}) };
   }
 
   if (body.action === 'rescan') {

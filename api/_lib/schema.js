@@ -75,7 +75,7 @@ export const HEADERS = {
     // Inbound (website form). inbound_step tracks the fast-track scan; audit_sent_at starts the follow-up clock.
     'inbound_at', 'inbound_step', 'inbound_updated', 'inbound_attempts', 'inbound_note', 'inbound_answers',
     // Where an inbound lead is in the reply flow after the emails (set on the dashboard): call, proposal, outcome
-    'reply_stage', 'reply_stage_at', 'call_at',
+    'reply_stage', 'reply_stage_at', 'call_at', 'nurture_at',
     // Starred on Future Prospects: a brand someone wants to reach out to ('yes' or blank)
     'starred',
     'audit_sent_at', 'audit_due', 'followup_case',

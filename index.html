@@ -4622,7 +4622,12 @@ const dayDiff = (a, b) => Math.round((new Date(a).setHours(12, 0, 0, 0) - new Da
 // "Email Form Homepage on https://www.medaltus.com/amazon-marketplace-management" -> "... on /amazon-marketplace-management"
 const ibShortPage = s => String(s || '').replace(/https?:\/\/(www\.)?medaltus\.com/gi, '') || '';
 function ibAnswers(p) { try { return JSON.parse(p.inbound_answers || '{}'); } catch { return {}; } }
-function ibGroup(p) { return p.inbound_step === 'sent' ? 'followup' : IB_SCAN.includes(p.inbound_step) ? 'scanning' : 'needs'; }
+function ibGroup(p) {
+  // Passed or won leads leave the open list. "Not now" waits in its own bucket until its follow-up date comes due.
+  if (['not_fit', 'lost', 'won'].includes(p.reply_stage)) return 'closed';
+  if (p.reply_stage === 'not_now') { const fu = parseDate(p.nurture_at); return fu && dayDiff(fu, new Date()) <= 0 ? 'needs' : 'nurture'; }
+  return p.inbound_step === 'sent' ? 'followup' : IB_SCAN.includes(p.inbound_step) ? 'scanning' : 'needs';
+}
 
 function ibDue(p) {
   if (p.inbound_step === 'sent' || !parseDate(p.inbound_at)) return null;
@@ -4737,7 +4742,11 @@ function ibFlow(p) {
   const bday = (d, k) => addBizDays(parseDate(d), k);
   let text, next = '', due = null, tone = 'st-na', nextId = '';
   if (st === 'won') { text = 'Partner'; tone = 'st-ok'; }
-  else if (st === 'not_now') { text = 'Not now · quarterly nurture'; }
+  else if (st === 'not_now') {
+    const fu = parseDate(p.nurture_at);
+    if (fu) { text = `Not now · follow up ${shortDay(fu)}${fu.getFullYear() !== new Date().getFullYear() ? ` ${fu.getFullYear()}` : ''}`; next = 'Check back in'; due = fu; }
+    else { text = 'Not now · add a follow-up date'; tone = 'st-warn'; }
+  }
   else if (st === 'not_fit') { text = 'Not a fit'; }
   else if (st === 'lost') { text = 'Closed out'; }
   else if (st === 'proposal_sent') { text = `Proposal sent ${shortDay(parseDate(p.reply_stage_at))}`; next = 'Follow up on the proposal'; due = bday(p.reply_stage_at, 3); nextId = 'won'; }
@@ -4766,12 +4775,13 @@ function ibFlow(p) {
     else { next = 'No reply after 3 touches: quarterly nurture'; }
   }
   const left = due ? dayDiff(due, new Date()) : null;
-  return { done, skip, text, next, due, left, overdue: left !== null && left < 0, tone, nextId, stopped: ['not_now', 'not_fit', 'lost'].includes(st) };
+  return { done, skip, text, next, due, left, overdue: left !== null && left < 0, tone, nextId, stopped: ['not_fit', 'lost'].includes(st) || (st === 'not_now' && !(left !== null && left <= 0)) };
 }
 function ibProgressCell(p) {
   const f = ibFlow(p), id = esc(p.brand_id);
   const dots = `<div class="ox-dots">${(f.re ? RE_FLOW : IB_FLOW).map(([k, l]) => `<i title="${l}" class="${f.done.has(k) ? 'done' : f.skip.has(k) ? 'stop' : f.nextId === k ? 'next' : f.stopped ? 'stop' : ''}"></i>`).join('')}</div>`;
-  const callLink = ['call_booked', 'no_show', 'call_held'].includes(p.reply_stage) ? ` <a href="#" class="small" onclick="ibSetCall('${id}');return false">${p.call_at ? 'Change call date' : 'Add call date'}</a>` : '';
+  const callLink = ['call_booked', 'no_show', 'call_held'].includes(p.reply_stage) ? ` <a href="#" class="small" onclick="ibSetCall('${id}');return false">${p.call_at ? 'Change call date' : 'Add call date'}</a>`
+    : p.reply_stage === 'not_now' ? ` <a href="#" class="small" onclick="ibSetNurture('${id}');return false">${p.nurture_at ? 'Change follow-up date' : 'Add follow-up date'}</a>` : '';
   const sel = `<select class="ox-out" onchange="ibSetStage('${id}',this.value)"><option value="">${p.reply_stage ? 'Clear stage' : 'Set stage…'}</option>${Object.entries(IB_STAGES).map(([k, l]) => `<option value="${k}"${p.reply_stage === k ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
   const nxt = f.next ? `<div class="ib-next"><span class="k">Next:</span> ${esc(f.next)}${f.due ? ` <span class="pill ${f.overdue ? 'st-bad' : f.left === 0 ? 'st-warn' : 'st-na'}">${f.overdue ? `Overdue ${-f.left} day${f.left === -1 ? '' : 's'}` : f.left === 0 ? 'Due today' : `Due ${shortDay(f.due)}`}</span>` : ''}</div>` : '';
   return `${dots}<div class="ox-step">${f.tone === 'st-na' ? esc(f.text) : `<span class="pill ${f.tone}">${esc(f.text)}</span>`}</div>${nxt}<div style="margin-top:6px">${sel}${callLink}</div>`;
@@ -4826,15 +4836,38 @@ async function ibSetCall(id) {
     renderAll(); toast(`${p.brand_name}: call date saved`);
   } catch (e) { if (e.message !== 'unauthorized') toast(e.message, true); }
 }
+/* "Not now" follow-up: a date (YYYY-MM-DD), saved as nurture_at. Defaults to three months out. */
+function askNurtureDate(p) {
+  const cur = parseDate(p.nurture_at), d = cur || new Date(Date.now() + 91 * 86400000);
+  const def = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  while (true) {
+    const t = prompt(`When should we follow up with ${p.brand_name}? (e.g. 2027-04-01)`, def);
+    if (t === null) return undefined;          // cancelled
+    if (!t.trim()) return '';
+    const m = t.trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (m) { const x = new Date(+m[1], +m[2] - 1, +m[3], 9); if (!isNaN(x)) return x.toISOString(); }
+    alert('Use the format 2027-04-01');
+  }
+}
+async function ibSetNurture(id) {
+  const p = DATA.prospects.find(x => x.brand_id === id); if (!p) return;
+  const nurture_at = askNurtureDate(p); if (nurture_at === undefined) return;
+  try {
+    const r = await ibPost(id, 'stage', { stage: 'not_now', nurture_at });
+    Object.assign(p, { reply_stage: r.reply_stage, reply_stage_at: r.reply_stage_at, nurture_at: r.nurture_at ?? nurture_at });
+    renderAll(); toast(nurture_at ? `${p.brand_name}: follow up ${shortDay(parseDate(nurture_at))}` : 'Follow-up date cleared');
+  } catch (e) { if (e.message !== 'unauthorized') toast(e.message, true); }
+}
 async function ibSetStage(id, stage) {
   const p = DATA.prospects.find(x => x.brand_id === id); if (!p) return;
   const extra = {};
+  if (stage === 'not_now') { const d = askNurtureDate(p); if (d === undefined) { renderAll(); return; } extra.nurture_at = d; }
   if (['call_booked', 'no_show', 'call_held'].includes(stage)) {
     const c = askCallDate(p, stage); if (c === undefined) { renderAll(); return; } extra.call_at = c;
   }
   try {
     const r = await ibPost(id, 'stage', { stage, ...extra });
-    Object.assign(p, { reply_stage: r.reply_stage, reply_stage_at: r.reply_stage_at }, r.call_at !== undefined ? { call_at: r.call_at } : {});
+    Object.assign(p, { reply_stage: r.reply_stage, reply_stage_at: r.reply_stage_at, nurture_at: r.nurture_at ?? '' }, r.call_at !== undefined ? { call_at: r.call_at } : {});
     renderAll(); toast(stage ? `${p.brand_name}: ${IB_STAGES[stage]}` : 'Stage cleared');
   } catch (e) { if (e.message !== 'unauthorized') toast(e.message, true); renderAll(); }
 }
@@ -4844,9 +4877,10 @@ function renderInbound() {
   if (!$('inbound-table')) return;
   const leads = DATA.prospects.filter(p => p.inbound_at);
   const weekAgo = Date.now() - 7 * 86400000;
-  const counts = { needs: 0, scanning: 0, followup: 0 };
+  const counts = { needs: 0, scanning: 0, followup: 0, nurture: 0, closed: 0 };
   leads.forEach(p => counts[ibGroup(p)]++);
-  const overdue = leads.filter(p => ibFlow(p).overdue).length;
+  const open = leads.filter(p => !['nurture', 'closed'].includes(ibGroup(p)));
+  const overdue = open.filter(p => ibFlow(p).overdue).length;
   $('inbound-kpis').innerHTML = `
     <div class="kpi-card"><div class="kpi-label">New this week</div><div class="kpi-value">${leads.filter(p => parseDate(p.inbound_at) > weekAgo).length}</div><div class="kpi-sub">${leads.length} inbound leads in total</div></div>
     <div class="kpi-card"><div class="kpi-label">Needs you</div><div class="kpi-value">${counts.needs}</div><div class="kpi-sub">${leads.filter(p => p.inbound_step === 'review').length} audits ready to review</div></div>
@@ -4854,11 +4888,12 @@ function renderInbound() {
     <div class="kpi-card"><div class="kpi-label">In follow-up</div><div class="kpi-value">${counts.followup}</div><div class="kpi-sub">${counts.scanning} still scanning</div></div>`;
 
   const seg = UI.ibSeg || '';
-  const segs = [['', `All · ${leads.length}`], ['needs', `Needs you · ${counts.needs}`], ['scanning', `Scanning · ${counts.scanning}`], ['followup', `Follow-up · ${counts.followup}`]];
+  const segs = [['', `Open · ${open.length}`], ['needs', `Needs you · ${counts.needs}`], ['scanning', `Scanning · ${counts.scanning}`], ['followup', `Follow-up · ${counts.followup}`],
+    ['nurture', `Not now · ${counts.nurture}`], ['closed', `Closed · ${counts.closed}`]];
   $('ib-seg').innerHTML = segs.map(([k, l]) => `<button class="${seg === k ? 'active' : ''}" onclick="setIbSeg('${k}')">${l}</button>`).join('');
 
-  const order = { needs: 0, scanning: 1, followup: 2 };
-  const rows = leads.filter(p => !seg || ibGroup(p) === seg)
+  const order = { needs: 0, scanning: 1, followup: 2, nurture: 3, closed: 4 };
+  const rows = (seg ? leads.filter(p => ibGroup(p) === seg) : open)
     .sort((a, b) => order[ibGroup(a)] - order[ibGroup(b)] || (parseDate(b.inbound_at) - parseDate(a.inbound_at)));
   if (!rows.length) {
     $('inbound-table').innerHTML = `<div class="empty"><strong>${leads.length ? 'Nothing here' : 'No inbound leads yet'}</strong>${leads.length ? 'Try another filter.' : 'When someone fills out a form on medaltus.com, their brand shows up here and the scan starts on its own.'}</div>`;
