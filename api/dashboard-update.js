@@ -28,7 +28,7 @@ import { kickPipeline } from './_lib/inbound.js';
 import { readTab, appendRows, updateRows, writeHeaderCells } from './_lib/sheets.js';
 import { isDashboardAuthorized, normalizeName, nowIso, parseSellerIds, normalizeDomain, slugify, appendUnique } from './_lib/util.js';
 
-const PROSPECT_EDITABLE = ['outreach_status', 'outreach_owner', 'next_step', 'outreach_notes',
+const PROSPECT_EDITABLE = ['brand_name', 'outreach_status', 'outreach_owner', 'next_step', 'outreach_notes',
   'contact_name', 'contact_title', 'contact_email', 'contact_linkedin', 'amazon_seller_id', 'amazon_brand_name',
   'rev_amazon_30d', 'rev_dtc_monthly', 'starred'];
 const PARTNER_EDITABLE = HEADERS[TABS.PARTNERS];
@@ -180,6 +180,7 @@ export default async function handler(req, res) {
         // Older sheets: add the column the first time a brand is starred
         if (!brands.headers.includes('starred')) { await writeHeaderCells(TABS.BRANDS, brands.headers.length, ['starred']); brands.headers.push('starred'); }
       }
+      if ('brand_name' in data && !data.brand_name) delete data.brand_name;
       let recheck = false;
       if ('amazon_seller_id' in data) {
         const raw = data.amazon_seller_id;

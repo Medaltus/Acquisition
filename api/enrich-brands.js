@@ -31,8 +31,9 @@ async function classify(brand, html, finalUrl) {
   const { title, desc } = pageTitleAndDescription(html);
   const reply = await askClaude({
     system: `You classify beauty and wellness brands from their homepage. Respond with ONLY JSON:
-{"is_brand": boolean, "category": one of ${JSON.stringify(CATEGORIES)}, "retailers": string[], "amazon": "none"|"mentioned"|"coming_soon", "headquarters_country": string}
+{"brand_name": string, "is_brand": boolean, "category": one of ${JSON.stringify(CATEGORIES)}, "retailers": string[], "amazon": "none"|"mentioned"|"coming_soon", "headquarters_country": string}
 is_brand = true only if this is a consumer brand selling its own beauty, skincare, haircare, makeup, nail, or wellness/supplement products (not a retailer, salon, spa, clinic, or agency).
+brand_name = the brand's name exactly as the site writes it (spacing and capitals), e.g. "Eyederm Cosmetics".
 retailers = physical or online retailers the site says it is sold at. amazon = whether the site mentions Amazon availability.`,
     prompt: `Brand: ${brand.brand_name}\nURL: ${finalUrl}\nTitle: ${title}\nMeta description: ${desc}\n\nHOMEPAGE TEXT:\n${htmlToText(html, 8000)}`,
     maxTokens: 800,
@@ -96,6 +97,11 @@ export default async function handler(req, res) {
         // Fill only blank cells so manual overrides are never overwritten
         const fill = (key, value) => { if (value && !b[key]) data[key] = value; };
         data.website_url = origin;
+        // A name taken from the web address runs words together ("Eyedermcosmetics"). Use the site's own spelling
+        // when it is the same name with spaces, so the Amazon brand search finds the listings.
+        const squash = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const siteName = String(info.brand_name || '').trim();
+        if (siteName && !/\s/.test(String(b.brand_name).trim()) && /\s/.test(siteName) && squash(siteName) === squash(b.brand_name)) data.brand_name = siteName;
         fill('category', CATEGORIES.includes(info.category) ? info.category : '');
         fill('instagram_handle', socials.instagram);
         fill('tiktok_handle', socials.tiktok);

@@ -123,6 +123,17 @@ export function brandNameVariants(name) {
   const out = [full];
   if (core && core.toLowerCase() !== full.toLowerCase()) out.push(core);
   if (parts.length > 1 && parts[0].replace(/[^a-z0-9]/gi, '').length >= 5 && !GENERIC.has(parts[0].toLowerCase())) out.push(parts[0]);
+  // A name taken from a web address runs the words together ("Eyedermcosmetics"). Amazon lists the brand with a
+  // space ("Eyederm Cosmetics"), so also try the name split before a generic last word, and the first part alone.
+  if (parts.length === 1) {
+    const low = full.toLowerCase();
+    const tail = [...GENERIC].filter(g => g.length >= 4 && low.endsWith(g) && low.length - g.length >= 4).sort((a, b) => b.length - a.length)[0];
+    if (tail) {
+      const head = full.slice(0, full.length - tail.length);
+      out.push(`${head} ${full.slice(-tail.length)}`.replace(/\b\w/g, c => c.toUpperCase()));
+      if (head.length >= 6) out.push(head); // a short first part ("Glow") is too common to search alone
+    }
+  }
   return [...new Set(out)];
 }
 export async function searchBrand(brandName) {
