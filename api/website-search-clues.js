@@ -78,7 +78,15 @@ async function ads(lead) {
       campaign: r.campaign?.name || '', ad_group: r.adGroup?.name || '' }))
     .filter(r => r.query)
     .sort((a, b) => b.clicks - a.clicks).slice(0, 8) : [];
-  return { kind: 'ads', date, click, has_click_id: Boolean(gclid), searches: list, error: terms.error || '' };
+  // No search terms usually means the click came from a campaign type that doesn't report them (Performance Max, Display)
+  let campaigns = [];
+  if (!list.length) {
+    const c = await gaql(token, `SELECT campaign.name, campaign.advertising_channel_type, metrics.clicks
+      FROM campaign WHERE segments.date = '${date}' AND metrics.clicks > 0`).catch(() => []);
+    campaigns = c.map(r => ({ name: r.campaign?.name || '', type: tidy(r.campaign?.advertisingChannelType), clicks: Number(r.metrics?.clicks) || 0 }))
+      .sort((a, b) => b.clicks - a.clicks).slice(0, 5);
+  }
+  return { kind: 'ads', date, click, has_click_id: Boolean(gclid), searches: list, campaigns, error: terms.error || '' };
 }
 
 export default async function handler(req, res) {

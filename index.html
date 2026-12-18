@@ -6517,7 +6517,9 @@ function clueBody(c) {
       : k ? `Searches that got ad clicks in that ad group on ${day(c.date)}:`
       : `Searches that got ad clicks on ${day(c.date)}:`;
     const note = !c.has_click_id ? '<div class="bp-ev">This lead came in before we kept the ad click ID, so this is every ad click that day.</div>' : !k ? '<div class="bp-ev">Google Ads didn’t return this click yet. It can take a few hours.</div>' : '';
-    return `${head}${c.searches.length ? `<div class="bp-ev">${lead}</div><div>${chips(c.searches)}</div>` : '<div class="bp-ev">Google Ads has no search terms for that day yet.</div>'}${note}`;
+    const typeName = t => ({ 'performance max': 'Performance Max', display: 'Display', 'demand gen': 'Demand Gen', video: 'YouTube', search: 'Search' })[t] || t;
+    const camps = (c.campaigns || []).length ? `<div class="bp-ev">Ad clicks that day came from ${c.campaigns.map(x => `<b>${esc(x.name)}</b> (${esc(typeName(x.type))}, ${x.clicks} click${x.clicks === 1 ? '' : 's'})`).join(', ')}. ${c.campaigns.every(x => x.type !== 'search') ? 'Google doesn’t report the searches behind these campaign types.' : ''}</div>` : '';
+    return `${head}${c.searches.length ? `<div class="bp-ev">${lead}</div><div>${chips(c.searches)}</div>` : camps || '<div class="bp-ev">Google Ads has no search terms for that day yet.</div>'}${note}`;
   }
   if (c.kind === 'organic') {
     if (c.pending) { const d = new Date(c.date + 'T12:00:00'); d.setDate(d.getDate() + 3); return `<div class="bp-ev">Google’s search data runs 2–3 days behind. Check back ${d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}.</div>`; }
