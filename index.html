@@ -6519,7 +6519,10 @@ function clueBody(c) {
     const note = !c.has_click_id ? '<div class="bp-ev">This lead came in before we kept the ad click ID, so this is every ad click that day.</div>' : !k ? '<div class="bp-ev">Google Ads didn’t return this click yet. It can take a few hours.</div>' : '';
     const typeName = t => ({ 'performance max': 'Performance Max', display: 'Display', 'demand gen': 'Demand Gen', video: 'YouTube', search: 'Search' })[t] || t;
     const camps = (c.campaigns || []).length ? `<div class="bp-ev">Ad clicks that day came from ${c.campaigns.map(x => `<b>${esc(x.name)}</b> (${esc(typeName(x.type))}, ${x.clicks} click${x.clicks === 1 ? '' : 's'})`).join(', ')}. ${c.campaigns.every(x => x.type !== 'search') ? 'Google doesn’t report the searches behind these campaign types.' : ''}</div>` : '';
-    return `${head}${c.searches.length ? `<div class="bp-ev">${lead}</div><div>${chips(c.searches)}</div>` : camps || '<div class="bp-ev">Google Ads has no search terms for that day yet.</div>'}${note}`;
+    const total = (c.campaigns || []).reduce((t, x) => t + x.clicks, 0), search = (c.campaigns || []).some(x => x.type === 'search');
+    const hidden = !c.searches.length && search
+      ? `<div class="bp-ev">Google keeps private the searches behind all ${total} ad click${total === 1 ? '' : 's'} on ${day(c.date)}${k ? ' in that ad group' : ''}.${(c.seen || []).length ? ' Searches the ads showed up for that day:' : ''}</div>${(c.seen || []).length ? `<div>${c.seen.map(r => `<span class="chip">${esc(r.query)}</span>`).join('')}</div>` : ''}` : '';
+    return `${head}${c.searches.length ? `<div class="bp-ev">${lead}</div><div>${chips(c.searches)}</div>` : hidden || camps || '<div class="bp-ev">Google Ads has no search terms for that day yet.</div>'}${note}`;
   }
   if (c.kind === 'organic') {
     if (c.pending) { const d = new Date(c.date + 'T12:00:00'); d.setDate(d.getDate() + 3); return `<div class="bp-ev">Google’s search data runs 2–3 days behind. Check back ${d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}.</div>`; }
