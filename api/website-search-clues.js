@@ -19,6 +19,7 @@ const SITE_ORIGIN = 'https://www.medaltus.com';
 // A calendar date for a moment, in a given time zone (Search Console reports in Pacific time)
 const dayIn = (ms, tz) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
 const cleanPath = p => { const s = String(p || '').split(/[?#]/)[0] || '/'; return s.length > 1 ? s.replace(/\/+$/, '') : s; };
+let DEBUG = false;
 const tidy = s => String(s || '').replace(/_/g, ' ').toLowerCase();
 
 async function organic(lead) {
@@ -86,11 +87,14 @@ async function ads(lead) {
     campaigns = c.map(r => ({ name: r.campaign?.name || '', type: tidy(r.campaign?.advertisingChannelType), clicks: Number(r.metrics?.clicks) || 0 }))
       .sort((a, b) => b.clicks - a.clicks).slice(0, 5);
   }
-  return { kind: 'ads', date, click, has_click_id: Boolean(gclid), searches: list, campaigns, error: terms.error || '' };
+  let probe;
+  if (DEBUG) probe = await gaql(token, `SELECT search_term_view.search_term, metrics.clicks, metrics.impressions FROM search_term_view WHERE segments.date = '${date}'`).then(r => ({ rows: r.length, clicked: r.filter(x => Number(x.metrics?.clicks) > 0).length, sample: r.slice(0, 3) })).catch(e => ({ error: e.message }));
+  return { kind: 'ads', date, click, has_click_id: Boolean(gclid), searches: list, campaigns, error: terms.error || '', probe };
 }
 
 export default async function handler(req, res) {
   if (!isDashboardAuthorized(req)) return res.status(401).json({ error: 'Wrong or missing dashboard password' });
+  DEBUG = req.query.debug === '1';
   const id = String(req.query.lead_id || '');
   if (!id) return res.status(400).json({ error: 'lead_id is required' });
   try {
