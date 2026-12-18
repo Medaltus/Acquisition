@@ -11,7 +11,7 @@
  */
 import crypto from 'node:crypto';
 import {
-  FILES, CONSENT_FIRST, readFile, readHeaders, appendFile, loadSettings, sourceGroup, visitSource,
+  FILES, CONSENT_FIRST, readFile, readHeaders, appendFile, ensureColumns, loadSettings, sourceGroup, visitSource,
 } from './_lib/website.js';
 
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|pingdom|uptime|monitor|preview|facebookexternalhit|python|curl|wget|axios|node-fetch/i;
@@ -136,11 +136,12 @@ export default async function handler(req, res) {
 
   try {
     if (b.t === 'view') {
-      const headers = await readHeaders(FILES.VISITS);
+      // gclid: Google's ad click ID, kept so a lead can be matched to the keyword it clicked
+      const headers = typeof b.gclid === 'string' && b.gclid ? await ensureColumns(FILES.VISITS, await readHeaders(FILES.VISITS), ['gclid']) : await readHeaders(FILES.VISITS);
       await appendFile(FILES.VISITS, headers, [{
         timestamp: now, visitor_id: vid, session_id: sid, page_path: clip(b.path, 300) || '/',
         referrer: clip(b.ref, 300), utm_source: clip(b.us, 100), utm_medium: clip(b.um, 100), utm_campaign: clip(b.uc, 150),
-        has_gclid: b.gclid ? 'yes' : '', country, device: device(ua), consent,
+        has_gclid: b.gclid ? 'yes' : '', gclid: typeof b.gclid === 'string' ? clip(b.gclid, 200) : '', country, device: device(ua), consent,
       }]);
       return res.status(200).json({ ok: true, stored: true });
     }
@@ -154,7 +155,7 @@ export default async function handler(req, res) {
       const land = b.land && typeof b.land === 'object' ? b.land : null;
       if (!entry && land) {
         entry = { referrer: clip(land.ref, 300), utm_source: clip(land.us, 100), utm_medium: clip(land.um, 100),
-          utm_campaign: clip(land.uc, 150), has_gclid: land.gclid ? 'yes' : '', page_path: clip(land.path, 300) };
+          utm_campaign: clip(land.uc, 150), has_gclid: land.gclid ? 'yes' : '', gclid: typeof land.gclid === 'string' ? clip(land.gclid, 200) : '', page_path: clip(land.path, 300) };
         const pages = Array.isArray(b.hist) ? b.hist.slice(-60) : [];
         mine = pages.length ? pages : [entry];
         history = pages.map(h => `${new Date(Number(h.t) || Date.now()).toISOString().slice(0, 16).replace('T', ' ')} ${clip(h.p, 300)}`).join(' → ');
@@ -169,6 +170,7 @@ export default async function handler(req, res) {
         name: clip(f.name, 150), email: clip(f.email, 200), company: clip(f.company, 200), message: clip(f.message, 1000),
         source_group: sourceGroup(src.source, src.medium, { gclid }), source: src.source, medium: src.medium,
         campaign: entry ? entry.utm_campaign : clip(b.uc, 150), has_gclid: gclid ? 'yes' : '',
+        gclid: (entry && entry.gclid) || (typeof b.gclid === 'string' ? clip(b.gclid, 200) : ''),
         landing_page: entry ? entry.page_path : clip(b.path, 300),
         pages_viewed: mine.length, page_history: history, time_on_site_sec: timeOnSite,
         country, ip_hash: ipHash(req), fill_sec: b.fill_sec === undefined ? '' : Math.round(Number(b.fill_sec) || 0),
@@ -176,7 +178,8 @@ export default async function handler(req, res) {
       };
       const sc = scoreLead(lead, settings, leads.rows);
       lead.spam_score = sc.score; lead.spam_reasons = sc.reasons.join('; '); lead.status = sc.status;
-      await appendFile(FILES.LEADS, leads.headers, [lead]);
+      const leadHeaders = lead.gclid ? await ensureColumns(FILES.LEADS, leads.headers, ['gclid']) : leads.headers;
+      await appendFile(FILES.LEADS, leadHeaders, [lead]);
       return res.status(200).json({ ok: true, stored: true, status: sc.status });
     }
 

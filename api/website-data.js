@@ -213,7 +213,7 @@ export default async function handler(req, res) {
       const em = String(l.email || '').trim().toLowerCase();
       if (!em) continue;
       leadSources[em] = {
-        submitted_at: l.submitted_at, form: l.form_name || '', group: l.source_group || '', source: l.source || '',
+        lead_id: l.lead_id || '', submitted_at: l.submitted_at, form: l.form_name || '', group: l.source_group || '', source: l.source || '',
         campaign: l.campaign ? (campName[String(l.campaign)] || String(l.campaign)) : '', referrer: l.referrer || '',
         landing: cleanPath(l.landing_page || ''), page: cleanPath(l.page_path || ''), page_history: l.page_history || '',
         pages_viewed: num(l.pages_viewed), time_on_site_sec: num(l.time_on_site_sec), country: l.country || '',

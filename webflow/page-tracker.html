@@ -12,7 +12,7 @@
     localStorage.setItem('md_sid_t',String(Date.now()));
   }catch(e){}}
   var q=new URLSearchParams(location.search);
-  var here={ref:document.referrer,us:q.get('utm_source')||'',um:q.get('utm_medium')||'',uc:q.get('utm_campaign')||'',gclid:!!(q.get('gclid')||q.get('gbraid')||q.get('wbraid'))};
+  var here={ref:document.referrer,us:q.get('utm_source')||'',um:q.get('utm_medium')||'',uc:q.get('utm_campaign')||'',gclid:(q.get('gclid')||q.get('gbraid')||q.get('wbraid')||'')};
   /* This tab's visit stays in the browser and is only sent if they submit a form */
   var land=null,hist=[];
   try{

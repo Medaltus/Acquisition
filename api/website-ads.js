@@ -5,52 +5,11 @@
  * into Ads Campaigns and Ads Search Terms. Each run rewrites the last 4 full days, because
  * conversions keep arriving for a few days after the click.
  * First fill: /api/website-ads?days=90
- * Env: GOOGLE_ADS_DEVELOPER_TOKEN, GOOGLE_ADS_CLIENT_ID, GOOGLE_ADS_CLIENT_SECRET, GOOGLE_ADS_REFRESH_TOKEN
+ * Uses the Google Ads helpers in _lib/googleads.js. Env: GOOGLE_ADS_DEVELOPER_TOKEN, GOOGLE_ADS_CLIENT_ID, GOOGLE_ADS_CLIENT_SECRET, GOOGLE_ADS_REFRESH_TOKEN
  */
 import { isAuthorized } from './_lib/util.js';
 import { FILES, replaceDates, logSync, dateList, num, round } from './_lib/website.js';
-
-const API_VERSION = 'v26';
-const CUSTOMER_ID = '8641651215';
-const MANAGER_ID = '6274557152';
-
-function env(name) {
-  const v = (process.env[name] || '').trim();
-  if (!v) throw new Error(`Missing ${name} env var`);
-  return v;
-}
-
-async function adsToken() {
-  const res = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      grant_type: 'refresh_token',
-      client_id: env('GOOGLE_ADS_CLIENT_ID'),
-      client_secret: env('GOOGLE_ADS_CLIENT_SECRET'),
-      refresh_token: env('GOOGLE_ADS_REFRESH_TOKEN'),
-    }),
-  });
-  if (!res.ok) throw new Error(`Google Ads sign-in failed ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  return (await res.json()).access_token;
-}
-
-async function gaql(token, query) {
-  const res = await fetch(`https://googleads.googleapis.com/${API_VERSION}/customers/${CUSTOMER_ID}/googleAds:searchStream`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'developer-token': env('GOOGLE_ADS_DEVELOPER_TOKEN'),
-      'login-customer-id': MANAGER_ID,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ query }),
-  });
-  const text = await res.text();
-  if (!res.ok) throw new Error(`Google Ads ${res.status}: ${text.slice(0, 500)}`);
-  const batches = JSON.parse(text || '[]');
-  return batches.flatMap(b => b.results || []);
-}
+import { adsToken, gaql } from './_lib/googleads.js';
 
 const money = micros => round(num(micros) / 1e6, 2);
 const tidy = s => String(s || '').replace(/_/g, ' ').toLowerCase();

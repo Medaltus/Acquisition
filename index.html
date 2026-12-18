@@ -6487,7 +6487,45 @@ function bpFound(p) {
     <dt>Form</dt><dd>${fp ? `${esc(fp.label)}${fp.path !== fp.label ? `<div class="bp-ev">${esc(fp.path)}</div>` : ''}` : '<span class="muted">Unknown</span>'}</dd>
     <dt>Submitted</dt><dd>${esc(fmtWhen(src?.submitted_at || p.inbound_at)) || '—'}</dd>
     ${src && (src.pages_viewed || src.time_on_site_sec) ? `<dt>On the site</dt><dd>${src.pages_viewed ? `${src.pages_viewed} page${src.pages_viewed === 1 ? '' : 's'}` : ''}${src.time_on_site_sec ? ` · ${fmtSecs(src.time_on_site_sec)}` : ''}</dd>` : ''}
-    ${src?.country ? `<dt>Visited from</dt><dd>${esc(src.country)}</dd>` : ''}</dl>${tl}</div>`;
+    ${src?.country ? `<dt>Visited from</dt><dd>${esc(src.country)}</dd>` : ''}</dl>${searchClues(src)}${tl}</div>`;
+}
+
+/* What they searched: Google Ads keyword and searches, or likely Google searches for organic leads.
+   Fetched once per lead (Search Console and Google Ads are asked live), then drawn into its slot. */
+WS.clues = WS.clues || {};
+function searchClues(src) {
+  if (!src?.lead_id || !['Google Ads', 'Google organic'].includes(src.group)) return '';
+  const id = src.lead_id, slot = `clue-${id.replace(/[^A-Za-z0-9_-]/g, '')}`;
+  if (!WS.clues[id]) {
+    WS.clues[id] = { loading: true };
+    api('/api/website-search-clues?lead_id=' + encodeURIComponent(id))
+      .then(r => { WS.clues[id] = r; }).catch(e => { WS.clues[id] = { error: e.message }; })
+      .finally(() => { const el = document.getElementById(slot); if (el) el.innerHTML = clueBody(WS.clues[id]); });
+  }
+  return `<div class="bp-sec">${src.group === 'Google Ads' ? 'What they searched' : 'Likely searches'}</div><div id="${slot}">${clueBody(WS.clues[id])}</div>`;
+}
+function clueBody(c) {
+  if (!c || c.loading) return '<div class="bp-ev">Looking it up…</div>';
+  if (c.error) return `<div class="bp-ev">Couldn’t look this up: ${esc(c.error)}</div>`;
+  const day = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+  const chips = list => list.map(r => `<span class="chip">${esc(r.query)}${r.clicks ? ` · ${r.clicks} click${r.clicks === 1 ? '' : 's'}` : ''}</span>`).join('');
+  if (c.kind === 'ads') {
+    const k = c.click;
+    const head = k ? `<div class="bp-ev" style="margin-top:0">Their ad click matched the keyword <b>“${esc(k.keyword || 'unknown')}”</b>${k.match_type ? ` (${esc(k.match_type)})` : ''}${k.campaign ? ` · ${esc(k.campaign)}${k.ad_group ? ' › ' + esc(k.ad_group) : ''}` : ''}</div>` : '';
+    const one = k && c.searches.length === 1 && c.searches[0].clicks === 1;
+    const lead = one ? `Their search, the only ad click in that ad group on ${day(c.date)}:`
+      : k ? `Searches that got ad clicks in that ad group on ${day(c.date)}:`
+      : `Searches that got ad clicks on ${day(c.date)}:`;
+    const note = !c.has_click_id ? '<div class="bp-ev">This lead came in before we kept the ad click ID, so this is every ad click that day.</div>' : !k ? '<div class="bp-ev">Google Ads didn’t return this click yet. It can take a few hours.</div>' : '';
+    return `${head}${c.searches.length ? `<div class="bp-ev">${lead}</div><div>${chips(c.searches)}</div>` : '<div class="bp-ev">Google Ads has no search terms for that day yet.</div>'}${note}`;
+  }
+  if (c.kind === 'organic') {
+    if (c.pending) { const d = new Date(c.date + 'T12:00:00'); d.setDate(d.getDate() + 3); return `<div class="bp-ev">Google’s search data runs 2–3 days behind. Check back ${d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}.</div>`; }
+    const hid = c.hidden_clicks ? `<div class="bp-ev">+${c.hidden_clicks} click${c.hidden_clicks === 1 ? '' : 's'} from searches Google keeps private.</div>` : '';
+    if (!c.clicked.length) return `<div class="bp-ev">No Google search clicks to ${esc(c.page)} were recorded on ${day(c.date)}.${c.seen.length ? ' It showed up for:' : ''}</div>${c.seen.length ? `<div>${chips(c.seen)}</div>` : ''}${hid}`;
+    return `<div class="bp-ev" style="margin-top:0">Google searches that led to ${esc(c.page)} on ${day(c.date)}. Google doesn’t say which one was theirs.</div><div>${chips(c.clicked)}</div>${hid}`;
+  }
+  return '';
 }
 
 function bpTold(p) {

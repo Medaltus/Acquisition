@@ -144,6 +144,18 @@ export async function replaceDates(fileId, dates, freshRows, sortKey) {
   return freshRows.length;
 }
 
+/** Add any missing header names to the end of the header row. Returns the full header list. */
+export async function ensureColumns(fileId, headers, names) {
+  const missing = names.filter(n => !headers.includes(n));
+  if (!missing.length) return headers;
+  const { title } = await firstTab(fileId);
+  const col = i => { let n = i + 1, out = ''; while (n > 0) { const m = (n - 1) % 26; out = String.fromCharCode(65 + m) + out; n = Math.floor((n - 1) / 26); } return out; };
+  await gcall(`${SHEETS}/${fileId}/values/${range(title, `${col(headers.length)}1`)}?valueInputOption=RAW`, {
+    method: 'PUT', body: JSON.stringify({ values: [missing] }),
+  });
+  return [...headers, ...missing];
+}
+
 /** Update named cells on many rows in one call. updates = [{ row: 5, data: { review: 'spam', reviewed_at: '...' } }] */
 export async function updateRows(fileId, headers, updates) {
   const { title } = await firstTab(fileId);
