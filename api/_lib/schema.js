@@ -47,7 +47,7 @@ export const HEADERS = {
     'brand_id', 'brand_name', 'website_url',
     // Recommended
     'category', 'amazon_brand_name', 'contact_name', 'contact_title', 'contact_email',
-    'contact_linkedin', 'tiktok_handle', 'instagram_handle', 'lead_source', 'form_message',
+    'contact_linkedin', 'tiktok_handle', 'instagram_handle', 'lead_source', 'form_message', 'referred_by',
     // Optional overrides
     'hero_products', 'hero_asins', 'hero_upcs', 'core_keywords', 'known_competitors',
     'est_revenue', 'dtc_share', 'team_size',

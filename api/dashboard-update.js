@@ -28,7 +28,7 @@ import { kickPipeline } from './_lib/inbound.js';
 import { readTab, appendRows, updateRows, writeHeaderCells } from './_lib/sheets.js';
 import { isDashboardAuthorized, normalizeName, nowIso, parseSellerIds, normalizeDomain, slugify, appendUnique } from './_lib/util.js';
 
-const PROSPECT_EDITABLE = ['brand_name', 'outreach_status', 'outreach_owner', 'next_step', 'outreach_notes',
+const PROSPECT_EDITABLE = ['brand_name', 'referred_by', 'outreach_status', 'outreach_owner', 'next_step', 'outreach_notes',
   'contact_name', 'contact_title', 'contact_email', 'contact_linkedin', 'amazon_seller_id', 'amazon_brand_name',
   'rev_amazon_30d', 'rev_dtc_monthly', 'starred'];
 const PARTNER_EDITABLE = HEADERS[TABS.PARTNERS];
@@ -132,7 +132,7 @@ export default async function handler(req, res) {
 
   try {
     if (body.type === 'prospect' && body.action === 'add') {
-      const d = clean(body.data, ['brand_name', 'website_url', 'contact_name', 'contact_email', 'how_found', 'notes']);
+      const d = clean(body.data, ['brand_name', 'website_url', 'contact_name', 'contact_email', 'how_found', 'notes', 'referred_by']);
       const domain = normalizeDomain(d.website_url);
       if (!d.brand_name) return res.status(400).json({ error: 'Add the brand name' });
       if (!domain || !domain.includes('.')) return res.status(400).json({ error: 'Add the brand\'s website' });
@@ -157,7 +157,9 @@ export default async function handler(req, res) {
       };
       // inbound: true lists the brand on Inbound Leads (e.g. a referral that didn't come through the website form)
       if (body.inbound) Object.assign(row, { lead_source: 'inbound', inbound_at: stamp, outreach_status: 'Researching',
-        sources: d.how_found || 'Referral', form_message: d.how_found || 'Referral' });
+        sources: d.referred_by ? `Referral · ${d.referred_by}` : d.how_found || 'Referral',
+        form_message: d.referred_by ? `Referral from ${d.referred_by}` : d.how_found || 'Referral', referred_by: d.referred_by || '' });
+      if (row.referred_by && !brands.headers.includes('referred_by')) { await writeHeaderCells(TABS.BRANDS, brands.headers.length, ['referred_by']); brands.headers.push('referred_by'); }
       await appendRows(TABS.BRANDS, brands.headers, [row]);
       if (d.contact_email) {
         const contacts = await readTab(TABS.CONTACTS);
@@ -193,6 +195,7 @@ export default async function handler(req, res) {
         if (!brands.headers.includes('starred')) { await writeHeaderCells(TABS.BRANDS, brands.headers.length, ['starred']); brands.headers.push('starred'); }
       }
       if ('brand_name' in data && !data.brand_name) delete data.brand_name;
+      if (data.referred_by && !brands.headers.includes('referred_by')) { await writeHeaderCells(TABS.BRANDS, brands.headers.length, ['referred_by']); brands.headers.push('referred_by'); }
       let recheck = false;
       if ('amazon_seller_id' in data) {
         const raw = data.amazon_seller_id;

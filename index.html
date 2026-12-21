@@ -1184,6 +1184,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
 .td-act{display:flex;gap:6px;justify-content:flex-end}
 @media (max-width:900px){.td-row{grid-template-columns:1fr auto}.td-row>div:nth-child(2){display:none}.td-row>div:nth-child(3){grid-column:1/-1}.td-act{grid-column:1/-1;justify-content:flex-start}}
 .bp-dnc{margin-top:12px;background:rgba(219,55,45,.08);border:1px solid rgba(219,55,45,.3);color:var(--danger);border-radius:var(--radius);padding:10px 16px;font-size:13px}
+.ws-src.ref{background:#FDEBDD;color:#8A4B1F}
 </style>
 </head>
 <body>
@@ -4908,7 +4909,7 @@ function renderInbound() {
         <td><div class="brand-cell">${brandMark(p.brand_name, p.logo_url)}<div><div class="brand-name"><button class="brand-link" onclick="openBrand('${esc(p.brand_id)}','inbound')">${esc(p.brand_name)}</button>${/inbound-test/.test(p.lead_source) ? ' <span class="pill st-warn">Test</span>' : ''}${dncHit(p) ? ' <span class="pill st-bad">Do not contact</span>' : ''}</div>${siteLink(p.website_url)}</div></div></td>
         <td>${esc(p.contact_name) || '<span class="muted">—</span>'}${email ? `<div class="small"><a class="brand-site" href="mailto:${esc(email)}">${esc(email)}</a></div>` : ''}</td>
         <td><span class="nowrap">${relTime(p.inbound_at)}</span><div class="ib-msg">${esc(ibShortPage(p.form_message))}</div></td>
-        <td>${ibSourceCell(email)}</td>
+        <td>${p.referred_by ? refPill(p) : ibSourceCell(email)}</td>
         <td>${ibStatusCell(p)}</td>
         <td style="min-width:230px">${ibProgressCell(p)}</td>
         <td>${got.length ? got.map(g => `<span class="chip">${esc(g)}</span>`).join('') : '<span class="muted small">None yet</span>'}</td>
@@ -4926,6 +4927,8 @@ function renderInbound() {
 }
 
 /** Ads or organic, from the website Leads sheet (matched by email). */
+/* Referral partners: a lead someone sent us (e.g. Tara), shown in place of the website tracker's source */
+function refPill(p) { return `<span class="ws-src ref">Referral</span> <span class="small">${esc(p.referred_by)}</span>`; }
 function ibSourceCell(email) {
   const m = WS.leadSrc ? WS.leadSrc[String(email || '').trim().toLowerCase()] : null;
   if (!m || !m.group || m.group === 'Unknown' || m.group === 'No tracker visit') return `<span class="muted small">${WS.leadSrc ? 'Not tracked' : '…'}</span>`;
@@ -6480,9 +6483,9 @@ function bpFound(p) {
   const src = leadSrc(p), fp = formPage(p);
   const steps = src?.page_history ? src.page_history.split(' → ').map(s => { const m = s.match(/^(\S+ \S+) (.*)$/); return m ? [m[1], m[2]] : ['', s]; }) : [];
   const tl = steps.length ? `<div class="bp-sec">Pages they viewed</div><ul class="bp-tl">${steps.map(([t, pg], j) => `<li class="${j === steps.length - 1 ? 'f' : ''}"><span class="t">${t ? new Date(t.replace(' ', 'T') + ':00Z').toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : ''}</span><span class="dot"></span><span>${esc(pg)}${j === 0 && src.source ? `<div class="bp-ev">Landed from ${esc(srcName(src))}</div>` : ''}${j === steps.length - 1 ? '<div class="bp-ev">Filled in the form here</div>' : ''}</span></li>`).join('')}</ul>` : '';
-  const came = src && src.group && !['Unknown', 'No tracker visit'].includes(src.group)
+  const came = p.referred_by ? refPill(p) : src && src.group && !['Unknown', 'No tracker visit'].includes(src.group)
     ? `<span class="ws-src ${src.group === 'Google Ads' ? 'ads' : 'org'}">${src.group === 'Google Ads' ? 'Ads' : 'Organic'}</span> ${esc(srcName(src))}` : `<span class="muted">${WS.leadSrc ? 'Not tracked' : 'Loading…'}</span>`;
-  return `<div class="bp-card"><h3>How they found us <span class="r">${src && !src.backfilled ? 'Website tracker' : src ? 'Backfilled from HubSpot' : ''}</span></h3><dl class="bp-dl">
+  return `<div class="bp-card"><h3>How they found us <span class="r">${p.referred_by ? 'Referral' : src && !src.backfilled ? 'Website tracker' : src ? 'Backfilled from HubSpot' : ''}</span></h3><dl class="bp-dl">
     <dt>Came from</dt><dd>${came}</dd>
     <dt>Form</dt><dd>${fp ? `${esc(fp.label)}${fp.path !== fp.label ? `<div class="bp-ev">${esc(fp.path)}</div>` : ''}` : '<span class="muted">Unknown</span>'}</dd>
     <dt>Submitted</dt><dd>${esc(fmtWhen(src?.submitted_at || p.inbound_at)) || '—'}</dd>
