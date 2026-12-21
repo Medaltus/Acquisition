@@ -155,6 +155,9 @@ export default async function handler(req, res) {
         outreach_notes: d.notes, outreach_status: 'Not Contacted', outreach_updated: stamp,
         inbound_step: 'enrich', inbound_updated: stamp, inbound_attempts: '0',
       };
+      // inbound: true lists the brand on Inbound Leads (e.g. a referral that didn't come through the website form)
+      if (body.inbound) Object.assign(row, { lead_source: 'inbound', inbound_at: stamp, outreach_status: 'Researching',
+        sources: d.how_found || 'Referral', form_message: d.how_found || 'Referral' });
       await appendRows(TABS.BRANDS, brands.headers, [row]);
       if (d.contact_email) {
         const contacts = await readTab(TABS.CONTACTS);
