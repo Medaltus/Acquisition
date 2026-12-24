@@ -1803,7 +1803,7 @@ async function load(manual = false) {
     $('nb-current').textContent = DATA.current.length;
     $('nb-retired').textContent = DATA.retired.length;
     $('nb-prospects').textContent = DATA.prospects.filter(p => p.discovery_status !== 'Not a Fit').length;
-    $('nb-inbound').textContent = DATA.prospects.filter(p => p.inbound_at && IB_NEEDS_YOU.includes(p.inbound_step)).length;
+    $('nb-inbound').textContent = DATA.prospects.filter(p => p.inbound_at && p.reply_stage !== 'spam' && IB_NEEDS_YOU.includes(p.inbound_step)).length;
     $('nb-progress').textContent = IP_TODOS.filter(x => x.st === 'wait').length;
     $('sb-updated').textContent = 'Updated ' + new Date(DATA.generatedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
     if (DATA.sheetUrl) { $('sheet-link').href = DATA.sheetUrl; $('sheet-link').hidden = false; }
@@ -2178,7 +2178,7 @@ function gpLive() {
   return {
     partners: cur.length, managed: cur.filter(p => /fully managed/i.test(p.partnership_model)).length,
     signed12, pace: signed12 / 12,
-    inbound: pros.filter(p => p.inbound_at && !/^test-/i.test(p.brand_id || '')).length,
+    inbound: pros.filter(p => p.inbound_at && p.reply_stage !== 'spam' && !/^test-/i.test(p.brand_id || '')).length,
     prospects: pros.filter(p => p.discovery_status !== 'Not a Fit').length,
   };
 }
@@ -4697,7 +4697,7 @@ function emailCard(p) {
 /* Where an inbound lead is in the reply flow (Inbound Flow › Once they reply). Touches come from the email log;
    the call, proposal and outcome are set by hand. */
 const IB_FLOW = [['reply', 'First reply'], ['touch2', 'Follow-up'], ['touch3', 'Touch 3'], ['replied', 'They replied'], ['call', 'Call'], ['proposal', 'Proposal'], ['won', 'Partner']];
-const IB_STAGES = { call_booked: 'Call booked', no_show: 'No-show', call_held: 'Call held', proposal_sent: 'Proposal sent', won: 'Partner', not_now: 'Not now', not_fit: 'Not a fit', lost: 'Closed out' };
+const IB_STAGES = { call_booked: 'Call booked', no_show: 'No-show', call_held: 'Call held', proposal_sent: 'Proposal sent', won: 'Partner', not_now: 'Not now', not_fit: 'Not a fit', lost: 'Closed out', spam: 'Spam (remove)' };
 function ibFlow(p) {
   const msgs = [...(p.email?.recent || [])].sort((a, b) => String(a.sent_at).localeCompare(String(b.sent_at)));
   const firstIn = msgs.find(m => m.direction !== 'Sent');
@@ -4749,6 +4749,7 @@ function ibFlow(p) {
     else { text = 'Not now · add a follow-up date'; tone = 'st-warn'; }
   }
   else if (st === 'not_fit') { text = 'Not a fit'; }
+  else if (st === 'spam') { text = 'Spam'; tone = 'st-bad'; }
   else if (st === 'lost') { text = 'Closed out'; }
   else if (st === 'proposal_sent') { text = `Proposal sent ${shortDay(parseDate(p.reply_stage_at))}`; next = 'Follow up on the proposal'; due = bday(p.reply_stage_at, 3); nextId = 'won'; }
   else if (st === 'call_held') { const d = callAt || parseDate(p.reply_stage_at); text = `Call held ${shortDay(d)} · ${ago(d)}`; next = 'Recap + proposal'; due = addBizDays(d, 1); nextId = 'proposal'; }
@@ -4776,7 +4777,7 @@ function ibFlow(p) {
     else { next = 'No reply after 3 touches: quarterly nurture'; }
   }
   const left = due ? dayDiff(due, new Date()) : null;
-  return { done, skip, text, next, due, left, overdue: left !== null && left < 0, tone, nextId, stopped: ['not_fit', 'lost'].includes(st) || (st === 'not_now' && !(left !== null && left <= 0)) };
+  return { done, skip, text, next, due, left, overdue: left !== null && left < 0, tone, nextId, stopped: ['not_fit', 'lost', 'spam'].includes(st) || (st === 'not_now' && !(left !== null && left <= 0)) };
 }
 function ibProgressCell(p) {
   const f = ibFlow(p), id = esc(p.brand_id);
@@ -4867,7 +4868,12 @@ async function ibSetStage(id, stage) {
     const c = askCallDate(p, stage); if (c === undefined) { renderAll(); return; } extra.call_at = c;
   }
   try {
+    if (stage === 'spam' && !confirm(`Mark ${p.brand_name} as spam? It leaves Inbound Leads and stops counting as a lead.`)) { renderAll(); return; }
     const r = await ibPost(id, 'stage', { stage, ...extra });
+    if (stage === 'spam') {   // also count the website form submission as spam, so it drops out of the lead counts
+      const src = leadSrc(p);
+      if (src?.lead_id) await api('/api/website-review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lead_id: src.lead_id, decision: 'spam' }) }).catch(() => {});
+    }
     Object.assign(p, { reply_stage: r.reply_stage, reply_stage_at: r.reply_stage_at, nurture_at: r.nurture_at ?? '' }, r.call_at !== undefined ? { call_at: r.call_at } : {});
     renderAll(); toast(stage ? `${p.brand_name}: ${IB_STAGES[stage]}` : 'Stage cleared');
   } catch (e) { if (e.message !== 'unauthorized') toast(e.message, true); renderAll(); }
@@ -4876,7 +4882,7 @@ async function ibSetStage(id, stage) {
 function setIbSeg(k) { UI.ibSeg = k; renderInbound(); }
 function renderInbound() {
   if (!$('inbound-table')) return;
-  const leads = DATA.prospects.filter(p => p.inbound_at);
+  const leads = DATA.prospects.filter(p => p.inbound_at && p.reply_stage !== 'spam');
   const weekAgo = Date.now() - 7 * 86400000;
   const counts = { needs: 0, scanning: 0, followup: 0, nurture: 0, closed: 0 };
   leads.forEach(p => counts[ibGroup(p)]++);
@@ -6390,13 +6396,13 @@ function reFill(tpl, p) {
 }
 function renderReengage() {
   if (!$('rp-re')) return;
-  const late = (DATA?.prospects || []).filter(p => p.inbound_at && ibFlow(p).re).map(p => p.brand_name);
+  const late = (DATA?.prospects || []).filter(p => p.inbound_at && p.reply_stage !== 'spam' && ibFlow(p).re).map(p => p.brand_name);
   $('rp-re').innerHTML = `<div class="rp-re-steps">${RP_REENGAGE.map(s => `<div class="rp-step"><span class="n">${s.n}</span><h3>${esc(s.h)}</h3><div class="t">${esc(s.t)}</div><dl><dt>Send</dt><dd>${esc(s.send)}</dd><dt>Goal</dt><dd>${esc(s.goal)}</dd></dl>${s.body ? `<div style="margin-top:10px"><button class="btn-link" onclick="copyReTpl('${s.k}')">Copy template</button></div>` : ''}</div>`).join('')}</div>
     <div class="rp-re-who">${late.length ? `In this lane now: <b>${late.map(esc).join(', ')}</b>. ` : ''}A reply at any step moves them into the steps above, starting at step 3.</div>`;
 }
 function renderNoSite() {
   if (!$('rp-ns')) return;
-  const who = (DATA?.prospects || []).filter(p => p.inbound_at && p.inbound_step === 'needs_website' && !dncHit(p)).map(p => p.brand_name);
+  const who = (DATA?.prospects || []).filter(p => p.inbound_at && p.reply_stage !== 'spam' && p.inbound_step === 'needs_website' && !dncHit(p)).map(p => p.brand_name);
   $('rp-ns').innerHTML = `<div class="rp-re-steps">${RP_NOSITE.map(s => `<div class="rp-step"><span class="n">${s.n}</span><h3>${esc(s.h)}</h3><div class="t">${esc(s.t)}</div><dl><dt>Send</dt><dd>${esc(s.send)}</dd><dt>Goal</dt><dd>${esc(s.goal)}</dd></dl>${s.body ? `<div style="margin-top:10px"><button class="btn-link" onclick="copyReTpl('${s.k}')">Copy template</button></div>` : ''}</div>`).join('')}</div>
     <div class="rp-re-who">${who.length ? `In this lane now: <b>${who.map(esc).join(', ')}</b>.` : 'No leads in this lane right now.'}</div>`;
 }
@@ -6711,7 +6717,7 @@ async function dncToggle(id) {
 /* ───────────── Today: every lead's next step that's due, in one list ───────────── */
 function todayItems() {
   const items = [], today = new Date();
-  (DATA?.prospects || []).filter(p => p.inbound_at && !dncHit(p)).forEach(p => {
+  (DATA?.prospects || []).filter(p => p.inbound_at && p.reply_stage !== 'spam' && !dncHit(p)).forEach(p => {
     if (['needs_website', 'failed'].includes(p.inbound_step)) items.push({ p, kind: 'Inbound', what: p.inbound_step === 'needs_website' && !(p.email?.sent) ? 'First reply (we know nothing yet)' : IB_LABEL[p.inbound_step], why: p.inbound_note || '', due: null, left: 0, tpl: p.inbound_step === 'needs_website' && !(p.email?.sent) ? 'ns1' : '' });
     const f = ibFlow(p);
     if (!f.next || f.stopped) return;
