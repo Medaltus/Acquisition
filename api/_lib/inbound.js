@@ -13,6 +13,9 @@ const FREE_MAIL = new Set([
 ]);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 
+/** A free personal email (gmail, yahoo, outlook…), not a company address. */
+export const isFreeMail = email => FREE_MAIL.has(String(email || '').split('@')[1]?.toLowerCase() || '');
+
 /**
  * Webflow sends { triggerType, payload: { name, data: { "<field name>": value }, id, pageUrl, ... } }.
  * Field names on the Medaltus forms don't match their contents ("Full Name 2" holds the email),

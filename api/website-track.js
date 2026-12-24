@@ -10,6 +10,7 @@
  * It never touches the form itself; Webflow still sends every submission to HubSpot and email.
  */
 import crypto from 'node:crypto';
+import { isFreeMail } from './_lib/inbound.js';
 import {
   FILES, CONSENT_FIRST, readFile, readHeaders, appendFile, ensureColumns, loadSettings, sourceGroup, visitSource,
 } from './_lib/website.js';
@@ -92,7 +93,11 @@ export function scoreLead(lead, s, recentLeads) {
   const domain = (lead.email.split('@')[1] || '').toLowerCase();
   if (domain && s.throwaway.includes(domain)) hit(s.weight_throwaway_email, `Throwaway email (${domain})`);
   if (lead.country && s.allowed.length && !s.allowed.includes(lead.country)) hit(s.weight_outside_market, `Outside market (${lead.country})`);
-  const status = score >= s.spam_threshold ? 'Spam' : score >= s.review_threshold ? 'Review' : 'Lead';
+  let status = score >= s.spam_threshold ? 'Spam' : score >= s.review_threshold ? 'Review' : 'Lead';
+  // Outside our market, a personal email and no company website: hold it for a person to check before it counts as a lead
+  const outside = lead.country && s.allowed.length && !s.allowed.includes(lead.country);
+  const hasSite = /[a-z0-9-]+\.[a-z]{2,}/i.test(String(lead.company || '')) || !isFreeMail(lead.email);
+  if (status === 'Lead' && outside && isFreeMail(lead.email) && !hasSite) { status = 'Review'; reasons.push('Outside market with a personal email and no website'); }
   return { score, reasons, status };
 }
 

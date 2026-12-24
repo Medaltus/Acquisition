@@ -4603,7 +4603,7 @@ async function exportAuditPdf() {
 
 /* ───────────── Inbound leads ───────────── */
 const IB_SCAN = ['enrich', 'products', 'amazon', 'contacts', 'audit_amazon', 'audit_web', 'audit_findings'];
-const IB_NEEDS_YOU = ['review', 'needs_website', 'not_a_fit', 'failed'];
+const IB_NEEDS_YOU = ['held', 'review', 'needs_website', 'not_a_fit', 'failed'];
 const IB_LABEL = {
   enrich: 'Finding their site', products: 'Reading their products', amazon: 'Checking Amazon', grade: 'Grading', contacts: 'Finding contacts',
   audit_amazon: 'Audit: Amazon listings', audit_web: 'Audit: web research', audit_findings: 'Audit: writing findings',
@@ -4626,6 +4626,7 @@ function ibAnswers(p) { try { return JSON.parse(p.inbound_answers || '{}'); } ca
 function ibGroup(p) {
   // Passed or won leads leave the open list. "Not now" waits in its own bucket until its follow-up date comes due.
   if (['not_fit', 'lost', 'won'].includes(p.reply_stage)) return 'closed';
+  if (p.inbound_step === 'held') return 'held';
   if (p.reply_stage === 'not_now') { const fu = parseDate(p.nurture_at); return fu && dayDiff(fu, new Date()) <= 0 ? 'needs' : 'nurture'; }
   return p.inbound_step === 'sent' ? 'followup' : IB_SCAN.includes(p.inbound_step) ? 'scanning' : 'needs';
 }
@@ -4653,6 +4654,7 @@ function ibStepCell(p) {
       <div class="ib-steps">${IB_SCAN.map((_, j) => `<i class="${j < i ? 'done' : j === i ? 'now' : ''}"></i>`).join('')}</div>
       ${p.inbound_note ? `<div class="ib-msg">${esc(p.inbound_note)}</div>` : ''}`;
   }
+  if (step === 'held') return `<span class="pill st-warn">Check it isn’t spam</span>${p.inbound_note ? `<div class="ib-msg">${esc(p.inbound_note)}</div>` : ''}`;
   if (step === 'sent') {
     const n = dayDiff(new Date(), parseDate(p.audit_sent_at) || new Date());
     const nxt = IB_TOUCHES.find(([d]) => d > n);
@@ -4667,6 +4669,7 @@ function ibActions(p) {
   const btn = (label, fn, primary = false) => `<button class="btn ${primary ? 'btn-primary' : 'btn-ghost'} btn-sm" onclick="${fn}">${label}</button>`;
   const ans = btn('Their answers', `openAnswers('${id}')`);
   const cs = btn(p.followup_case ? 'Case study ✓' : 'Case study', `openCase('${id}')`);
+  if (step === 'held') return btn('Not spam · scan it', `ibApprove('${id}')`, true) + btn('Spam', `ibSetStage('${id}','spam')`);
   if (step === 'review') return btn('Open audit', `buildAudit('${id}')`, true) + ans + btn('Mark sent', `ibMarkSent('${id}')`) + cs;
   if (step === 'needs_website') return btn('Add website', `ibSetWebsite('${id}')`, true) + ans;
   if (step === 'failed') return btn('Retry scan', `ibRescan('${id}', '${['New', 'Needs URL', 'URL Not Found', 'Site Unreachable'].includes(p.discovery_status) ? 'enrich' : 'audit_amazon'}')`, true) + ans;
@@ -4884,9 +4887,9 @@ function renderInbound() {
   if (!$('inbound-table')) return;
   const leads = DATA.prospects.filter(p => p.inbound_at && p.reply_stage !== 'spam');
   const weekAgo = Date.now() - 7 * 86400000;
-  const counts = { needs: 0, scanning: 0, followup: 0, nurture: 0, closed: 0 };
+  const counts = { held: 0, needs: 0, scanning: 0, followup: 0, nurture: 0, closed: 0 };
   leads.forEach(p => counts[ibGroup(p)]++);
-  const open = leads.filter(p => !['nurture', 'closed'].includes(ibGroup(p)));
+  const open = leads.filter(p => !['nurture', 'closed', 'held'].includes(ibGroup(p)));
   const overdue = open.filter(p => ibFlow(p).overdue).length;
   $('inbound-kpis').innerHTML = `
     <div class="kpi-card"><div class="kpi-label">New this week</div><div class="kpi-value">${leads.filter(p => parseDate(p.inbound_at) > weekAgo).length}</div><div class="kpi-sub">${leads.length} inbound leads in total</div></div>
@@ -4897,9 +4900,10 @@ function renderInbound() {
   const seg = UI.ibSeg || '';
   const segs = [['', `Open · ${open.length}`], ['needs', `Needs you · ${counts.needs}`], ['scanning', `Scanning · ${counts.scanning}`], ['followup', `Follow-up · ${counts.followup}`],
     ['nurture', `Not now · ${counts.nurture}`], ['closed', `Closed · ${counts.closed}`]];
+  if (counts.held) segs.splice(1, 0, ['held', `Check first · ${counts.held}`]);
   $('ib-seg').innerHTML = segs.map(([k, l]) => `<button class="${seg === k ? 'active' : ''}" onclick="setIbSeg('${k}')">${l}</button>`).join('');
 
-  const order = { needs: 0, scanning: 1, followup: 2, nurture: 3, closed: 4 };
+  const order = { held: -1, needs: 0, scanning: 1, followup: 2, nurture: 3, closed: 4 };
   const rows = (seg ? leads.filter(p => ibGroup(p) === seg) : open)
     .sort((a, b) => order[ibGroup(a)] - order[ibGroup(b)] || (parseDate(b.inbound_at) - parseDate(a.inbound_at)));
   if (!rows.length) {
@@ -4974,6 +4978,17 @@ async function ibSetWebsite(id) {
     const r = await ibPost(id, 'website', { website_url: url.trim() });
     Object.assign(p, { website_url: r.website_url, inbound_step: 'enrich', inbound_note: '' });
     renderAll(); toast('Saved. The scan is starting again.');
+  } catch (e) { if (e.message !== 'unauthorized') toast(e.message, true); }
+}
+/* A held submission (personal email, no website, outside US/CA): approve it to start the scan */
+async function ibApprove(id) {
+  const p = DATA.prospects.find(x => x.brand_id === id); if (!p) return;
+  try {
+    await ibPost(id, 'rescan', { from: 'enrich' });
+    const src = leadSrc(p);
+    if (src?.lead_id) await api('/api/website-review', { method: 'POST', body: JSON.stringify({ lead_id: src.lead_id, decision: 'not_spam' }) }).catch(() => {});
+    Object.assign(p, { inbound_step: 'enrich', inbound_note: '' });
+    renderAll(); toast(`${p.brand_name}: scan started`);
   } catch (e) { if (e.message !== 'unauthorized') toast(e.message, true); }
 }
 async function ibRescan(id, from) {

@@ -7,6 +7,9 @@
  */
 import { isDashboardAuthorized } from './_lib/util.js';
 import { FILES, readFile, updateRows } from './_lib/website.js';
+import { TABS } from './_lib/schema.js';
+import { readTab, updateRows as updateTabRows } from './_lib/sheets.js';
+import { kickPipeline } from './_lib/inbound.js';
 
 export default async function handler(req, res) {
   if (!isDashboardAuthorized(req)) return res.status(401).json({ error: 'Wrong or missing dashboard password' });
@@ -22,6 +25,18 @@ export default async function handler(req, res) {
     if (!found.length) return res.status(404).json({ error: 'Lead not found' });
     const reviewed_at = decision ? new Date().toISOString() : '';
     await updateRows(FILES.LEADS, headers, found.map(r => ({ row: r._row, data: { review: decision, reviewed_at } })));
+    // A brand held on Inbound Leads for the same email follows the decision: not spam starts its scan, spam closes it
+    if (decision) {
+      const emails = new Set(found.map(r => String(r.email || '').toLowerCase()).filter(Boolean));
+      const brands = await readTab(TABS.BRANDS);
+      const held = brands.rows.filter(b => b.inbound_step === 'held' && emails.has(String(b.contact_email || '').toLowerCase()));
+      if (held.length) {
+        await updateTabRows(TABS.BRANDS, brands.headers, held.map(b => ({ row: b._row, data: decision === 'spam'
+          ? { reply_stage: 'spam', reply_stage_at: reviewed_at }
+          : { inbound_step: 'enrich', inbound_updated: reviewed_at, inbound_attempts: '0', inbound_note: '' } })));
+        if (decision === 'not_spam') for (const b of held) await kickPipeline(req, b.brand_id);
+      }
+    }
     return res.status(200).json({ ok: true, updated: found.map(r => String(r.lead_id)), review: decision, reviewed_at });
   } catch (e) {
     return res.status(500).json({ error: e.message });

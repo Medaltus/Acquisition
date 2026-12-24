@@ -20,7 +20,8 @@
 import { TABS, STATUS, INBOUND_STEPS } from './_lib/schema.js';
 import { readTab, appendRows, updateRows, logRun } from './_lib/sheets.js';
 import { nowIso, normalizeDomain, normalizeName, slugify, appendUnique } from './_lib/util.js';
-import { parseSubmission, guessWebsite, nameFromDomain, kickPipeline } from './_lib/inbound.js';
+import { parseSubmission, guessWebsite, nameFromDomain, kickPipeline, isFreeMail } from './_lib/inbound.js';
+import { FILES, readFile } from './_lib/website.js';
 
 const RECENT_AUDIT_DAYS = 30;
 
@@ -110,11 +111,23 @@ export default async function handler(req, res) {
       await updateRows(TABS.BRANDS, brands.headers, [{ row: brand._row, data }]);
       logRow.brand_id = brand.brand_id;
     } else {
+      // A personal email and no website: hold it on Inbound Leads ("Check first") unless the page tracker shows a US/CA visitor.
+      // The tracker's record can land a moment after this webhook, so look a few times.
+      let hold = false, country = '';
+      if (!isTest && !website && isFreeMail(sub.email)) {
+        for (let tries = 0; tries < 3 && !country; tries++) {
+          if (tries) await new Promise(r => setTimeout(r, 2500));
+          const leads = await readFile(FILES.LEADS).catch(() => ({ rows: [] }));
+          const mine = leads.rows.filter(r => String(r.email || '').toLowerCase() === sub.email.toLowerCase() && Date.now() - Date.parse(r.submitted_at) < 30 * 60000);
+          country = String(mine[mine.length - 1]?.country || '').toUpperCase();
+        }
+        hold = !['US', 'CA'].includes(country);
+      }
       const ids = new Set(brands.rows.map(b => b.brand_id));
       const baseId = isTest ? `test-${slugify(brandName)}` : slugify(brandName);
       let id = baseId, i = 2;
       while (ids.has(id)) id = `${baseId}-${i++}`;
-      step = 'enrich';
+      step = hold ? 'held' : 'enrich';
       brand = {
         brand_id: id, brand_name: brandName, website_url: website, lead_source: isTest ? 'inbound-test' : 'inbound',
         first_seen: stamp, sources: 'Website form', source_count: 1,
@@ -123,6 +136,7 @@ export default async function handler(req, res) {
         contact_name: sub.name, contact_email: sub.email, form_message: formMessage,
         outreach_status: 'Researching', outreach_updated: stamp,
         inbound_at: stamp, inbound_step: step, inbound_updated: stamp, inbound_attempts: '0',
+        ...(hold ? { inbound_note: `Personal email, no website${country ? `, visitor from ${country}` : ', visitor country unknown'}: check it isn't spam before scanning` } : {}),
       };
       await appendRows(TABS.BRANDS, brands.headers, [brand]);
       logRow.brand_id = id;
@@ -138,9 +152,9 @@ export default async function handler(req, res) {
       }]);
     }
 
-    const outcome = step === 'review' ? 'Matched a prospect with a recent audit' : brand._row ? 'Matched an existing prospect, scan started' : 'Scan started';
+    const outcome = step === 'held' ? 'Held: personal email and no website, check it isn\'t spam' : step === 'review' ? 'Matched a prospect with a recent audit' : brand._row ? 'Matched an existing prospect, scan started' : 'Scan started';
     await appendRows(TABS.INBOUND, log.headers, [{ ...logRow, outcome: isTest ? `TEST: ${outcome}` : outcome }]);
-    if (step !== 'review') await kickPipeline(req, logRow.brand_id);
+    if (!['review', 'held'].includes(step)) await kickPipeline(req, logRow.brand_id);
     await logRun({ job: 'inbound-form', processed: 1, added: brand._row ? 0 : 1, updated: brand._row ? 1 : 0, notes: `${brand.brand_name}: ${step}` });
     res.status(200).json({ ok: true, brand_id: logRow.brand_id, step, outcome, test: isTest });
   } catch (err) {
