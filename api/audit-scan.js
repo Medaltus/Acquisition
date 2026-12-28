@@ -10,7 +10,7 @@
 import { TABS, AUDIT_STAGES } from './_lib/schema.js';
 import { readTab, appendRows, updateRows } from './_lib/sheets.js';
 import { isAuthorized, isDashboardAuthorized, nowIso, cleanGtin, parseSellerIds } from './_lib/util.js';
-import { lookupCodes, searchBrand, filterBrandHits, getOfferDetails, getCatalogDetails, getSellerNames } from './_lib/spapi.js';
+import { lookupCodes, searchBrand, filterBrandHits, getOfferDetails, getCatalogDetails, getSellerNames, searchNames } from './_lib/spapi.js';
 import { askClaude, parseJson } from './_lib/claude.js';
 import { helium10Ready } from './_lib/helium10.js';
 import { scanVisibility, snapshotRows, PAGE1_RANK } from './_lib/cerebro.js';
@@ -309,13 +309,14 @@ Respond with ONLY JSON, no prose.`;
 
 async function researchChannels(ctx) {
   const b = ctx.brand;
+  const names = searchNames(b);
   const prompt = `Brand: ${b.brand_name}
-Website: ${b.website_url}
+${names.length > 1 ? `Also search under: ${names.filter(n => n !== b.brand_name).join(', ')} (a name taken from a web address can run words together, so the brand may be listed under any of these)\n` : ''}Website: ${b.website_url}
 Instagram: ${b.instagram_handle || 'unknown'}   TikTok: ${b.tiktok_handle || 'unknown'}
 Example products: ${ctx.productNames.slice(0, 6).join('; ')}
 ${answersOf(b).channels ? `The brand says it sells on: ${answersOf(b).channels}. Check each one; don't assume it's accurate or current.\n` : ''}
 Find, for this brand in the United States:
-1. Walmart.com: are its products listed? Is the seller the brand itself or a third party? Note anything off (wrong price, wrong image).
+1. Walmart.com: are its products listed? Search walmart.com under each name above (e.g. https://www.walmart.com/search?q=NAME) before deciding. Is the seller the brand itself or a third party? Note anything off (wrong price, wrong image).
 2. Target.com: are its products listed? Target+ is Target's marketplace, and Target+ items are sold on Target.com itself (marked as sold by a Target Plus partner), so there is one place to check. Say who sells it: Target itself, the brand as a Target Plus partner, or another Target Plus partner. In the detail, just say "Target.com" (e.g. "We found no {brand} listing on Target.com."); never mention Target Plus as a separate place.
 3. TikTok Shop: does the brand have its own TikTok Shop? Do creators post about its products?
 4. Current follower counts for its TikTok and Instagram accounts.

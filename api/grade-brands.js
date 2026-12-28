@@ -15,6 +15,7 @@
  */
 import { TABS, STATUS } from './_lib/schema.js';
 import { readTab, updateRows, logRun } from './_lib/sheets.js';
+import { searchNames } from './_lib/spapi.js';
 import { askClaude, parseJson } from './_lib/claude.js';
 import { CONVERSION_RATE } from './_lib/grade.js';
 import { isAuthorized, fetchText, htmlToText, nowIso, mapLimit, normalizeName, normalizeDomain } from './_lib/util.js';
@@ -97,7 +98,7 @@ walmart / target / tiktok_shop = whether the brand's own products are sold on wa
 hq_country = the country the company is based in, "" if not found.
 us_trademark = the brand name's status at the US Patent and Trademark Office (USPTO): "registered", "pending" (filed, not yet registered), "none found" (you searched and found no US filing for this brand), or "unknown". Only count a filing for this brand's own name in its own category, not a similar name owned by someone else.
 us_trademark_detail = serial or registration number, owner and filing date when found; for "none found", a lookalike mark owned by someone else if you saw one; "" otherwise.`,
-    prompt: `Brand: ${b.brand_name}\nWebsite: ${b.website_url}${b.category ? `\nCategory: ${b.category}` : ''}`,
+    prompt: `Brand: ${b.brand_name}\n${searchNames(b).length > 1 ? `Also search under: ${searchNames(b).filter(n => n !== b.brand_name).join(', ')}\n` : ''}Website: ${b.website_url}${b.category ? `\nCategory: ${b.category}` : ''}`,
   });
   return parseJson(reply) || {};
 }

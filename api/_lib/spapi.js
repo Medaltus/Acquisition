@@ -116,6 +116,9 @@ export async function lookupCodes(codes) {
 const GENERIC = new Set(['organic', 'organics', 'beauty', 'skincare', 'skin', 'care', 'cosmetics', 'cosmetic', 'labs', 'lab',
   'co', 'company', 'inc', 'llc', 'naturals', 'natural', 'botanicals', 'botanics', 'official', 'usa', 'us', 'the', 'brand',
   'brands', 'hair', 'haircare', 'wellness', 'fragrance', 'fragrances', 'perfume', 'perfumes', 'parfum', 'apothecary', 'studio', 'studios', 'by', 'and', 'nyc', 'la', 'london', 'paris']);
+/** Words a web address often tacks on after the brand ("qualitystarchoice", "glowshop"). Only used to split run-together names. */
+const DOMAIN_TAILS = ['choice', 'shop', 'store', 'official', 'online', 'direct', 'brand', 'brands', 'usa', 'naturals', 'nutrition', 'vitamins', 'supplements', 'wellness'];
+
 export function brandNameVariants(name) {
   const full = String(name || '').trim();
   const parts = full.split(/\s+/).filter(Boolean);
@@ -127,7 +130,7 @@ export function brandNameVariants(name) {
   // space ("Eyederm Cosmetics"), so also try the name split before a generic last word, and the first part alone.
   if (parts.length === 1) {
     const low = full.toLowerCase();
-    const tail = [...GENERIC].filter(g => g.length >= 4 && low.endsWith(g) && low.length - g.length >= 4).sort((a, b) => b.length - a.length)[0];
+    const tail = [...new Set([...GENERIC, ...DOMAIN_TAILS])].filter(g => g.length >= 4 && low.endsWith(g) && low.length - g.length >= 4).sort((a, b) => b.length - a.length)[0];
     if (tail) {
       const head = full.slice(0, full.length - tail.length);
       out.push(`${head} ${full.slice(-tail.length)}`.replace(/\b\w/g, c => c.toUpperCase()));
@@ -135,6 +138,13 @@ export function brandNameVariants(name) {
     }
   }
   return [...new Set(out)];
+}
+
+/** Every name to search a brand under on other sites: its Amazon brand name, its own name, and the split variants. */
+export function searchNames(b) {
+  const seen = new Set();
+  return [b.amazon_brand_name, ...brandNameVariants(b.brand_name)].map(n => String(n || '').trim())
+    .filter(n => n && !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase()));
 }
 export async function searchBrand(brandName) {
   const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');

@@ -35,7 +35,7 @@ const PARTNER_EDITABLE = HEADERS[TABS.PARTNERS];
 const clean = (data, allowed) =>
   Object.fromEntries(Object.entries(data || {}).filter(([k]) => allowed.includes(k)).map(([k, v]) => [k, String(v ?? '').trim()]));
 const today = () => new Date().toISOString().slice(0, 10);
-const RESCAN_FROM = ['enrich', 'products', 'amazon', 'audit_amazon'];
+const RESCAN_FROM = ['enrich', 'products', 'amazon', 'audit_amazon', 'audit_web'];
 /** Seller IDs inside anything pasted: a bare ID or a storefront link (...?seller=A2S14XZ2NR1V9Q). */
 const sellerIdsIn = text => [...new Set((String(text || '').toUpperCase().match(/\bA[0-9A-Z]{11,14}\b/g) || []).filter(id => /\d/.test(id)))];
 
