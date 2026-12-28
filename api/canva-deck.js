@@ -16,8 +16,10 @@ const num = v => Number(String(v ?? '').replace(/[^0-9.]/g, '')) || 0;
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 function callDate(b) {
-  const d = b.call_at ? new Date(b.call_at) : new Date();
-  return (Number.isNaN(d.getTime()) ? new Date() : d)
+  // The booked call date when it's today or later; otherwise (no date, or an old one) today
+  const booked = b.call_at ? new Date(b.call_at) : null;
+  const d = booked && !Number.isNaN(booked.getTime()) && booked.getTime() > Date.now() - 86400000 ? booked : new Date();
+  return d
     .toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric' });
 }
 
