@@ -21,12 +21,31 @@ function callDate(b) {
     .toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric' });
 }
 
+/** Slide 8 Amazon question, from the Amazon check. Listed with nobody selling uses Jaclyn's QualityStar wording. */
+function amazonQuestion(b, name, asins) {
+  const st = String(b.amazon_status || ''), sellers = num(b.amazon_max_sellers);
+  if (!asins || st === 'Not on Amazon') return 'Have you looked at selling on Amazon before?';
+  if (st === 'Listed, no active offers') return 'Your Amazon listings are live but not selling. Have you paused this channel or is inventory restocking?';
+  if (st === 'Resellers only' || (st === 'On Amazon: multiple sellers' && sellers > 1))
+    return `We see ${plural(sellers || 2, 'seller')} on your Amazon listings. Are those authorized partners?`;
+  return `We found ${plural(asins, 'Amazon listing')} for ${name}. Who manages them today?`;
+}
+
+/** Monthly order volume only when the brand told us (their answers), e.g. "1,000+". */
+function monthlyOrders(b) {
+  let a = {};
+  try { a = JSON.parse(b.inbound_answers || '{}'); } catch { /* none */ }
+  const m = String([a.orders, a.notes, b.form_message].filter(Boolean).join(' ')).match(/(\d[\d,]*\+?)\s*(?:\+\s*)?(?:orders?)\s*(?:a|per|each|\/)\s*month/i);
+  return m ? m[1].replace(/(\d)\s*$/, '$1') : '';
+}
+
 /** Deck text for one brand. Field names match the columns in canva-template-fields.csv. */
 export function deckValues(b) {
   const name = String(b.brand_name || '').trim();
   const site = String(b.website_url || '').replace(/^https?:\/\/(www\.)?/i, '').replace(/\/.*$/, '');
   const asins = num(b.amazon_asin_count), prods = num(b.product_count);
   const platform = String(b.platform || '').trim();
+  const orders = monthlyOrders(b);
   return {
     brand: `PREPARED FOR ${name.toUpperCase()}`,
     headline_1: `Growing ${name}`,
@@ -39,12 +58,11 @@ export function deckValues(b) {
     q3: 'Where do your orders come from today?',
     q4: 'Who handles fulfillment today?',
     q5: `What would a great 2027 look like for ${name}?`,
-    ask_amazon: asins
-      ? `We found ${plural(asins, 'Amazon listing')} for ${name}. Who manages them today?`
-      : 'Have you looked at selling on Amazon before?',
+    ask_amazon: amazonQuestion(b, name, asins),
     ask_site: prods ? `Which of your ${prods} products would you lead with online?` : 'Which products would you lead with online?',
-    ask_pricing: 'How should pricing line up as you add channels?',
-    ask_delivery: 'Who packs and ships your orders today?',
+    // Jaclyn's wording from the QualityStar deck (Dec 2026)
+    ask_pricing: 'How are you managing MSRP as you add channels and or distributors?',
+    ask_delivery: orders ? `How are you fulfilling your ${orders} monthly orders today?` : 'How are you fulfilling your orders today?',
     growth_title: `Where ${name} could grow next.`,
     main_channel: 'Your website',
     main_site: [site, platform].filter(Boolean).join(' · '),

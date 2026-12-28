@@ -23,7 +23,7 @@ export const SCOPES = [
 export const DECK_FOLDER_ID = 'FAHducMhsLE';
 /** Brand Template the decks are filled from (found by name), and the tagged design used until it is published. */
 export const TEMPLATE_NAME = /discovery call autofill/i;
-export const TEMPLATE_DESIGN_ID = 'DAHfBlSN2RA';
+export const TEMPLATE_DESIGN_ID = 'DAHfBnP4fNw';
 
 export function clientCreds() {
   const id = (process.env.CANVA_CLIENT_ID || '').trim(), secret = (process.env.CANVA_CLIENT_SECRET || '').trim();
