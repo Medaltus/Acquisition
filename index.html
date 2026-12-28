@@ -133,6 +133,9 @@ table.data-table tbody td{padding:11px 12px;font-size:12px;color:var(--navy);ver
 .btn{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid transparent;transition:all .13s;}
 .btn-primary{background:var(--green);color:var(--navy);border-color:var(--green);}
 .btn-primary:hover{filter:brightness(.95);}
+.btn-navy{background:var(--navy);color:#fff;border-color:var(--navy);}
+.btn-navy:hover{filter:brightness(1.25);}
+.btn-navy:disabled{opacity:.7;cursor:default;}
 .btn-ghost{background:var(--white);color:var(--navy);border-color:var(--border);}
 .btn-ghost:hover{background:var(--bg2);}
 .btn-sm{padding:4px 11px;font-size:11px;border-radius:var(--radius-sm);}
@@ -6701,9 +6704,9 @@ function renderBrand() {
    Builds the brand's call deck from the tagged Canva template (api/canva-deck.js) and links to it after. */
 function deckBtn(p) {
   const id = esc(p.brand_id);
-  if (UI.deckBusy === p.brand_id) return '<button class="btn btn-ghost btn-sm" disabled>Building deck…</button>';
-  if (p.deck_url) return `<a class="btn btn-ghost btn-sm" href="${esc(p.deck_url)}" target="_blank" rel="noopener" title="Built ${esc(fmtDate(p.deck_at))}">Open call deck</a><button class="btn-link small" onclick="buildDeck('${id}', true)">Rebuild</button>`;
-  return `<button class="btn btn-ghost btn-sm" onclick="buildDeck('${id}')">Build call deck</button>`;
+  if (UI.deckBusy === p.brand_id) return '<button class="btn btn-navy btn-sm" disabled>Building deck…</button>';
+  if (p.deck_url) return `<a class="btn btn-navy btn-sm" href="${esc(p.deck_url)}" target="_blank" rel="noopener" title="Built ${esc(fmtDate(p.deck_at))}">Open call deck</a><button class="btn-link small" onclick="buildDeck('${id}', true)">Rebuild</button>`;
+  return `<button class="btn btn-navy btn-sm" onclick="buildDeck('${id}')">Build call deck</button>`;
 }
 async function buildDeck(id, rebuild) {
   const p = DATA.prospects.find(x => x.brand_id === id); if (!p || UI.deckBusy) return;
