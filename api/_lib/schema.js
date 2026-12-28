@@ -78,6 +78,8 @@ export const HEADERS = {
     'reply_stage', 'reply_stage_at', 'call_at', 'nurture_at',
     // Starred on Future Prospects: a brand someone wants to reach out to ('yes' or blank)
     'starred',
+    // Discovery-call deck built in Canva from the dashboard (canva-deck.js)
+    'deck_url', 'deck_at',
     'audit_sent_at', 'audit_due', 'followup_case',
     // Prospect grade inputs (grade-brands.js). The grade itself is worked out in _lib/grade.js.
     'biz_street', 'biz_city', 'biz_state', 'biz_postal', 'biz_country', 'address_source',

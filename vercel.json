@@ -80,6 +80,9 @@
     },
     "api/website-seo-weekly.js": {
       "maxDuration": 300
+    },
+    "api/canva-deck.js": {
+      "maxDuration": 90
     }
   },
   "crons": [

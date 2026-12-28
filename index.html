@@ -6690,11 +6690,32 @@ function renderBrand() {
   const back = { inbound: 'Inbound leads', prospects: 'Future prospects', oleads: 'Outbound leads', today: 'Today' }[BP.from] || 'Back';
   box.innerHTML = `<div class="bp-crumb"><button onclick="bpBack()">← ${back}</button><span>/</span><b>${esc(p.brand_name)}</b></div>
     <div class="bp-hd">${brandMark(p.brand_name, p.logo_url)}<div style="min-width:0"><h1>${esc(p.brand_name)}${noteIcon(p)}</h1><div class="bp-sub">${sub}</div></div>
-      <div class="bp-acts">${gradeChip(p)}<button class="btn btn-ghost btn-sm" onclick="dncToggle('${id}')">${dnc ? 'Allow contact again' : 'Do not contact'}</button>${p.scan_completed_at || p.inbound_step === 'review' || p.inbound_step === 'sent' ? `<button class="btn btn-primary btn-sm" onclick="buildAudit('${id}')">Open audit</button>` : ''}</div></div>
+      <div class="bp-acts">${gradeChip(p)}${deckBtn(p)}<button class="btn btn-ghost btn-sm" onclick="dncToggle('${id}')">${dnc ? 'Allow contact again' : 'Do not contact'}</button>${p.scan_completed_at || p.inbound_step === 'review' || p.inbound_step === 'sent' ? `<button class="btn btn-primary btn-sm" onclick="buildAudit('${id}')">Open audit</button>` : ''}</div></div>
     ${dnc ? `<div class="bp-dnc"><b>Do not contact.</b> ${esc(dnc.reason || '')}${dnc.added_at ? ` · added ${esc(fmtDate(dnc.added_at))}` : ''}. No emails go to this brand.</div>` : ''}
     ${p.inbound_at ? bpProgress(p) : ''}
     <div class="bp-tabs">${tabs}</div>${body}`;
   if (BP.tab === 'pr') loadProducts(p.brand_id);
+}
+
+/* ───────────── Discovery-call deck (Canva) ─────────────
+   Builds the brand's call deck from the tagged Canva template (api/canva-deck.js) and links to it after. */
+function deckBtn(p) {
+  const id = esc(p.brand_id);
+  if (UI.deckBusy === p.brand_id) return '<button class="btn btn-ghost btn-sm" disabled>Building deck…</button>';
+  if (p.deck_url) return `<a class="btn btn-ghost btn-sm" href="${esc(p.deck_url)}" target="_blank" rel="noopener" title="Built ${esc(fmtDate(p.deck_at))}">Open call deck</a><button class="btn-link small" onclick="buildDeck('${id}', true)">Rebuild</button>`;
+  return `<button class="btn btn-ghost btn-sm" onclick="buildDeck('${id}')">Build call deck</button>`;
+}
+async function buildDeck(id, rebuild) {
+  const p = DATA.prospects.find(x => x.brand_id === id); if (!p || UI.deckBusy) return;
+  if (rebuild && !confirm(`Build a new call deck for ${p.brand_name}? The old one stays in Canva; the button will open the new one.`)) return;
+  UI.deckBusy = id; renderBrand();
+  try {
+    const r = await api('/api/canva-deck', { method: 'POST', body: JSON.stringify({ brand_id: id }) });
+    p.deck_url = r.deck_url; p.deck_at = r.deck_at;
+    toast(r.unfilled?.length ? `Deck built. Not filled: ${r.unfilled.join(', ')}` : 'Deck built in your Discovery Calls folder');
+    window.open(r.deck_url, '_blank', 'noopener');
+  } catch (e) { toast(`Deck not built: ${e.message}`); }
+  UI.deckBusy = ''; renderBrand();
 }
 
 /* ───────────── Do not contact ─────────────
