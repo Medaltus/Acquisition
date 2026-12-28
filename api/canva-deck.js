@@ -48,7 +48,8 @@ export function deckValues(b) {
   const orders = monthlyOrders(b);
   return {
     brand: `PREPARED FOR ${name.toUpperCase()}`,
-    headline_1: `Growing ${name}`,
+    // Slide 1 fits about 19 characters per line at 120pt; longer names drop "Growing" so the lines don't overlap
+    headline_1: name.length <= 11 ? `Growing ${name}` : name,
     headline_2: 'on every channel.',
     call_date: callDate(b),
     agenda_line: `Where you want to take ${name}`,
@@ -65,13 +66,13 @@ export function deckValues(b) {
     ask_delivery: orders ? `How are you fulfilling your ${orders} monthly orders today?` : 'How are you fulfilling your orders today?',
     growth_title: `Where ${name} could grow next.`,
     main_channel: 'Your website',
-    main_site: [site, platform].filter(Boolean).join(' · '),
+    main_site: `${site} · ${platform}`.length <= 24 && platform ? `${site} · ${platform}` : site,
     ch1: 'Amazon',
     ch1_why: asins ? 'Listings exist; build on them' : 'Where shoppers search first',
     ch2: 'TikTok Shop',
     ch2_why: 'Your audience can buy in-app',
     ch3: 'Target+',
-    ch3_why: 'Curated, invite-only marketplace',
+    ch3_why: 'Invite-only marketplace',
     ch4: 'Walmart',
     ch4_why: 'Everyday reach at scale',
     next_line: `Where ${name} is and where it’s going.`,
