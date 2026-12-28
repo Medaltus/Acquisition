@@ -30,7 +30,7 @@ import { isDashboardAuthorized, normalizeName, nowIso, parseSellerIds, normalize
 
 const PROSPECT_EDITABLE = ['brand_name', 'referred_by', 'outreach_status', 'outreach_owner', 'next_step', 'outreach_notes',
   'contact_name', 'contact_title', 'contact_email', 'contact_linkedin', 'amazon_seller_id', 'amazon_brand_name',
-  'rev_amazon_30d', 'rev_dtc_monthly', 'starred'];
+  'rev_amazon_30d', 'rev_dtc_monthly', 'starred', 'deck_url', 'deck_at'];
 const PARTNER_EDITABLE = HEADERS[TABS.PARTNERS];
 const clean = (data, allowed) =>
   Object.fromEntries(Object.entries(data || {}).filter(([k]) => allowed.includes(k)).map(([k, v]) => [k, String(v ?? '').trim()]));
@@ -195,6 +195,7 @@ export default async function handler(req, res) {
         if (!brands.headers.includes('starred')) { await writeHeaderCells(TABS.BRANDS, brands.headers.length, ['starred']); brands.headers.push('starred'); }
       }
       if ('brand_name' in data && !data.brand_name) delete data.brand_name;
+      for (const col of ['deck_url', 'deck_at']) if (col in data && !brands.headers.includes(col)) { await writeHeaderCells(TABS.BRANDS, brands.headers.length, [col]); brands.headers.push(col); }
       if (data.referred_by && !brands.headers.includes('referred_by')) { await writeHeaderCells(TABS.BRANDS, brands.headers.length, ['referred_by']); brands.headers.push('referred_by'); }
       let recheck = false;
       if ('amazon_seller_id' in data) {
