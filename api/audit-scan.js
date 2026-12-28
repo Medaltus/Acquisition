@@ -506,10 +506,13 @@ export default async function handler(req, res) {
       }
       await setBrand({ scan_status: 'Scanning: web research' });
     } else if (stage === 'web') {
-      const existingFields = new Set(scanRows().map(r => r.field));
+      const existing = new Map(scanRows().map(r => [r.field, r]));
       result = await stageWeb(ctx, scanRows());
-      // Re-running web research on the same scan only adds fields that aren't there yet
-      await appendRows(TABS.AUDIT_DATA, dataTab.headers, result.rows.filter(r => !existingFields.has(r.field)));
+      // Re-running web research refreshes what it found before, except anything someone has verified by hand
+      const upd = result.rows.filter(r => existing.has(r.field) && !existing.get(r.field).verified)
+        .map(r => ({ row: existing.get(r.field)._row, data: r }));
+      if (upd.length) await updateRows(TABS.AUDIT_DATA, dataTab.headers, upd);
+      await appendRows(TABS.AUDIT_DATA, dataTab.headers, result.rows.filter(r => !existing.has(r.field)));
       await setBrand({ scan_status: 'Scanning: findings' });
     } else if (stage === 'projection') {
       // Re-running replaces the projection (it's always 'Needs check', so nothing verified is lost)
