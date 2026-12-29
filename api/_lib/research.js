@@ -29,7 +29,6 @@ export const LAUNCH_REVIEWS = 300;      // under this = launch level (a fair com
 export const Y1_SHARE = 0.75;           // year 1 units = 75% of a comparable product's monthly units, as the whole year
 export const Y2_FACTOR = 1.5;           // year 2 = year 1 + 50%
 export const MIN_YEAR_UNITS = 12;       // listings that sold under 1 a month aren't real competition
-const FAST = () => (process.env.RESEARCH_FAST_MODEL || 'claude-haiku-5-5').trim();
 const SMART = () => (process.env.RESEARCH_MODEL || 'claude-sonnet-5-5').trim();
 
 const FIELDS = ['amazon_standard_identification_number', 'brand', 'title', 'price', 'review_count', 'reviews_rating',
@@ -90,12 +89,14 @@ The brand sells: ${type.skus.map(s => s.title).slice(0, 15).join('; ')}
 Amazon listings (index | brand | title):
 ${rows.map((r, i) => `${i} | ${r.brand} | ${String(r.title).slice(0, 140)}`).join('\n')}
 
-Keep only listings a shopper would compare directly with the brand's products: the same exact form, a single
-product (not a multi-pack, bundle, variety set or gift set unless the brand's products are sets), not a dupe or
-"inspired by" listing, not a holiday-only item. JSON only: {"keep":[indexes]}`;
-  const r = parseJson(await askClaude({ system: 'You are an Amazon marketplace analyst. Answer with JSON only.', prompt, maxTokens: 2000, model: FAST() }));
-  const keep = new Set((r?.keep || []).map(Number));
-  return rows.filter((_, i) => keep.has(i));
+List the listings to DROP because a shopper would NOT compare them directly with the brand's products:
+a different form or product type (titles that don't name the vessel or format are fine; only drop clear mismatches),
+a multi-pack, bundle, variety set or gift set (unless the brand's products are sets), a dupe or "inspired by" listing,
+or a holiday-only item. Keep everything else. JSON only: {"drop":[indexes]}`;
+  const r = parseJson(await askClaude({ system: 'You are an Amazon marketplace analyst. Answer with JSON only.', prompt, maxTokens: 3000, model: SMART() }));
+  if (!r || !Array.isArray(r.drop)) throw new Error('The form check did not answer. Run it again.');
+  const drop = new Set(r.drop.map(Number));
+  return rows.filter((_, i) => !drop.has(i));
 }
 
 const slim = r => ({
@@ -129,12 +130,14 @@ The brand's products: ${type.skus.map(s => s.title).slice(0, 25).join('; ')}
 Amazon search phrases (index | phrase):
 ${pool.map((k, i) => `${i} | ${k.phrase}`).join('\n')}
 
-Keep phrases that truthfully describe the brand's products. Drop: other brand or product names, other forms or
-product types, scents, flavors, sizes or ingredients the brand doesn't carry, claims that need proof (clinically proven,
-organic, vegan, non-toxic unless shown in their titles), and medical or disease claims. JSON only: {"keep":[indexes]}`;
-  const r = parseJson(await askClaude({ system: 'You are an Amazon keyword analyst. Answer with JSON only.', prompt, maxTokens: 2500, model: FAST() }));
-  const keep = new Set((r?.keep || []).map(Number));
-  return pool.filter((_, i) => keep.has(i));
+List the phrases to DROP: other brand or product names, other forms or product types, scents, flavors, sizes or
+ingredients the brand clearly doesn't carry, claims that need proof (clinically proven, organic, vegan, non-toxic unless
+shown in their titles), and medical or disease claims. Keep general category, gift and occasion phrases that fit.
+JSON only: {"drop":[indexes]}`;
+  const r = parseJson(await askClaude({ system: 'You are an Amazon keyword analyst. Answer with JSON only.', prompt, maxTokens: 3000, model: SMART() }));
+  if (!r || !Array.isArray(r.drop)) throw new Error('The keyword check did not answer. Run it again.');
+  const drop = new Set(r.drop.map(Number));
+  return pool.filter((_, i) => !drop.has(i));
 }
 
 export function tierKeywords(rows) {
