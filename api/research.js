@@ -9,7 +9,7 @@
  * POST { action:'save_type', brand_id, type_id, type }      edits a type (name, form, phrase, exclude, category, lo, hi, skus)
  * POST { action:'add_type', brand_id }                      adds an empty type to fill in by hand
  * POST { action:'delete_type', brand_id, type_id }
- * POST { action:'run', brand_id, type_id, depth: 3|10 }     competitors, leaders, benchmark, keywords (2 Helium 10 calls)
+ * POST { action:'run', brand_id, type_id, depth: 3|10 }     competitors, leaders, benchmark, keywords (3 Helium 10 calls)
  * POST { action:'drop', brand_id, type_id, list:'comps'|'leaders', asin }  swaps in the next listing in line
  * POST { action:'bench', brand_id, type_id, bench }         sets the benchmark by hand (blank = back to the research value)
  * POST { action:'workbook', brand_id }                      saves the competitor workbook to the brand's files (Medaltus resources)

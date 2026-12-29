@@ -7,7 +7,7 @@
  *  1. Plan: group the brand's website products into product types, each one EXACT form (magnesium oxide,
  *     not "magnesium"; glass candle, not "candle"), with the Amazon title phrase and the price range to search.
  *     You check and edit these before anything runs.
- *  2. Per product type (one Helium 10 product search + one keyword pull):
+ *  2. Per product type (3 Helium 10 calls: product search, keyword compare of the picks, keyword scoring):
  *     - only listings in the same exact form and the brand's price range (a quick AI pass drops other forms,
  *       packs, bundles, dupes and holiday-only items)
  *     - category leaders: the top sellers over the last 12 months, one listing per brand
@@ -20,7 +20,7 @@
  *  3. Sales projections per product: year 1 units = 75% of the benchmark's MONTHLY units, as the whole year;
  *     year 2 = year 1 x 1.5. Priced at the brand's website price.
  *
- * Helium 10 calls: 2 per product type, and only when you click Run. Nothing here runs on a schedule.
+ * Helium 10 calls: 3 per product type, and only when you click Run. Nothing here runs on a schedule.
  */
 import { callTool } from './helium10.js';
 import { askClaude, parseJson } from './claude.js';
@@ -120,7 +120,10 @@ function distinct(rows, n, skip = new Set()) {
 async function relevantKeywords(type, brand, rows, otherBrands) {
   const own = brandKey(brand.brand_name);
   const brandWords = [...otherBrands].filter(b => b.length >= 4);
+  // the phrase has to name the product (e.g. "candle" for candles), which drops holidays, misspellings and gift-guide noise
+  const core = String(type.phrase || '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 4).map(w => w.replace(/(es|s)$/, ''));
   let pool = rows.filter(k => (Number(k.search_volume) || 0) >= 150)
+    .filter(k => !core.length || core.some(w => String(k.phrase || '').toLowerCase().includes(w)))
     .filter(k => { const p = String(k.phrase || '').toLowerCase(); const flat = p.replace(/[^a-z0-9]/g, ''); return !brandWords.some(b => flat.includes(b)) && !(own && flat.includes(own)); })
     .sort((a, b) => b.search_volume - a.search_volume).slice(0, 250);
   if (!pool.length) return [];
@@ -158,10 +161,7 @@ export async function researchType(brand, type, depth = 3) {
   if (type.hi) filters.price_to = Math.round(type.hi * 100);
   if (type.exclude) filters.title_exclude_keyword = type.exclude;
   if (type.category) filters.category = [type.category];
-  const [prodOut, kwOut] = await Promise.all([
-    callTool('search_products', { marketplace: 'US', limit: 300, fields: FIELDS, sort_by: '-child_year_sales', filters }),
-    callTool('get_keywords_by_keyword', { marketplace: 'US', seed_keyword: type.phrase, limit: 600 }),
-  ]);
+  const prodOut = await callTool('search_products', { marketplace: 'US', limit: 300, fields: FIELDS, sort_by: '-child_year_sales', filters });
   const own = brandKey(brand.brand_name), ownAmz = brandKey(brand.amazon_brand_name);
   const all = productsOf(prodOut);
   const raw = all.filter(r => { const k = brandKey(r.brand); return k && k !== own && k !== ownAmz && !JUNK.test(r.title || ''); });
@@ -177,8 +177,17 @@ export async function researchType(brand, type, depth = 3) {
   if (launch.length < 3) notes.push(`Only ${launch.length} launch-level listing${launch.length === 1 ? '' : 's'} found, so the benchmark is thin. Consider setting it by hand.`);
 
   const otherBrands = new Set(matched.map(r => brandKey(r.brand)).filter(Boolean));
-  const kwRows = keywordsOf(kwOut);
-  const kw = tierKeywords(await relevantKeywords(type, brand, kwRows, otherBrands));
+  // Keywords: what the chosen leaders and competitors actually rank for (Cerebro compare), then competing products for the keepers
+  const asins = [...comps, ...leaders].map(r => r.asin).slice(0, 11);
+  let kwRows = [];
+  if (asins.length >= 2) kwRows = keywordsOf(await callTool('compare_asin_keywords', { marketplace: 'US', main_asin: asins[0], competitor_asins: asins.slice(1), limit: 1000 }));
+  const kept = await relevantKeywords(type, brand, kwRows, otherBrands);
+  if (kept.length) {
+    const cp = new Map(keywordsOf(await callTool('analyze_keywords', { marketplace: 'US', keywords: kept.slice(0, 200).map(k => k.phrase) }))
+      .map(k => [String(k.phrase).toLowerCase(), Number(k.competing_products) || 0]));
+    kept.forEach(k => { k.competing_products = cp.get(String(k.phrase).toLowerCase()) ?? 0; });
+  }
+  const kw = tierKeywords(kept);
   notes.push(`Checked ${all.length} listings (${matched.length} same form) and ${kwRows.length} keywords.`);
   return {
     picks: { depth: n, leaders, comps, bench, bench_auto: bench, launch_n: launch.length, pool_n: matched.length,

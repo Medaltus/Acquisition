@@ -18,7 +18,7 @@ export const AUTH_BASE = 'https://members.helium10.com/authhub/api/scenarios/mcp
 export const TOKEN_KEY = 'helium10_oauth';
 
 /** Read-only tools the scanner may call (matched by name). */
-const READ_TOOLS = [/keywords?_by_asin/i, /reverse_asin/i, /cerebro/i, /mcp_usage/i, /^search_products$/, /^get_keywords_by_keyword$/];
+const READ_TOOLS = [/keywords?_by_asin/i, /reverse_asin/i, /cerebro/i, /mcp_usage/i, /^search_products$/, /^get_keywords_by_keyword$/, /^compare_asin_keywords$/, /^analyze_keywords$/];
 
 let session = null;
 let nextId = 1;
