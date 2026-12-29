@@ -10,6 +10,8 @@
 import crypto from 'node:crypto';
 
 export const ROOT_FOLDER_NAME = 'Medaltus Brand Files';
+/** The folder Jaclyn made in the Medaltus shared drive (Dec 29, 2026). Search by name is the fallback. */
+const ROOT_FOLDER_ID = '1fqN_xHAdrcLoHBPSGtQBs7yh3bKQb-DP';
 const FOLDER = 'application/vnd.google-apps.folder';
 const API = 'https://www.googleapis.com/drive/v3';
 const ALL = 'supportsAllDrives=true&includeItemsFromAllDrives=true';
@@ -58,6 +60,10 @@ async function list(query, fields) {
 
 /** The shared "Medaltus Brand Files" folder, or null until it's shared with the service account. */
 export async function rootFolder() {
+  try {
+    const f = await (await dcall(`${API}/files/${ROOT_FOLDER_ID}?supportsAllDrives=true&fields=id,name,driveId,trashed,capabilities(canAddChildren)`)).json();
+    if (!f.trashed && f.capabilities?.canAddChildren) return f;
+  } catch (err) { if (/has not been used|disabled/.test(err.message)) throw err; /* not shared yet: fall back to a name search */ }
   const found = await list(`name = '${q(ROOT_FOLDER_NAME)}' and mimeType = '${FOLDER}' and trashed = false`, 'id,name,driveId,capabilities(canAddChildren)');
   return found.find(f => f.capabilities?.canAddChildren) || null;
 }
