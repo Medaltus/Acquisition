@@ -160,9 +160,11 @@ export async function researchType(brand, type, depth = 3) {
     callTool('get_keywords_by_keyword', { marketplace: 'US', seed_keyword: type.phrase, limit: 600 }),
   ]);
   const own = brandKey(brand.brand_name), ownAmz = brandKey(brand.amazon_brand_name);
-  const raw = productsOf(prodOut).filter(r => { const k = brandKey(r.brand); return k && k !== own && k !== ownAmz && !JUNK.test(r.title || ''); });
+  const all = productsOf(prodOut);
+  const raw = all.filter(r => { const k = brandKey(r.brand); return k && k !== own && k !== ownAmz && !JUNK.test(r.title || ''); });
   const matched = (await sameForm(type, raw.slice(0, 150))).map(slim).sort((a, b) => b.units_mo - a.units_mo);
-  if (raw.length && !matched.length) notes.push('No listings matched this exact form. Check the search phrase and form.');
+  if (!all.length) notes.push(`Helium 10 found no listings for “${type.phrase}” in this price range${type.category ? ` in ${type.category}` : ''}. Try a shorter phrase, a wider price range or no department.${typeof prodOut === 'string' ? ` (Reply: ${prodOut.slice(0, 160)})` : ''}`);
+  else if (!matched.length) notes.push(`None of the ${raw.length} listings found matched this exact form. Check the form and phrase.`);
 
   const leaders = distinct(matched, n);
   const leaderBrands = new Set(leaders.map(r => brandKey(r.brand)));
@@ -172,7 +174,9 @@ export async function researchType(brand, type, depth = 3) {
   if (launch.length < 3) notes.push(`Only ${launch.length} launch-level listing${launch.length === 1 ? '' : 's'} found, so the benchmark is thin. Consider setting it by hand.`);
 
   const otherBrands = new Set(matched.map(r => brandKey(r.brand)).filter(Boolean));
-  const kw = tierKeywords(await relevantKeywords(type, brand, keywordsOf(kwOut), otherBrands));
+  const kwRows = keywordsOf(kwOut);
+  const kw = tierKeywords(await relevantKeywords(type, brand, kwRows, otherBrands));
+  notes.push(`Checked ${all.length} listings (${matched.length} same form) and ${kwRows.length} keywords.`);
   return {
     picks: { depth: n, leaders, comps, bench, bench_auto: bench, launch_n: launch.length, pool_n: matched.length,
       pool: matched.slice(0, 60), ran_at: new Date().toISOString(), notes },
