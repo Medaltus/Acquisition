@@ -6672,30 +6672,31 @@ async function loadBrandFiles(id, force) {
 }
 function bpFiles(p) {
   const id = esc(p.brand_id), d = (BP.files || {})[p.brand_id];
-  const head = `<h3>Files from the brand <span class="r">Saved to the Medaltus shared drive</span></h3>`;
-  if (!d || d.loading) return `<div class="bp-card" style="max-width:760px;margin-top:14px">${head}<div class="loading">Loading files…</div></div>`;
-  if (d.error) return `<div class="bp-card" style="max-width:760px;margin-top:14px">${head}<div class="small" style="color:var(--red,#B4472A)">${esc(d.error)}</div></div>`;
-  if (!d.ready) return `<div class="bp-card" style="max-width:760px;margin-top:14px">${head}<div class="empty" style="text-align:left"><strong>One-time setup</strong>
+  const wrap = (inner) => `<div class="bp-card" style="max-width:760px;margin-top:14px">${inner}</div>`;
+  if (!d || d.loading) return wrap(`<h3>Files</h3><div class="loading">Loading files…</div>`);
+  if (d.error) return wrap(`<h3>Files</h3><div class="small" style="color:var(--red,#B4472A)">${esc(d.error)}</div>`);
+  if (!d.ready) return wrap(`<h3>Files</h3><div class="empty" style="text-align:left"><strong>One-time setup</strong>
     <ol style="margin:6px 0 0 18px;padding:0;line-height:1.7">${d.api_off ? `<li><a href="${esc(safeUrl(d.enable_url))}" target="_blank" rel="noopener">Turn on the Google Drive API</a> for the dashboard's Google Cloud project (click <b>Enable</b>).</li>` : ''}
     <li>In the Medaltus shared drive, make a folder named <b>${esc(d.folder_name)}</b>.</li>
     <li>Share that folder with <b>${esc(d.service_email)}</b> as <b>Content manager</b>.</li></ol>
-    <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="loadBrandFiles('${id}',true)">Check again</button></div></div>`;
-  const rows = (d.files || []).map(f => `<div class="bp-file"><span class="k">${FILE_KIND(f.mime)}</span>
+    <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="loadBrandFiles('${id}',true)">Check again</button></div>`);
+  const rows = src => (d.files || []).filter(f => (f.source || 'brand') === src).map(f => `<div class="bp-file"><span class="k">${FILE_KIND(f.mime)}</span>
     <div class="nm"><a href="${esc(safeUrl(f.view))}" target="_blank" rel="noopener">${esc(f.name)}</a><div class="m">${esc(fmtWhen(f.at))}${f.size ? ' · ' + fmtBytes(f.size) : ''}</div></div>
     <a class="btn btn-ghost btn-sm" href="${esc(safeUrl(f.view))}" target="_blank" rel="noopener">View</a>${f.download ? `<a class="btn btn-ghost btn-sm" href="${esc(safeUrl(f.download))}" target="_blank" rel="noopener">Download</a>` : ''}
     <button class="btn-link small" onclick="bpDelFile('${id}','${esc(f.id)}')">Remove</button></div>`).join('');
-  return `<div class="bp-card" style="max-width:760px;margin-top:14px">${head}
-    <label class="bp-drop" id="bp-drop-${id}" ondragover="event.preventDefault();this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="event.preventDefault();this.classList.remove('on');bpUpload('${id}',event.dataTransfer.files)">
-      <input type="file" multiple hidden onchange="bpUpload('${id}',this.files);this.value=''"><b>Upload files</b><span>or drop them here · sales data, price lists, decks</span></label>
-    ${rows || '<div class="small muted" style="margin-top:8px">No files yet.</div>'}</div>`;
+  const sec = (src, title, hint) => wrap(`<h3>${title} <span class="r">Saved to the Medaltus shared drive</span></h3>
+    <label class="bp-drop" id="bp-drop-${src}-${id}" ondragover="event.preventDefault();this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="event.preventDefault();this.classList.remove('on');bpUpload('${id}',event.dataTransfer.files,'${src}')">
+      <input type="file" multiple hidden onchange="bpUpload('${id}',this.files,'${src}');this.value=''"><b>Upload files</b><span>or drop them here · ${hint}</span></label>
+    ${rows(src) || '<div class="small muted" style="margin-top:8px">No files yet.</div>'}`);
+  return sec('medaltus', 'Medaltus resources', 'briefs, decks, competitor workbooks') + sec('brand', 'Files from the brand', 'sales data, price lists, decks');
 }
-async function bpUpload(id, list) {
+async function bpUpload(id, list, source = 'brand') {
   const files = [...(list || [])]; if (!files.length) return;
-  const p = DATA.prospects.find(x => x.brand_id === id), drop = $(`bp-drop-${id}`);
+  const p = DATA.prospects.find(x => x.brand_id === id), drop = $(`bp-drop-${source}-${id}`);
   for (const [i, f] of files.entries()) {
     if (drop) drop.querySelector('span').textContent = `Uploading ${f.name}${files.length > 1 ? ` (${i + 1} of ${files.length})` : ''}…`;
     try {
-      const { upload_url } = await api('/api/brand-files', { method: 'POST', body: JSON.stringify({ action: 'start', brand_id: id, brand_name: p?.brand_name || '', name: f.name, mime: f.type || 'application/octet-stream', size: f.size }) });
+      const { upload_url } = await api('/api/brand-files', { method: 'POST', body: JSON.stringify({ action: 'start', brand_id: id, brand_name: p?.brand_name || '', name: f.name, mime: f.type || 'application/octet-stream', size: f.size, source }) });
       const put = await fetch(upload_url, { method: 'PUT', headers: { 'Content-Type': f.type || 'application/octet-stream' }, body: f });
       if (!put.ok) throw new Error(`Upload of ${f.name} failed (${put.status})`);
     } catch (err) { if (err.message !== 'unauthorized') toast(err.message, true); }

@@ -4,7 +4,8 @@
  * Google Drive client for brand files, using the scanner's service account (no new keys).
  * Files live in a folder named "Medaltus Brand Files" in the Medaltus shared drive. That folder must be
  * shared with the service account (GOOGLE_CLIENT_EMAIL) as Content manager. Each brand gets its own
- * subfolder, tagged with the brand_id so renaming a brand never loses its files.
+ * subfolder, tagged with the brand_id so renaming a brand never loses its files. Each file is tagged
+ * source=brand (sent to us by the brand) or source=medaltus (made by Medaltus: briefs, workbooks, decks).
  * Env: GOOGLE_CLIENT_EMAIL, GOOGLE_PRIVATE_KEY
  */
 import crypto from 'node:crypto';
@@ -82,16 +83,16 @@ export async function brandFolder(rootId, brandId, brandName, create = false) {
 
 /** Files in a brand folder, newest first. */
 export async function folderFiles(folderId) {
-  const files = await list(`'${q(folderId)}' in parents and trashed = false`, 'id,name,mimeType,size,createdTime,modifiedTime,webViewLink,webContentLink,lastModifyingUser(displayName)');
+  const files = await list(`'${q(folderId)}' in parents and trashed = false`, 'id,name,mimeType,size,createdTime,modifiedTime,webViewLink,webContentLink,appProperties');
   return files.sort((a, b) => String(b.createdTime).localeCompare(String(a.createdTime)));
 }
 
 /** Starts a resumable upload the browser finishes directly (no size limit from the function). Returns the upload URL. */
-export async function startUpload(folderId, name, mime, size, origin) {
+export async function startUpload(folderId, name, mime, size, origin, source = 'brand') {
   const res = await dcall(`${API.replace('/drive/v3', '/upload/drive/v3')}/files?uploadType=resumable&supportsAllDrives=true&fields=id,name`, {
     method: 'POST',
     headers: { 'X-Upload-Content-Type': mime || 'application/octet-stream', ...(size ? { 'X-Upload-Content-Length': String(size) } : {}), ...(origin ? { Origin: origin } : {}) },
-    body: JSON.stringify({ name, parents: [folderId] }),
+    body: JSON.stringify({ name, parents: [folderId], appProperties: { source: source === 'medaltus' ? 'medaltus' : 'brand' } }),
   });
   const url = res.headers.get('location');
   if (!url) throw new Error('Drive did not return an upload link');
