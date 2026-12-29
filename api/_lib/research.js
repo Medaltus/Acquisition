@@ -58,6 +58,8 @@ Group the products into Amazon product types for competitor research. Rules:
 - One product type = one EXACT form a shopper compares directly. Supplements: the exact compound and format
   (e.g. "magnesium oxide tablets", not "magnesium"). Candles: vessel matters when price differs (glass vs concrete).
   Fragrance: concentration matters (eau de parfum vs perfume oil vs solid).
+- Sizes of the same form go in ONE type (a 50 ml and a 100 ml eau de parfum are one type), and so do gift sets of that
+  form. Aim for the fewest types that still keep different forms apart; small add-ons (refills, hand wash) can be their own type.
 - Leave out gift cards, merch, accessories, samples and anything not sold as a product.
 - "phrase": the shortest phrase nearly every comparable Amazon listing has in its title (e.g. "magnesium oxide", "reed diffuser").
 - "exclude": comma-separated title words that mark OTHER forms to drop (e.g. "glycinate, citrate, gummies").
