@@ -6733,7 +6733,7 @@ function rsPickTable(id, t, list, rows) {
 function rsTypeCard(id, t) {
   const ty = t.type || {}, pk = t.picks, kw = t.keywords, st = RS[id], tid = esc(t.id), bid = esc(id);
   const busy = Object.keys(st.busy).some(k => k.endsWith('-' + t.id));
-  const skus = (ty.skus || []).map(s => `<tr data-t="${esc(s.title)}"><td><input type="checkbox" checked></td><td>${esc(s.title)}</td><td>$<input class="input" type="number" step="0.01" value="${esc(s.price)}"></td></tr>`).join('');
+  const skus = (ty.skus || []).map(s => `<tr data-t="${esc(s.title)}"><td style="width:28px"><input type="checkbox" checked></td><td style="text-align:left">${esc(s.title)}</td><td style="width:120px;white-space:nowrap">$ <input class="input" type="number" step="0.01" value="${esc(s.price)}"></td></tr>`).join('');
   const kwList = (label, rows) => `<div><div class="rs-sec" style="margin-top:0">${label}</div>${rows?.length ? `<ol>${rows.map(k => `<li>${esc(k.p)} <span class="n">${rsNum(k.sv)} · ${rsNum(k.cp)}</span></li>`).join('')}</ol>` : '<div class="small muted">None</div>'}</div>`;
   const proj = t.projection || [];
   const y1 = proj.reduce((a, r) => a + r.y1s, 0), y2 = proj.reduce((a, r) => a + r.y2s, 0);
