@@ -6681,7 +6681,7 @@ function bpFiles(p) {
     <li>Share that folder with <b>${esc(d.service_email)}</b> as <b>Content manager</b>.</li></ol>
     <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="loadBrandFiles('${id}',true)">Check again</button></div></div>`;
   const rows = (d.files || []).map(f => `<div class="bp-file"><span class="k">${FILE_KIND(f.mime)}</span>
-    <div class="nm"><a href="${esc(safeUrl(f.view))}" target="_blank" rel="noopener">${esc(f.name)}</a><div class="m">${esc(fmtWhen(f.at))}${f.size ? ' · ' + fmtBytes(f.size) : ''}${f.by ? ' · ' + esc(f.by) : ''}</div></div>
+    <div class="nm"><a href="${esc(safeUrl(f.view))}" target="_blank" rel="noopener">${esc(f.name)}</a><div class="m">${esc(fmtWhen(f.at))}${f.size ? ' · ' + fmtBytes(f.size) : ''}</div></div>
     <a class="btn btn-ghost btn-sm" href="${esc(safeUrl(f.view))}" target="_blank" rel="noopener">View</a>${f.download ? `<a class="btn btn-ghost btn-sm" href="${esc(safeUrl(f.download))}" target="_blank" rel="noopener">Download</a>` : ''}
     <button class="btn-link small" onclick="bpDelFile('${id}','${esc(f.id)}')">Remove</button></div>`).join('');
   return `<div class="bp-card" style="max-width:760px;margin-top:14px">${head}
