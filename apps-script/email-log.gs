@@ -12,10 +12,15 @@
  *
  * Which brands count: every inbound lead, plus outbound prospects with an outreach status past "Not Contacted" or an
  * outbound flow set up on the dashboard. Current partners are left out on purpose (day-to-day mail would fill the log).
+ * Mail you're cc'd or bcc'd on counts the same as mail you send or receive (e.g. your CRO replying to a lead).
  * A message is logged when someone outside medaltus.com on it matches one of those brands by:
  *   - email domain = the brand's website domain (e.g. victoire@mantleskin.com -> mantleskin.com), or
- *   - the exact address in the brand's contact_email / role_emails, or the Contacts tab
- *     (needed for people writing from gmail.com, outlook.com and similar).
+ *   - the exact address in the brand's contact_email / role_emails, or the Contacts tab, or
+ *   - for someone writing from a personal address (gmail.com, outlook.com and similar) that isn't saved: their name on the
+ *     email matching a lead's contact, or the lead's brand name in the subject ("Medaltus X Photogenics"), or
+ *   - the thread: once any message in a thread matches a lead, the rest of that thread is logged for it too.
+ * Only mail in YOUR mailbox can be logged: emails in a thread from before you were added aren't there. Whoever else
+ * emails leads should install this script in their own Gmail to fill those in.
  * Each row keeps a short preview of the message itself (quoted earlier emails are cut off) and a Gmail link.
  * Outreach is sent by hand from Gmail, so this log is also how the dashboard's Outbound Leads tracks each brand: emails you
  * send fill in Email 1-4, their replies stop the sequence, and Gmail's "message not delivered" notices are logged on the
@@ -117,20 +122,32 @@ function run_(query, maxThreads) {
       if (!threads.length) break;
       GmailApp.getMessagesForThreads(threads).forEach((msgs, i) => {
         const threadId = threads[i].getId();
-        let lastOurs = null;                               // our latest email earlier in this thread
-        msgs.forEach(m => {
-          if (m.isDraft()) return;
+        // First pass: which lead each message belongs to. A thread that matches a lead anywhere counts for the whole thread,
+        // so a reply from a personal address (or one we've never saved) in that thread is still logged.
+        const info = msgs.filter(m => !m.isDraft()).map(m => {
           const from = addresses_(m.getFrom()), to = addresses_(m.getTo()), cc = addresses_(m.getCc());
           const ours = from.some(a => OUR_DOMAINS.includes(domain_(a)));
+          const bounce = !ours && from.some(a => /^(mailer-daemon|postmaster)@/.test(a));
+          // A bounce notice names the address that failed in its text, not its headers
+          const outside = (bounce ? addresses_(m.getPlainBody().slice(0, 3000)) : from.concat(to, cc)).filter(a => !OUR_DOMAINS.includes(domain_(a)) && !/^(mailer-daemon|postmaster)@/.test(a));
+          let brand = outside.map(a => brands.byEmail[a] || (!FREE_MAIL.includes(domain_(a)) && brands.byDomain[domain_(a)])).find(Boolean) || null;
+          if (!brand && outside.length) {
+            // Someone outside writing from a personal address: match the name on the email to a lead's contact,
+            // or the lead's brand name in the subject (e.g. "Medaltus X Photogenics")
+            brand = displayNames_([m.getFrom(), m.getTo(), m.getCc()].join(',')).map(n => brands.byName[n]).find(Boolean)
+              || brandInSubject_(m.getSubject(), brands.bySubject) || null;
+          }
+          return { m, from, to, cc, ours, outside, brand };
+        });
+        const threadBrand = (info.find(x => x.brand) || {}).brand || null;
+        let lastOurs = null;                               // our latest email earlier in this thread
+        info.forEach(({ m, from, to, cc, ours, outside, brand }) => {
           const prevOurs = lastOurs;
           if (ours) lastOurs = m;
           const id = m.getId();
           if (seen.has(id)) return;
-          const bounce = !ours && from.some(a => /^(mailer-daemon|postmaster)@/.test(a));
-          // A bounce notice names the address that failed in its text, not its headers
-          const outside = (bounce ? addresses_(m.getPlainBody().slice(0, 3000)) : from.concat(to, cc)).filter(a => !OUR_DOMAINS.includes(domain_(a)) && !/^(mailer-daemon|postmaster)@/.test(a));
           if (!outside.length) return;                     // internal email only
-          const brand = outside.map(a => brands.byEmail[a] || (!FREE_MAIL.includes(domain_(a)) && brands.byDomain[domain_(a)])).find(Boolean);
+          brand = brand || threadBrand;
           if (!brand) return;
           seen.add(id);
           const url = 'https://mail.google.com/mail/u/0/#all/' + threadId;
@@ -184,7 +201,7 @@ function append_(sh, rows) { if (rows.length) sh.getRange(sh.getLastRow() + 1, 1
 
 /** Leads in the Brands tab (inbound, or outbound we've started on), plus their people in the Contacts tab -> lookups by website domain and exact email. */
 function brandIndex_(ss) {
-  const byDomain = {}, byEmail = {}, byName = {};
+  const byDomain = {}, byEmail = {}, byName = {}, bySubject = {};
   const read = name => {
     const sh = ss.getSheetByName(name);
     if (!sh || sh.getLastRow() < 2) return [];
@@ -199,6 +216,9 @@ function brandIndex_(ss) {
     if (!b.brand_id || !started(b) || b.discovery_status === 'Duplicate') return;   // leads we're talking to only
     const brand = { id: String(b.brand_id), name: String(b.brand_name) };
     names[brand.id] = brand.name;
+    // Brand name for subject matching: "Photogenics + Co" -> "photogenics"; short or common names are skipped
+    const key = norm_(String(b.brand_name).replace(/\s*(\+|&|and)?\s*(co|inc|llc|ltd|company|brand|beauty|skincare|cosmetics)\.?\s*$/i, ''));
+    if (key.length >= 6 && !/^(medaltus|amazon|walmart|target|tiktok|shopify)$/.test(key) && !bySubject[key]) bySubject[key] = brand;
     const d = siteDomain_(b.website_url);
     if (d && !FREE_MAIL.includes(d) && !byDomain[d]) byDomain[d] = brand;
     const cn = norm_(b.contact_name);
@@ -216,7 +236,24 @@ function brandIndex_(ss) {
     const n = norm_(c.name || [c.first_name, c.last_name].join(' '));
     if (n.includes(' ') && names[c.brand_id] && !byName[n]) byName[n] = { id: String(c.brand_id), name: names[c.brand_id] };
   });
-  return { byDomain, byEmail, byName };
+  return { byDomain, byEmail, byName, bySubject };
+}
+
+/** "Nicole Bordeaux <nb@gmail.com>, ..." -> ['nicole bordeaux']: names on outside addresses only, full names only. */
+function displayNames_(s) {
+  const out = [];
+  String(s || '').replace(/"?([^"<>,]+?)"?\s*<([^>]+)>/g, (all, name, addr) => {
+    const n = norm_(name);
+    if (n.includes(' ') && !OUR_DOMAINS.includes(domain_(String(addr).toLowerCase()))) out.push(n);
+    return all;
+  });
+  return out;
+}
+/** A lead's brand name as whole words in the subject ("Re: Medaltus X Photogenics" -> Photogenics + Co). */
+function brandInSubject_(subject, bySubject) {
+  const s = ' ' + norm_(subject) + ' ';
+  const hit = Object.keys(bySubject).filter(k => s.includes(' ' + k + ' ')).sort((a, b) => b.length - a.length)[0];
+  return hit ? bySubject[hit] : null;
 }
 
 function addresses_(s) { return (String(s || '').match(/[A-Z0-9._%+'-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || []).map(a => a.toLowerCase()); }
