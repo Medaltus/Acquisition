@@ -1142,6 +1142,11 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
 .bp-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;min-width:0}
 .bp-card h3{margin:0 0 10px;font-family:var(--font-header);font-size:14px;font-weight:500;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .bp-card h3 .r{font-size:11.5px;color:var(--muted);font-family:inherit;font-weight:400}
+.bp-drop{display:flex;flex-direction:column;align-items:center;gap:3px;border:1.5px dashed var(--border);border-radius:var(--radius);padding:16px;cursor:pointer;text-align:center;font-size:13px}
+.bp-drop span{font-size:11.5px;color:var(--muted)}.bp-drop.on,.bp-drop:hover{border-color:var(--navy,#0B2161);background:rgba(11,33,97,.03)}
+.bp-file{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border)}.bp-file:first-of-type{margin-top:10px}
+.bp-file .k{flex:none;width:38px;height:38px;border-radius:8px;background:var(--navy,#0B2161);color:#fff;font-size:10px;font-weight:700;letter-spacing:.06em;display:grid;place-items:center}
+.bp-file .nm{flex:1;min-width:0}.bp-file .nm a{font-weight:500;word-break:break-word}.bp-file .m{font-size:11.5px;color:var(--muted);margin-top:2px}
 .bp-span2{grid-column:span 2}.bp-span3{grid-column:1/-1}
 .bp-dl{display:grid;grid-template-columns:110px 1fr;gap:7px 12px;margin:0;font-size:13px}
 .bp-dl dt{color:var(--muted);font-size:12px}.bp-dl dd{margin:0;line-height:1.45;min-width:0;overflow-wrap:anywhere}
@@ -6654,6 +6659,54 @@ async function bpDelNote(id, nid) {
   } catch (err) { if (err.message !== 'unauthorized') toast(err.message, true); }
 }
 
+/* Brand files: what the brand sends us, kept in its folder on the Medaltus shared drive ("Medaltus Brand Files") */
+const fmtBytes = n => !n ? '' : n < 1024 ? `${n} B` : n < 1048576 ? `${Math.round(n / 1024)} KB` : `${(n / 1048576).toFixed(1)} MB`;
+const FILE_KIND = m => /sheet|excel|csv/.test(m) ? 'XLS' : /pdf/.test(m) ? 'PDF' : /word|document/.test(m) ? 'DOC' : /presentation|powerpoint/.test(m) ? 'PPT' : /image/.test(m) ? 'IMG' : 'FILE';
+async function loadBrandFiles(id, force) {
+  BP.files = BP.files || {};
+  if (BP.files[id] && !force) return;
+  BP.files[id] = { loading: true };
+  try { BP.files[id] = await api(`/api/brand-files?brand_id=${encodeURIComponent(id)}`); }
+  catch (err) { BP.files[id] = { error: err.message }; }
+  if (BP.id === id && BP.tab === 'notes') renderBrand();
+}
+function bpFiles(p) {
+  const id = esc(p.brand_id), d = (BP.files || {})[p.brand_id];
+  const head = `<h3>Files from the brand <span class="r">Saved to the Medaltus shared drive</span></h3>`;
+  if (!d || d.loading) return `<div class="bp-card" style="max-width:760px;margin-top:14px">${head}<div class="loading">Loading files…</div></div>`;
+  if (d.error) return `<div class="bp-card" style="max-width:760px;margin-top:14px">${head}<div class="small" style="color:var(--red,#B4472A)">${esc(d.error)}</div></div>`;
+  if (!d.ready) return `<div class="bp-card" style="max-width:760px;margin-top:14px">${head}<div class="empty" style="text-align:left"><strong>One-time setup</strong>
+    In the Medaltus shared drive, make a folder named <b>${esc(d.folder_name)}</b> and share it with <b>${esc(d.service_email)}</b> as <b>Content manager</b>. Then reopen this tab.</div></div>`;
+  const rows = (d.files || []).map(f => `<div class="bp-file"><span class="k">${FILE_KIND(f.mime)}</span>
+    <div class="nm"><a href="${esc(safeUrl(f.view))}" target="_blank" rel="noopener">${esc(f.name)}</a><div class="m">${esc(fmtWhen(f.at))}${f.size ? ' · ' + fmtBytes(f.size) : ''}${f.by ? ' · ' + esc(f.by) : ''}</div></div>
+    <a class="btn btn-ghost btn-sm" href="${esc(safeUrl(f.view))}" target="_blank" rel="noopener">View</a>${f.download ? `<a class="btn btn-ghost btn-sm" href="${esc(safeUrl(f.download))}" target="_blank" rel="noopener">Download</a>` : ''}
+    <button class="btn-link small" onclick="bpDelFile('${id}','${esc(f.id)}')">Remove</button></div>`).join('');
+  return `<div class="bp-card" style="max-width:760px;margin-top:14px">${head}
+    <label class="bp-drop" id="bp-drop-${id}" ondragover="event.preventDefault();this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="event.preventDefault();this.classList.remove('on');bpUpload('${id}',event.dataTransfer.files)">
+      <input type="file" multiple hidden onchange="bpUpload('${id}',this.files);this.value=''"><b>Upload files</b><span>or drop them here · sales data, price lists, decks</span></label>
+    ${rows || '<div class="small muted" style="margin-top:8px">No files yet.</div>'}</div>`;
+}
+async function bpUpload(id, list) {
+  const files = [...(list || [])]; if (!files.length) return;
+  const p = DATA.prospects.find(x => x.brand_id === id), drop = $(`bp-drop-${id}`);
+  for (const [i, f] of files.entries()) {
+    if (drop) drop.querySelector('span').textContent = `Uploading ${f.name}${files.length > 1 ? ` (${i + 1} of ${files.length})` : ''}…`;
+    try {
+      const { upload_url } = await api('/api/brand-files', { method: 'POST', body: JSON.stringify({ action: 'start', brand_id: id, brand_name: p?.brand_name || '', name: f.name, mime: f.type || 'application/octet-stream', size: f.size }) });
+      const put = await fetch(upload_url, { method: 'PUT', headers: { 'Content-Type': f.type || 'application/octet-stream' }, body: f });
+      if (!put.ok) throw new Error(`Upload of ${f.name} failed (${put.status})`);
+    } catch (err) { if (err.message !== 'unauthorized') toast(err.message, true); }
+  }
+  toast(files.length > 1 ? `${files.length} files saved` : 'File saved');
+  loadBrandFiles(id, true);
+}
+async function bpDelFile(id, fid) {
+  const name = ((BP.files?.[id]?.files || []).find(f => f.id === fid) || {}).name || 'this file';
+  if (!confirm(`Remove "${name}"? It moves to the shared drive's trash, where it can be restored for 30 days.`)) return;
+  try { await api('/api/brand-files', { method: 'POST', body: JSON.stringify({ action: 'delete', brand_id: id, file_id: fid }) }); toast('File removed'); loadBrandFiles(id, true); }
+  catch (err) { if (err.message !== 'unauthorized') toast(err.message, true); }
+}
+
 function bpAudit(p) {
   const id = esc(p.brand_id), d = BP.audit[p.brand_id];
   if (!d) return '<div class="bp-card"><div class="loading">Loading the audit…</div></div>';
@@ -6687,7 +6740,7 @@ function renderBrand() {
   else if (BP.tab === 'pr') body = `<div class="bp-card"><h3>Products on their website <span class="r"><label class="toggle"><input type="checkbox" ${UI.missingOnly[p.brand_id] ? 'checked' : ''} onchange="UI.missingOnly['${id}']=this.checked;renderProductTable('${id}')"> Only missing on Amazon</label></span></h3><div class="products-box table-wrap" id="prod-${id}"><div class="loading" style="padding:24px">Loading products…</div></div></div>`;
   else if (BP.tab === 'ct') body = `<div class="bp-card">${contactsBlock(p)}</div>`;
   else if (BP.tab === 'em') body = `<div class="bp-card"><h3>Emails <span class="r">${p.email ? `${p.email.sent} sent · ${p.email.received} received` : ''}</span></h3>${bpMails(p)}</div>`;
-  else if (BP.tab === 'notes') body = `<div class="bp-card" style="max-width:760px"><h3>Notes</h3>${bpNotes(p)}</div>`;
+  else if (BP.tab === 'notes') body = `<div class="bp-card" style="max-width:760px"><h3>Notes</h3>${bpNotes(p)}</div>${bpFiles(p)}`;
   else body = `<div class="bp-grid">${bpFound(p)}${bpLocation(p)}${bpTold(p)}${bpChannels(p)}
     <div class="bp-card"><h3>Conversation <span class="r">${p.email ? `${p.email.sent} sent · ${p.email.received} repl${p.email.received === 1 ? 'y' : 'ies'}` : ''}</span></h3>${bpMails(p, 4)}<div class="bp-sec">Notes</div>${bpNotes(p, true)}</div></div>`;
   const back = { inbound: 'Inbound leads', prospects: 'Future prospects', oleads: 'Outbound leads', today: 'Today' }[BP.from] || 'Back';
@@ -6698,6 +6751,7 @@ function renderBrand() {
     ${p.inbound_at ? bpProgress(p) : ''}
     <div class="bp-tabs">${tabs}</div>${body}`;
   if (BP.tab === 'pr') loadProducts(p.brand_id);
+  if (BP.tab === 'notes') loadBrandFiles(p.brand_id);
 }
 
 /* ───────────── Discovery-call deck (Canva) ─────────────
