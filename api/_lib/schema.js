@@ -28,7 +28,8 @@ export const TABS = {
   EMAILS_SENT: 'Sent',             // in its own sheet (EMAIL_LOG_SHEET_ID), written by apps-script/email-log.gs
   EMAILS_REPLIES: 'Replies',
   OPENS: 'Email Opens',            // opens of hand-sent outreach emails (api/email-open.js tracking pixel)
-  CALLS: 'Calls',                  // email log sheet too: calls with leads from Google Calendar (apps-script/email-log.gs)
+  CALLS: 'Calls',
+  RESEARCH: 'Research',             // post-call Amazon competitor research and sales projections, one row per product type (api/research.js)                  // email log sheet too: calls with leads from Google Calendar (apps-script/email-log.gs)
 };
 
 // Emails with inbound leads live in their own sheet so the scanner sheet keeps its room
@@ -136,6 +137,7 @@ export const HEADERS = {
   [TABS.FLOWS]: ['brand_id', 'brand_name', 'flow', 'outcome', 'events', 'saved_at', 'updated_at'],
   [TABS.OPENS]: ['brand_id', 'step', 'opened_at', 'user_agent'],
   [TABS.DNC]: ['value', 'brand_id', 'brand_name', 'reason', 'added_at', 'removed_at'],
+  [TABS.RESEARCH]: ['brand_id', 'type_id', 'status', 'updated_at', 'type', 'picks', 'keywords', 'projection'],
   [TABS.NOTES]: ['note_id', 'brand_id', 'brand_name', 'kind', 'text', 'created_at'],
   // Scanner-managed secrets and connection state (values encrypted). Don't edit by hand.
   [TABS.SETTINGS]: ['key', 'value', 'updated_at'],
@@ -164,11 +166,11 @@ export const HEADERS = {
   ],
 };
 
-// 'projection' (Helium 10 sales projection) runs for inbound leads only, between web and findings.
-export const AUDIT_STAGES = ['amazon', 'web', 'projection', 'findings'];
+// Competitor research and sales projections moved out of the scan: they run by hand after the discovery call (api/research.js).
+export const AUDIT_STAGES = ['amazon', 'web', 'findings'];
 
 // Inbound fast-track scan, in order. Each step runs in its own function call.
-export const INBOUND_STEPS = ['enrich', 'products', 'amazon', 'grade', 'contacts', 'audit_amazon', 'audit_web', 'audit_projection', 'audit_findings'];
+export const INBOUND_STEPS = ['enrich', 'products', 'amazon', 'grade', 'contacts', 'audit_amazon', 'audit_web', 'audit_findings'];
 // Where a lead ends up: review = audit scanned and waiting for Jaclyn; sent = audit sent (follow-up clock running).
 export const INBOUND_DONE = { REVIEW: 'review', SENT: 'sent', NEEDS_WEBSITE: 'needs_website', NOT_A_FIT: 'not_a_fit', FAILED: 'failed' };
 

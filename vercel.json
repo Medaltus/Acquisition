@@ -83,6 +83,9 @@
     },
     "api/canva-deck.js": {
       "maxDuration": 90
+    },
+    "api/research.js": {
+      "maxDuration": 300
     }
   },
   "crons": [

@@ -14,7 +14,6 @@ import { lookupCodes, searchBrand, filterBrandHits, getOfferDetails, getCatalogD
 import { askClaude, parseJson } from './_lib/claude.js';
 import { helium10Ready } from './_lib/helium10.js';
 import { scanVisibility, snapshotRows, PAGE1_RANK } from './_lib/cerebro.js';
-import { projectAmazon } from './_lib/projection.js';
 import {
   isNonBeauty, judgeComparison, sellerIsBrand, buildFacts, evaluateFindings, suggestSelections,
   copyIsGrounded, fmtPct, fmtMoney,
@@ -269,38 +268,6 @@ async function stageAmazon(ctx) {
   return { rows, notes, snapshots, summary: `${all.size} listings, ${sellerSummary.size} sellers, brand seller: ${brandSeller}` };
 }
 
-/* ───────────── Stage 2b: Amazon sales projection (Helium 10, inbound leads) ───────────── */
-const BAND_MID = { 'Under $500K': 250000, '$500K to $1M': 750000, '$1M to $5M': 3000000, '$5M to $20M': 12500000, 'Over $20M': 30000000 };
-async function stageProjection(ctx) {
-  const { brand } = ctx;
-  if (!await helium10Ready()) return { rows: [], notes: ['Helium 10 not connected: no projection'], summary: 'skipped' };
-  const products = (await readTab(TABS.PRODUCTS)).rows.filter(p => p.brand_id === brand.brand_id);
-  const est = BAND_MID[answersOf(brand).revenue || brand.est_revenue] || Number(brand.rev_published_high || brand.rev_traffic_annual) || null;
-  const p = await projectAmazon(brand, products, { estAnnualRevenue: est });
-  const src = { source: 'Helium 10 product research (30-day sales estimates)', trusted: true };
-  const check = { ...src, confidence: 'Needs check' };   // a projection is never auto-verified
-  const rows = [];
-  if (p.own.length) {
-    rows.push(dp(ctx, 'Sales projection', 'projection.amazon.current_monthly', 'Their products on Amazon: sales in the last 30 days (all sellers)', p.ownMonthly,
-      { ...src, notes: `${p.own.length} listing${p.own.length === 1 ? '' : 's'}; ${p.own.filter(o => o.monthly > 0).length} with sales` }));
-    rows.push(dp(ctx, 'Sales projection', 'projection.amazon.own_listings', 'Their Amazon listings: 30-day sales', J(p.own), src));
-  }
-  if (p.heroesModeled) {
-    const basis = `${p.heroesModeled} hero product${p.heroesModeled === 1 ? '' : 's'}, ${p.peerCount} comparable products from brands their size`;
-    rows.push(dp(ctx, 'Sales projection', 'projection.amazon.month24_low', 'Monthly Amazon sales by month 24, conservative ($)', p.month24.low, { ...check, notes: basis }));
-    rows.push(dp(ctx, 'Sales projection', 'projection.amazon.month24_likely', 'Monthly Amazon sales by month 24, likely ($)', p.month24.likely, { ...check, notes: basis }));
-    rows.push(dp(ctx, 'Sales projection', 'projection.amazon.y1_low', 'Year one on Amazon, conservative ($)', p.y1.low, { ...check, notes: '0 reviews at launch; ramps from 5% of peer level' }));
-    rows.push(dp(ctx, 'Sales projection', 'projection.amazon.y1_likely', 'Year one on Amazon, likely ($)', p.y1.likely, check));
-    rows.push(dp(ctx, 'Sales projection', 'projection.amazon.y2_low', 'Year two on Amazon, conservative ($)', p.y2.low, check));
-    rows.push(dp(ctx, 'Sales projection', 'projection.amazon.y2_likely', 'Year two on Amazon, likely ($)', p.y2.likely, check));
-    rows.push(dp(ctx, 'Sales projection', 'projection.amazon.basis', 'What the projection is based on', basis, check));
-  }
-  if (p.perProduct.length) rows.push(dp(ctx, 'Sales projection', 'projection.amazon.products', 'Per-product projection and true peers', J(p.perProduct), check));
-  if (p.needsCheck) rows.push(dp(ctx, 'Sales projection', 'projection.amazon.flag', 'Projection flag', p.needsCheck, { ...check, notes: 'Check before using' }));
-  return { rows, notes: [`Helium 10: ${p.calls} call${p.calls === 1 ? '' : 's'}`, ...p.notes],
-    summary: p.heroesModeled ? `month 24: $${p.month24.low}–$${p.month24.likely}/mo` : (p.own.length ? `current $${p.ownMonthly}/mo` : 'no projection') };
-}
-
 /* ───────────── Stage 2: web research (Claude + web search) ───────────── */
 const WEB_SYSTEM = `You research beauty and wellness brands for a marketplace audit. Accuracy matters more than completeness:
 a wrong fact in front of a brand owner costs more than a blank. Only report what you found in a search result,
@@ -347,14 +314,10 @@ video, whether it has A+ content (the "From the brand" / "Product description" i
 (old packaging, images that look like another brand's, reviews about opened, expired, or fake product).
 ${ctx.heroes.map(h => `- ${h.asin}: ${h.title} (https://www.amazon.com/dp/${h.asin})`).join('\n') || '- none'}
 
-B. Name the 3 closest competitors: similar products and price point, sold on Amazon. For each, list the US channels they
-sell on (from: Amazon, Walmart, Target+, TikTok Shop, Ulta, Sephora, own site) and the rating count on their top Amazon listing.
-
-C. Suggest 3 to 5 core Amazon search keywords a shopper would use to find this brand's hero products (not the brand name).
+B. Suggest 3 to 5 core Amazon search keywords a shopper would use to find this brand's hero products (not the brand name).
 
 JSON shape:
 {"listings":[{"asin":"","rating":number|null,"rating_count":number|null,"has_video":true|false|null,"has_aplus":true|false|null,"issues":"","url":""}],
- "competitors":[{"name":"","website":"","channels":["Amazon"],"amazon_rating_count":number|null,"url":""}],
  "keywords":["",""]}`;
   return parseJson(await askClaude({ system: WEB_SYSTEM, prompt, useSearch: true, maxSearches: 12, maxTokens: 4000, model: AUDIT_MODEL() }));
 }
@@ -400,14 +363,6 @@ async function stageWeb(ctx, scanRows) {
       rows.push(dp(ctx, 'Listing scorecard', `score.${h.asin}.aplus`, `Has A+ content (${h.asin})`, yn(x.has_aplus), src));
       if (x.issues) rows.push(dp(ctx, 'Listing control', `control.${h.asin}.issues`, `Listing issues (${h.asin})`, x.issues, src));
     }
-    (l.competitors || []).slice(0, 3).forEach((c, idx) => {
-      const i = idx + 1, src = { ...A, url: c.url || c.website };
-      rows.push(dp(ctx, 'Competitors', `competitor.${i}.name`, `Competitor ${i}`, c.name, src));
-      rows.push(dp(ctx, 'Competitors', `competitor.${i}.channels`, `${c.name}: channels`, (c.channels || []).join(', '), src));
-      rows.push(dp(ctx, 'Competitors', `competitor.${i}.amazon_reviews`, `${c.name}: ratings on top Amazon listing`, c.amazon_rating_count ?? '', src));
-      rows.push(dp(ctx, 'Competitors', `competitor.${i}.est_monthly_revenue`, `${c.name}: est. monthly Amazon sales ($)`, '',
-        { method: 'needed', source: 'Helium 10 X-Ray or Black Box', notes: 'Add from Helium 10 to use this competitor in the callout with a dollar figure.' }));
-    });
     // Keywords come from Helium 10 Cerebro when it ran; Claude's suggestions are only the fallback
     const hasCerebro = scanRows.some(r => r.field === 'visibility.summary');
     (hasCerebro ? [] : (l.keywords || []).slice(0, 5)).forEach((k, idx) => {
@@ -416,7 +371,7 @@ async function stageWeb(ctx, scanRows) {
         { method: 'needed', source: 'Helium 10 Cerebro or Keyword Tracker', notes: 'Enter a rank number, or "Not ranked" if outside the top 100.' }));
     });
   } else {
-    notes.push(`Listing/competitor research failed: ${li.reason?.message || 'no JSON returned'}`);
+    notes.push(`Listing research failed: ${li.reason?.message || 'no JSON returned'}`);
   }
   return { rows, notes, summary: `${rows.length} data points from web research` };
 }
@@ -514,13 +469,6 @@ export default async function handler(req, res) {
       if (upd.length) await updateRows(TABS.AUDIT_DATA, dataTab.headers, upd);
       await appendRows(TABS.AUDIT_DATA, dataTab.headers, result.rows.filter(r => !existing.has(r.field)));
       await setBrand({ scan_status: 'Scanning: findings' });
-    } else if (stage === 'projection') {
-      // Re-running replaces the projection (it's always 'Needs check', so nothing verified is lost)
-      const existing = new Map(scanRows().map(r => [r.field, r]));
-      result = await stageProjection(ctx);
-      const upd = result.rows.filter(r => existing.has(r.field)).map(r => ({ row: existing.get(r.field)._row, data: r }));
-      if (upd.length) await updateRows(TABS.AUDIT_DATA, dataTab.headers, upd);
-      await appendRows(TABS.AUDIT_DATA, dataTab.headers, result.rows.filter(r => !existing.has(r.field)));
     } else {
       result = await stageFindings(ctx, scanRows(), { polish: b.polish !== false && b.polish !== 'false' });
       const fTab = await readTab(TABS.AUDIT_FINDINGS);

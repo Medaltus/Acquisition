@@ -1142,6 +1142,23 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
 .bp-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;min-width:0}
 .bp-card h3{margin:0 0 10px;font-family:var(--font-header);font-size:14px;font-weight:500;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .bp-card h3 .r{font-size:11.5px;color:var(--muted);font-family:inherit;font-weight:400}
+.rs-type{margin-top:14px}
+.rs-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.rs-grid label{font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.rs-grid .w2{grid-column:span 2}.rs-grid .w3{grid-column:span 3}
+.rs-skus{max-height:180px;overflow:auto;border:1px solid var(--border2);border-radius:var(--radius-sm);margin-bottom:10px}
+.rs-skus td{padding:4px 8px;font-size:12px;border-bottom:1px solid var(--border2)}
+.rs-skus input{width:80px}
+.rs-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rs-st{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--bg2);color:var(--slate)}
+.rs-st.done{background:var(--green);color:var(--navy)}
+.rs-sec{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--slate);margin:14px 0 6px;font-weight:600}
+.rs-kw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rs-kw ol{margin:0;padding-left:18px;font-size:12px;line-height:1.6}
+.rs-kw .n{color:var(--muted);font-size:11px}
+.rs-tot{display:flex;gap:18px;flex-wrap:wrap;background:var(--sand);border-radius:var(--radius);padding:12px 16px;margin-top:14px;font-size:12px}
+.rs-tot b{display:block;font-size:18px;color:var(--navy)}
+.rs-note{font-size:11.5px;color:#8a5a10;margin-top:6px}
 .bp-drop{display:flex;flex-direction:column;align-items:center;gap:3px;border:1.5px dashed var(--border);border-radius:var(--radius);padding:16px;cursor:pointer;text-align:center;font-size:13px}
 .bp-drop span{font-size:11.5px;color:var(--muted)}.bp-drop.on,.bp-drop:hover{border-color:var(--navy,#0B2161);background:rgba(11,33,97,.03)}
 .bp-file{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border)}.bp-file:first-of-type{margin-top:10px}
@@ -1454,7 +1471,7 @@ mark.fl-need{background:#FBF0E2;border-bottom:1px dashed var(--warn);padding:0 2
           <h4>Expansion ladder (step 6)</h4>
           <div class="sub">If they want every channel at once, we launch them together. Otherwise this is the order we suggest the next one. Skip any they're already on.</div>
           <div class="rp-ladder">
-            <div class="rp-rung"><b class="h">① Amazon first</b><span class="k">Why:</span> biggest audience; builds awareness and a customer base that also lifts DTC.<br><span class="k">Send:</span> who lists their products now, as a question. Their two-year projection once the analysis is approved (true peers, never category leaders).<br><span class="k">Goal:</span> launch on Amazon.</div>
+            <div class="rp-rung"><b class="h">① Amazon first</b><span class="k">Why:</span> biggest audience; builds awareness and a customer base that also lifts DTC.<br><span class="k">Send:</span> who lists their products now, as a question. After the discovery call: year 1 and year 2 projections from launch-level competitors in their exact product form (Research tab), never category leaders.<br><span class="k">Goal:</span> launch on Amazon.</div>
             <div class="rp-rung"><b class="h">② Walmart fit check</b><span class="k">Why:</span> Walmart.com is changing to compete with Amazon; less competition means more organic sales and cheaper ads.<br><span class="k">Send:</span> which top competitors already sell there. Luxury? Answer the brand-image worry with data.<br><span class="k">Goal:</span> a clear yes or no.</div>
             <div class="rp-rung opt"><b class="h">③ Target+</b><span class="k">Why:</span> still close to invite-only, never auto-approved. We already sell there, so we can apply for them.<br><span class="k">Send:</span> fit summary and what the application needs. Never promise approval.<br><span class="k">Goal:</span> application in, if they want it.</div>
             <div class="rp-rung opt"><b class="h">④ TikTok Shop</b><span class="k">Why:</span> creator-driven discovery for brands that want it.<br><span class="k">Send:</span> category demand on TikTok and a creator / content plan.<br><span class="k">Goal:</span> launch if it fits the brand.</div>
@@ -1899,7 +1916,7 @@ const IP_FILES = () => [
   { k: 'Mockup', t: 'Growth and gap analysis: channel footprint', d: 'Page 1 with "what you’re missing" per channel. Built and live.', u: '/mockups/gap-analysis-channel-footprint.png' },
   { k: 'Mockup', t: 'Future Prospects side panel', d: 'The four-tab brand panel. Built and live.', u: '/mockups/future-prospects-side-panel.html' },
   { k: 'Sheet', t: 'Brand Scanner sheet', d: 'Brands (grades, addresses, revenue), Audit Data (projections), Outbound Flows.', u: DATA?.sheetUrl || '' },
-  { k: 'Code', t: 'Sales projection', d: 'True-peer rules, two-year on-ramp, cut-offs.', u: 'https://github.com/Medaltus/Acquisition/blob/main/api/_lib/projection.js' },
+  { k: 'Code', t: 'Competitor research and projections', d: 'Exact-form matching, leaders vs launch-level competitors, keyword tiers, the 75% year 1 rule.', u: 'https://github.com/Medaltus/Acquisition/blob/main/api/_lib/research.js' },
   { k: 'Code', t: 'Gmail email log (Apps Script)', d: 'Logs emails with inbound leads every 15 minutes: Sent and Replies tabs in the Jaclyn Email Log sheet. Paste into script.google.com.', u: 'https://github.com/Medaltus/Acquisition/blob/main/apps-script/email-log.gs' },
   { k: 'Code', t: 'Prospect grade scale', d: 'Points, hard stops and grade bands.', u: 'https://github.com/Medaltus/Acquisition/blob/main/api/_lib/grade.js' },
   { k: 'Code', t: 'Findings library', d: 'Every finding the analysis can pick, with its wording.', u: 'https://github.com/Medaltus/Acquisition/blob/main/api/_lib/audit.js' },
@@ -1927,7 +1944,7 @@ const IP_VARIANTS = [
     p2: 'Brand protection (Brand Registry, lookalike names) · getting stock here · reviews from zero.',
     opp: 'Two-year on-ramp: year 1, year 2, month 24, by quarter. Conservative and likely, no per-product numbers.',
     close: 'Both models: we buy and sell, or we run their account. No retainer.',
-    scan: ['Barcode matches on Amazon, and whether those listings are really theirs', 'Who already uses their name on Amazon', 'Sales projection from comparable products (Helium 10)', 'Trademark for Brand Registry', 'Whether they have US stock'],
+    scan: ['Barcode matches on Amazon, and whether those listings are really theirs', 'Who already uses their name on Amazon', 'Trademark for Brand Registry', 'Whether they have US stock'],
     skip: '3PL ship-time and storage details, Walmart and TikTok deep dives' },
   { svc: 'Amazon: already on it', ex: '',
     title: 'Taking back control of Amazon',
@@ -2307,7 +2324,7 @@ const FLOW = [
   { id: 'audit', tick: 'Day 2', sub: 'analysis sent', status: 'built',
     title: 'The growth and gap analysis', when: 'Day 2: due 2 business days after the form. Sending it starts the follow-up clock.',
     goal: 'Show them problems on their own listings they didn’t know they had, with numbers they can check.',
-    scanner: ['Amazon API: listings, sellers, Buy Box, prices vs their site, hero listing scorecard (auto-verified)', 'Helium 10 Cerebro: keyword ranks and search volume for each hero product family, plus last month for movement', 'Web research: Walmart, Target+, TikTok Shop, social, competitors (needs your check)', 'Ranks the findings and suggests the PDF cards', 'Saves the keyword baseline to Rank Snapshots'],
+    scanner: ['Amazon API: listings, sellers, Buy Box, prices vs their site, hero listing scorecard (auto-verified)', 'Helium 10 Cerebro: keyword ranks and search volume for each hero product family, plus last month for movement', 'Web research: Walmart, Target+, TikTok Shop, social (needs your check)', 'Ranks the findings and suggests the PDF cards', 'Saves the keyword baseline to Rank Snapshots'],
     you: ['Review the flagged data and pick the findings', 'Export the PDF and send it from the contact’s record in HubSpot', 'Click Mark sent, which starts the follow-up clock'],
     lead: { subj: 'Your growth and gap analysis', body: 'Two pages: where you sell today, what’s costing you on Amazon (pricing, sellers, listings, search), and the three moves we’d make first.' },
     chips: { scanner: 'Amazon + Cerebro + web, findings', you: 'Verify, send in HubSpot, Mark sent', lead: 'Analysis + 3 findings' },
@@ -3599,7 +3616,6 @@ function scorecardHtml(d) {
   const kws = [1, 2, 3, 4, 5].map(i => ({ k: val(`visibility.kw.${i}.keyword`), r: val(`visibility.kw.${i}.rank`), v: val(`visibility.kw.${i}.volume`),
     n: (rows.find(r => r.field === `visibility.kw.${i}.rank`) || {}).notes || '' })).filter(x => x.k);
   const vis = parseJ(val('visibility.summary'));
-  const comps = [1, 2, 3].map(i => ({ n: val(`competitor.${i}.name`), ch: val(`competitor.${i}.channels`), rv: val(`competitor.${i}.amazon_reviews`), s: val(`competitor.${i}.est_monthly_revenue`) })).filter(x => x.n);
   const rank = parseJ(val('amazon.best_rank'));
   const num = v => v && !isNaN(Number(v)) ? Number(v).toLocaleString('en-US') : v;
 
@@ -3614,7 +3630,7 @@ function scorecardHtml(d) {
     <div class="sc-2">
       <div class="sc-card"><h3>Search keywords${vis ? ' <span class="small muted">· Helium 10 Cerebro</span>' : ''}</h3>${kws.length ? `<table class="sc-tbl"><thead><tr><th>Keyword</th>${vis ? '<th>Searches/mo</th>' : ''}<th>Their rank</th><th></th></tr></thead><tbody>${kws.map(x => `<tr><td>${esc(x.k)}</td>${vis ? `<td>${esc(num(x.v))}</td>` : ''}<td>${x.r ? `${esc(/^\d+$/.test(x.r) ? '#' + x.r : x.r)}${x.n ? `<span class="sub">${esc(x.n)}</span>` : ''}` : '<span class="cellv q">Needs Helium 10</span>'}</td><td><a href="https://www.amazon.com/s?k=${encodeURIComponent(x.k)}" target="_blank" rel="noopener">Search</a></td></tr>`).join('')}</tbody></table>` : '<div class="small muted">No keywords yet.</div>'}
         ${vis ? `<div class="small muted" style="margin-top:8px">Page 1 for ${vis.page1Count} of their top ${vis.top10Count} non-branded keywords · ${num(String(vis.brandedVolume))} monthly searches for their brand name${vis.brandAds ? ` · ${vis.brandAds.sponsoredAds} ads on “${esc(vis.brandAds.phrase)}”` : ''}</div>` : ''}</div>
-      <div class="sc-card"><h3>Closest competitors</h3>${comps.length ? `<table class="sc-tbl"><thead><tr><th>Competitor</th><th>Ratings</th><th>Channels</th><th>Monthly sales</th></tr></thead><tbody>${comps.map(x => `<tr><td>${esc(x.n)}</td><td>${esc(num(x.rv)) || '—'}</td><td class="small">${esc(x.ch)}</td><td>${x.s ? '$' + esc(num(x.s)) : '<span class="cellv q">Needs Helium 10</span>'}</td></tr>`).join('')}</tbody></table>` : '<div class="small muted">No competitors yet.</div>'}
+      <div class="sc-card"><h3>Competitors and social</h3><div class="small muted">Competitors and sales projections are researched after the discovery call, on the brand page’s Research tab.</div>
         <div class="small muted" style="margin-top:8px">${[val('social.tiktok_followers') ? `TikTok ${num(val('social.tiktok_followers'))}` : '', val('social.instagram_followers') ? `Instagram ${num(val('social.instagram_followers'))}` : ''].filter(Boolean).join(' · ')}</div></div>
     </div>`;
 }
@@ -3622,7 +3638,7 @@ function shortName(t) { const s = String(t || ''); return s.length > 34 ? s.slic
 
 /* ───────────── Audit builder ───────────── */
 const AUD = { brandId: '', data: null, sel: null, tab: 'data', scanning: false, dirtyData: false, saveTimer: null, logoData: '', edit: null };
-const AUD_SECTIONS = ['Channel presence', 'Pricing', 'Listing control', 'Listing scorecard', 'Search visibility', 'Competitors', 'Growth signals', 'Manual notes'];
+const AUD_SECTIONS = ['Channel presence', 'Pricing', 'Listing control', 'Listing scorecard', 'Search visibility', 'Growth signals', 'Manual notes'];
 const AUD_STAGES = [['amazon', 'Amazon data'], ['web', 'Web research'], ['findings', 'Findings']];
 const CHANNELS = [['shopify', 'Your site'], ['amazon', 'Amazon'], ['walmart', 'Walmart'], ['tiktok_shop', 'TikTok Shop'], ['target_plus', 'Target+']];
 const STATUS_OPTS = ['Brand-run', 'Sold by others', 'Listed, not selling', 'Absent', 'Unknown'];
@@ -3807,7 +3823,7 @@ function initSelections(d) {
   if (!s.headline || !f.some(x => x.finding_id === s.headline)) s.headline = sug.headline || f[0]?.finding_id || '';
   s.cards = (s.cards || sug.cards || []).filter(id => f.some(x => x.finding_id === id)).slice(0, 3);
   s.overrides = s.overrides || {};
-  s.include = { market: true, callout: true, opportunity: false, partnership: true, steps: true, ...(s.include || {}) };
+  s.include = { market: true, opportunity: false, partnership: true, steps: true, ...(s.include || {}), callout: false };   // competitor callout retired: competitors are researched after the call (Research tab)
   s.model = s.model || sug.model || '1';
   s.steps = s.steps && s.steps.length ? s.steps : stepsFromCards(s.cards, f);
   s.opportunity = s.opportunity || { rows: [{ channel: 'Amazon', low: '', high: '' }], basis: '' };
@@ -3882,7 +3898,7 @@ function jumpToRow(field) {
 function renderAudit() {
   const d = AUD.data; if (!d) return;
   if (!d.scan_id) {
-    $('aud-body').innerHTML = `<div class="card"><div class="empty"><strong>No scan yet for ${esc(d.brand.brand_name)}</strong>Click Run scan. It pulls Amazon data, researches the other channels and competitors, and ranks the findings.</div></div>`;
+    $('aud-body').innerHTML = `<div class="card"><div class="empty"><strong>No scan yet for ${esc(d.brand.brand_name)}</strong>Click Run scan. It pulls Amazon data, researches the other channels, and ranks the findings.</div></div>`;
     return;
   }
   const blockers = auditBlockers();
@@ -4369,7 +4385,7 @@ function renderBuildTab() {
     </div>
     <div class="panel">
       <h3>Sections</h3><div class="hint">Turn sections on or off. “What they’re missing” adds a market fact and, for Amazon, the verified sales projection to each channel they aren’t running.</div>
-      ${[['market', 'What they’re missing (page 1)'], ['callout', 'Competitor callout'], ['opportunity', 'Opportunity estimates'], ['partnership', 'Recommended partnership'], ['steps', 'Next steps']].map(([k, l]) =>
+      ${[['market', 'What they’re missing (page 1)'], ['opportunity', 'Opportunity estimates'], ['partnership', 'Recommended partnership'], ['steps', 'Next steps']].map(([k, l]) =>
         `<label class="chk" style="margin:0 16px 8px 0"><input type="checkbox" ${s.include[k] ? 'checked' : ''} onchange="AUD.sel.include.${k}=this.checked;renderBuildTab();scheduleSave()"> ${l}</label>`).join('')}
     </div>
     ${s.include.callout ? `<div class="panel">
@@ -6662,6 +6678,123 @@ async function bpDelNote(id, nid) {
 /* Brand files: what the brand sends us, kept in its folder on the Medaltus shared drive ("Medaltus Brand Files") */
 const fmtBytes = n => !n ? '' : n < 1024 ? `${n} B` : n < 1048576 ? `${Math.round(n / 1024)} KB` : `${(n / 1048576).toFixed(1)} MB`;
 const FILE_KIND = m => /sheet|excel|csv/.test(m) ? 'XLS' : /pdf/.test(m) ? 'PDF' : /word|document/.test(m) ? 'DOC' : /presentation|powerpoint/.test(m) ? 'PPT' : /image/.test(m) ? 'IMG' : 'FILE';
+/* ───────────── Research tab: post-call Amazon competitor research + sales projections (api/research.js) ─────────────
+   Runs only when clicked. Plan product types -> check them -> run each type (2 Helium 10 calls) -> swap picks -> save workbook. */
+const RS = {};
+const rsMoney = n => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
+const rsNum = n => Math.round(Number(n) || 0).toLocaleString('en-US');
+async function rsLoad(id, force) {
+  if (RS[id] && !force) return;
+  RS[id] = { loading: true, depth: RS[id]?.depth || 3, busy: {} };
+  try { const r = await api(`/api/research?brand_id=${encodeURIComponent(id)}`); RS[id] = { ...RS[id], loading: false, types: r.types }; }
+  catch (e) { RS[id] = { ...RS[id], loading: false, error: e.message }; }
+  if (BP.id === id && BP.tab === 'rs') renderBrand();
+}
+async function rsCall(id, body, busyKey, okMsg) {
+  const st = RS[id]; st.busy[busyKey] = true; renderBrand();
+  try { const r = await api('/api/research', { method: 'POST', body: JSON.stringify({ brand_id: id, ...body }) }); if (r.types) st.types = r.types; if (okMsg) toast(typeof okMsg === 'function' ? okMsg(r) : okMsg); return r; }
+  catch (e) { toast(e.message === 'unauthorized' ? 'Sign in again' : e.message, true); }
+  finally { delete st.busy[busyKey]; renderBrand(); }
+}
+function rsPlan(id) {
+  const has = (RS[id]?.types || []).length;
+  if (has && !confirm('Find product types again? It replaces the current types and any research already run.')) return;
+  rsCall(id, { action: 'plan' }, 'plan', r => `${(r.types || []).length} product types found. Check each one, then run it.`);
+}
+function rsField(id, tid) {
+  const g = k => $(`rs-${k}-${tid}`)?.value ?? '';
+  const skus = [...document.querySelectorAll(`#rs-skus-${tid} tr[data-t]`)].filter(tr => tr.querySelector('input[type=checkbox]').checked)
+    .map(tr => ({ title: tr.dataset.t, price: Number(tr.querySelector('input[type=number]').value) || 0 }));
+  return { name: g('name'), form: g('form'), phrase: g('phrase'), exclude: g('exclude'), category: g('category'), lo: g('lo'), hi: g('hi'), skus };
+}
+function rsSave(id, tid) { return rsCall(id, { action: 'save_type', type_id: tid, type: rsField(id, tid) }, 'save-' + tid, 'Saved'); }
+async function rsRun(id, tid) {
+  await rsSave(id, tid);
+  await rsCall(id, { action: 'run', type_id: tid, depth: RS[id].depth }, 'run-' + tid, 'Research finished. Check the picks below.');
+}
+async function rsRunAll(id) {
+  for (const t of (RS[id].types || []).filter(t => t.status !== 'Done')) await rsCall(id, { action: 'run', type_id: t.id, depth: RS[id].depth }, 'run-' + t.id);
+  toast('All product types researched.');
+}
+function rsDrop(id, tid, list, asin) { rsCall(id, { action: 'drop', type_id: tid, list, asin }, 'drop-' + tid); }
+function rsBench(id, tid, v) { rsCall(id, { action: 'bench', type_id: tid, bench: v }, 'bench-' + tid, 'Benchmark updated'); }
+function rsDel(id, tid, name) { if (confirm(`Remove “${name}” from the research?`)) rsCall(id, { action: 'delete_type', type_id: tid }, 'del-' + tid); }
+async function rsWorkbook(id) {
+  const r = await rsCall(id, { action: 'workbook' }, 'wb');
+  if (r?.name) { toast(`Saved “${r.name}” to Medaltus resources`); if (BP.files) delete BP.files[id]; }
+}
+function rsPickTable(id, t, list, rows) {
+  if (!rows?.length) return '<div class="small muted">None found.</div>';
+  return `<div class="table-wrap"><table class="sc-tbl"><thead><tr><th>Brand</th><th>Product</th><th>Price</th><th>Reviews</th><th>Units sold / mo</th><th></th></tr></thead><tbody>${rows.map(r => `<tr>
+    <td>${esc(r.brand)}</td><td><a href="https://www.amazon.com/dp/${esc(r.asin)}" target="_blank" rel="noopener">${esc(String(r.title).slice(0, 90))}</a><div class="small muted mono">${esc(r.asin)}</div></td>
+    <td>${rsMoney(r.price)}</td><td>${rsNum(r.reviews)}</td><td>${rsNum(r.units_mo)}</td>
+    <td><button class="btn-link small" title="Swap for the next listing in line" onclick="rsDrop('${esc(id)}','${esc(t.id)}','${list}','${esc(r.asin)}')">Swap</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+function rsTypeCard(id, t) {
+  const ty = t.type || {}, pk = t.picks, kw = t.keywords, st = RS[id], tid = esc(t.id), bid = esc(id);
+  const busy = Object.keys(st.busy).some(k => k.endsWith('-' + t.id));
+  const skus = (ty.skus || []).map(s => `<tr data-t="${esc(s.title)}"><td><input type="checkbox" checked></td><td>${esc(s.title)}</td><td>$<input class="input" type="number" step="0.01" value="${esc(s.price)}"></td></tr>`).join('');
+  const kwList = (label, rows) => `<div><div class="rs-sec" style="margin-top:0">${label}</div>${rows?.length ? `<ol>${rows.map(k => `<li>${esc(k.p)} <span class="n">${rsNum(k.sv)} · ${rsNum(k.cp)}</span></li>`).join('')}</ol>` : '<div class="small muted">None</div>'}</div>`;
+  const proj = t.projection || [];
+  const y1 = proj.reduce((a, r) => a + r.y1s, 0), y2 = proj.reduce((a, r) => a + r.y2s, 0);
+  return `<div class="bp-card rs-type">
+    <h3><span>${esc(ty.name || 'Product type')} <span class="rs-st ${t.status === 'Done' ? 'done' : ''}">${t.status === 'Done' ? `Researched · ${pk?.depth || 3} + ${pk?.depth || 3}` : 'Not run yet'}</span></span><span class="r">${t.updated_at ? esc(fmtWhen(t.updated_at)) : ''}</span></h3>
+    <div class="rs-grid">
+      <label class="w2">Product type<input class="input" id="rs-name-${tid}" value="${esc(ty.name || '')}"></label>
+      <label class="w2">Exact form<input class="input" id="rs-form-${tid}" value="${esc(ty.form || '')}" placeholder="e.g. magnesium oxide tablets"></label>
+      <label class="w2">Amazon department<input class="input" id="rs-category-${tid}" value="${esc(ty.category || '')}"></label>
+      <label class="w2">Title must include<input class="input" id="rs-phrase-${tid}" value="${esc(ty.phrase || '')}" placeholder="e.g. magnesium oxide"></label>
+      <label class="w2">Leave out titles with<input class="input" id="rs-exclude-${tid}" value="${esc(ty.exclude || '')}" placeholder="other forms, comma separated"></label>
+      <label>Price from<input class="input" id="rs-lo-${tid}" type="number" value="${esc(ty.lo || '')}"></label>
+      <label>Price to<input class="input" id="rs-hi-${tid}" type="number" value="${esc(ty.hi || '')}"></label>
+    </div>
+    <div class="rs-sec" style="margin-top:0">Their products in this type · website prices (uncheck to leave one out)</div>
+    <div class="rs-skus" id="rs-skus-${tid}"><table style="width:100%;border-collapse:collapse"><tbody>${skus || '<tr><td class="small muted">No products in this type.</td></tr>'}</tbody></table></div>
+    <div class="rs-bar">
+      <button class="btn btn-navy btn-sm" ${busy ? 'disabled' : ''} onclick="rsRun('${bid}','${tid}')">${st.busy['run-' + t.id] ? 'Researching… about a minute' : t.status === 'Done' ? 'Run again' : 'Run research'}</button>
+      <button class="btn btn-ghost btn-sm" ${busy ? 'disabled' : ''} onclick="rsSave('${bid}','${tid}')">Save changes</button>
+      <button class="btn-link small" onclick="rsDel('${bid}','${tid}','${esc(ty.name || '')}')">Remove type</button>
+    </div>
+    ${pk ? `
+      ${(pk.notes || []).map(n => `<div class="rs-note">${esc(n)}</div>`).join('')}
+      <div class="small muted" style="margin-top:10px">${rsNum(pk.pool_n)} same-form listings in $${esc(ty.lo)}–$${esc(ty.hi)} · ${rsNum(pk.launch_n)} at launch level (under 300 reviews)</div>
+      <div class="rs-sec">Category leaders · top sellers, one per brand</div>${rsPickTable(id, t, 'leaders', pk.leaders)}
+      <div class="rs-sec">Current competitors · launch level, one per brand</div>${rsPickTable(id, t, 'comps', pk.comps)}
+      <div class="rs-sec">Benchmark</div>
+      <div class="rs-bar"><span class="small">Median units sold / mo at launch level:</span>
+        <input class="input" style="width:90px" type="number" value="${esc(pk.bench)}" onchange="rsBench('${bid}','${tid}',this.value)">
+        ${pk.bench_manual ? `<span class="small muted">set by hand (research said ${rsNum(pk.bench_auto)})</span><button class="btn-link small" onclick="rsBench('${bid}','${tid}','')">Reset</button>` : '<span class="small muted">edit to override</span>'}</div>
+      <div class="rs-sec">Keywords · searches / mo · competing products</div>
+      <div class="rs-kw">${kwList('Top 20', kw?.top)}${kwList('Opportunity', kw?.opp)}${kwList('Reach for the stars', kw?.reach)}</div>
+      <div class="rs-sec">Sales projections</div>
+      <div class="table-wrap"><table class="sc-tbl"><thead><tr><th>Product</th><th>MSRP</th><th>Year 1 projections</th><th>Year 2 projections</th></tr></thead><tbody>
+        ${proj.map(r => `<tr><td>${esc(r.title)}</td><td>${rsMoney(r.price)}</td><td>${rsNum(r.y1u)} units · ${rsMoney(r.y1s)}</td><td>${rsNum(r.y2u)} units · ${rsMoney(r.y2s)}</td></tr>`).join('')}
+        <tr><td><b>Total</b></td><td></td><td><b>${rsMoney(y1)}</b></td><td><b>${rsMoney(y2)}</b></td></tr></tbody></table></div>` : ''}
+  </div>`;
+}
+function rsView(p) {
+  const id = p.brand_id, st = RS[id], bid = esc(id);
+  if (!st || st.loading) return '<div class="bp-card"><div class="loading">Loading research…</div></div>';
+  if (st.error) return `<div class="bp-card"><div class="small" style="color:#B4472A">${esc(st.error)}</div></div>`;
+  const types = st.types || [], done = types.filter(t => t.status === 'Done');
+  const all = done.flatMap(t => t.projection || []);
+  const intro = `<div class="bp-card"><h3>Amazon competitor research <span class="r">Run after the discovery call · uses Helium 10 credits only when you click Run</span></h3>
+    <div class="small muted" style="line-height:1.6">Groups their products into exact product forms, finds category leaders and launch-level competitors in their price range, builds the three keyword lists, and projects year 1 and year 2 sales (year 1 = 75% of the launch-level benchmark’s monthly units, as the whole year; year 2 = +50%).</div>
+    <div class="rs-bar" style="margin-top:12px">
+      <button class="btn btn-primary btn-sm" ${st.busy.plan ? 'disabled' : ''} onclick="rsPlan('${bid}')">${st.busy.plan ? 'Reading their products…' : types.length ? 'Find product types again' : 'Find product types'}</button>
+      <label class="small">Depth <select class="input" style="width:auto;display:inline-block" onchange="RS['${bid}'].depth=Number(this.value)">
+        <option value="3"${st.depth === 3 ? ' selected' : ''}>3 competitors + 3 leaders</option><option value="10"${st.depth === 10 ? ' selected' : ''}>10 competitors + 10 leaders</option></select></label>
+      ${types.length ? `<button class="btn btn-navy btn-sm" ${Object.keys(st.busy).length ? 'disabled' : ''} onclick="rsRunAll('${bid}')">Run all not yet run</button>
+      <button class="btn btn-ghost btn-sm" onclick="rsCall('${bid}',{action:'add_type'},'add')">Add a product type</button>` : ''}
+      ${done.length ? `<button class="btn btn-ghost btn-sm" ${st.busy.wb ? 'disabled' : ''} onclick="rsWorkbook('${bid}')">${st.busy.wb ? 'Saving workbook…' : 'Save workbook to brand files'}</button>` : ''}
+    </div>
+    ${all.length ? `<div class="rs-tot"><div>Year 1 projections<b>${rsMoney(all.reduce((a, r) => a + r.y1s, 0))}</b>${rsNum(all.reduce((a, r) => a + r.y1u, 0))} units</div>
+      <div>Year 2 projections<b>${rsMoney(all.reduce((a, r) => a + r.y2s, 0))}</b>${rsNum(all.reduce((a, r) => a + r.y2u, 0))} units</div>
+      <div>Products<b>${all.length}</b>${done.length} of ${types.length} types researched</div></div>` : ''}
+  </div>`;
+  return intro + (types.length ? types.map(t => rsTypeCard(id, t)).join('') : '');
+}
+
 async function loadBrandFiles(id, force) {
   BP.files = BP.files || {};
   if (BP.files[id] && !force) return;
@@ -6737,10 +6870,11 @@ function renderBrand() {
     place && `<span>${esc(place)}</span>`,
     `<span>${[p.category, nProd ? `${nProd} products` : '', prices.length ? `$${Math.round(Math.min(...prices)).toLocaleString('en-US')}–$${Math.round(Math.max(...prices)).toLocaleString('en-US')}` : ''].filter(Boolean).map(esc).join(' · ')}</span>`].filter(Boolean).join('');
   const nEm = p.email ? p.email.sent + p.email.received : 0;
-  const tabs = [['ov', 'Overview'], ['audit', 'Audit'], ['pr', 'Products', nProd], ['ct', 'Contacts', (p.contacts || []).length], ['em', 'Emails', nEm], ['notes', 'Notes', (p.notes || []).length]]
+  const tabs = [['ov', 'Overview'], ['audit', 'Audit'], ['rs', 'Research', (RS[p.brand_id]?.types || []).filter(t => t.status === 'Done').length], ['pr', 'Products', nProd], ['ct', 'Contacts', (p.contacts || []).length], ['em', 'Emails', nEm], ['notes', 'Notes', (p.notes || []).length]]
     .map(([k, l, n]) => `<button class="${BP.tab === k ? 'on' : ''}" onclick="bpTab('${k}')">${l}${n ? `<span class="n">(${n})</span>` : ''}</button>`).join('');
   let body;
   if (BP.tab === 'audit') body = bpAudit(p);
+  else if (BP.tab === 'rs') body = rsView(p);
   else if (BP.tab === 'pr') body = `<div class="bp-card"><h3>Products on their website <span class="r"><label class="toggle"><input type="checkbox" ${UI.missingOnly[p.brand_id] ? 'checked' : ''} onchange="UI.missingOnly['${id}']=this.checked;renderProductTable('${id}')"> Only missing on Amazon</label></span></h3><div class="products-box table-wrap" id="prod-${id}"><div class="loading" style="padding:24px">Loading products…</div></div></div>`;
   else if (BP.tab === 'ct') body = `<div class="bp-card">${contactsBlock(p)}</div>`;
   else if (BP.tab === 'em') body = `<div class="bp-card"><h3>Emails <span class="r">${p.email ? `${p.email.sent} sent · ${p.email.received} received` : ''}</span></h3>${bpMails(p)}</div>`;
@@ -6756,6 +6890,7 @@ function renderBrand() {
     <div class="bp-tabs">${tabs}</div>${body}`;
   if (BP.tab === 'pr') loadProducts(p.brand_id);
   if (BP.tab === 'notes') loadBrandFiles(p.brand_id);
+  if (BP.tab === 'rs') rsLoad(p.brand_id);
 }
 
 /* ───────────── Discovery-call deck (Canva) ─────────────

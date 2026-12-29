@@ -2,7 +2,7 @@
  * api/inbound-pipeline.js
  *
  * Fast-track scan for website form leads. Runs ONE step per call, then starts the next call:
- *   enrich -> products -> amazon -> grade -> contacts -> audit_amazon -> audit_web -> audit_projection -> audit_findings -> review
+ *   enrich -> products -> amazon -> grade -> contacts -> audit_amazon -> audit_web -> audit_findings -> review
  * Brands added by hand on Future Prospects (lead_source "manual", no inbound_at) get the prospect scan instead:
  *   enrich -> products -> amazon -> grade -> scanned
  * Each step reuses the existing endpoint's code, so inbound brands get exactly the same scan as outbound ones.
@@ -28,7 +28,7 @@ const MAX_ATTEMPTS = 3;
 const MAX_KICKS_PER_CRON = 5;
 
 export const PROSPECT_STEPS = ['enrich', 'products', 'amazon', 'grade'];
-const ALL_STEPS = [...new Set([...INBOUND_STEPS, ...PROSPECT_STEPS])];
+const ALL_STEPS = [...new Set([...INBOUND_STEPS, ...PROSPECT_STEPS, 'audit_projection'])];   // audit_projection: retired, kept so parked leads move on
 const isProspectRun = b => !b.inbound_at && String(b.lead_source || '').includes('manual');
 const next = (step, b) => isProspectRun(b)
   ? PROSPECT_STEPS[PROSPECT_STEPS.indexOf(step) + 1] || 'scanned'
@@ -70,9 +70,10 @@ async function runStep(brand) {
       const out = await runHandler(findContacts, { brand_id: id });
       return { step: next('contacts', brand), note: out.statusCode >= 400 ? `Contact search: ${errText(out)}` : '' };
     }
+    case 'audit_projection':   // retired step: leads parked here move on to findings
+      return { step: 'audit_findings' };
     case 'audit_amazon':
     case 'audit_web':
-    case 'audit_projection':
     case 'audit_findings': {
       const stage = brand.inbound_step.replace('audit_', '');
       let scanId = '';
