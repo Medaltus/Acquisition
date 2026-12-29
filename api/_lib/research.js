@@ -136,7 +136,7 @@ Amazon search phrases (index | phrase):
 ${pool.map((k, i) => `${i} | ${k.phrase}`).join('\n')}
 
 List the phrases to DROP: other brand or product names, other forms or product types, scents, flavors, sizes or
-ingredients the brand clearly doesn't carry, claims that need proof (clinically proven, organic, vegan, non-toxic unless
+ingredients the brand clearly doesn't carry, packs, sets, samplers or minis unless the brand sells those, claims that need proof (clinically proven, organic, vegan, non-toxic unless
 shown in their titles), and medical or disease claims. Keep general category, gift and occasion phrases that fit.
 JSON only: {"drop":[indexes]}`;
   const r = parseJson(await askClaude({ system: 'You are an Amazon keyword analyst. Answer with JSON only.', prompt, maxTokens: 3000, model: SMART() }));
