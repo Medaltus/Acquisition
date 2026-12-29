@@ -6676,7 +6676,10 @@ function bpFiles(p) {
   if (!d || d.loading) return `<div class="bp-card" style="max-width:760px;margin-top:14px">${head}<div class="loading">Loading files…</div></div>`;
   if (d.error) return `<div class="bp-card" style="max-width:760px;margin-top:14px">${head}<div class="small" style="color:var(--red,#B4472A)">${esc(d.error)}</div></div>`;
   if (!d.ready) return `<div class="bp-card" style="max-width:760px;margin-top:14px">${head}<div class="empty" style="text-align:left"><strong>One-time setup</strong>
-    In the Medaltus shared drive, make a folder named <b>${esc(d.folder_name)}</b> and share it with <b>${esc(d.service_email)}</b> as <b>Content manager</b>. Then reopen this tab.</div></div>`;
+    <ol style="margin:6px 0 0 18px;padding:0;line-height:1.7">${d.api_off ? `<li><a href="${esc(safeUrl(d.enable_url))}" target="_blank" rel="noopener">Turn on the Google Drive API</a> for the dashboard's Google Cloud project (click <b>Enable</b>).</li>` : ''}
+    <li>In the Medaltus shared drive, make a folder named <b>${esc(d.folder_name)}</b>.</li>
+    <li>Share that folder with <b>${esc(d.service_email)}</b> as <b>Content manager</b>.</li></ol>
+    <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="loadBrandFiles('${id}',true)">Check again</button></div></div>`;
   const rows = (d.files || []).map(f => `<div class="bp-file"><span class="k">${FILE_KIND(f.mime)}</span>
     <div class="nm"><a href="${esc(safeUrl(f.view))}" target="_blank" rel="noopener">${esc(f.name)}</a><div class="m">${esc(fmtWhen(f.at))}${f.size ? ' · ' + fmtBytes(f.size) : ''}${f.by ? ' · ' + esc(f.by) : ''}</div></div>
     <a class="btn btn-ghost btn-sm" href="${esc(safeUrl(f.view))}" target="_blank" rel="noopener">View</a>${f.download ? `<a class="btn btn-ghost btn-sm" href="${esc(safeUrl(f.download))}" target="_blank" rel="noopener">Download</a>` : ''}

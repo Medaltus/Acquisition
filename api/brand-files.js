@@ -57,6 +57,10 @@ export default async function handler(req, res) {
     }
     return res.status(400).json({ error: 'Unknown action' });
   } catch (err) {
+    const off = String(err.message).match(/Drive API has not been used in project (\d+)|drive\.googleapis\.com[^"]*project=(\d+)/);
+    if (off) return res.status(req.method === 'GET' ? 200 : 409).json({ ...notReady(), api_off: true,
+      enable_url: `https://console.cloud.google.com/apis/library/drive.googleapis.com?project=${off[1] || off[2]}`,
+      error: 'Turn on the Google Drive API for the dashboard\'s Google Cloud project first.' });
     return res.status(500).json({ error: err.message });
   }
 }
