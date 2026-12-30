@@ -4723,8 +4723,8 @@ function emailCard(p) {
 
 /* Where an inbound lead is in the reply flow (Inbound Flow › Once they reply). Touches come from the email log;
    the call, proposal and outcome are set by hand. */
-const IB_FLOW = [['reply', 'First reply'], ['touch2', 'Follow-up'], ['touch3', 'Touch 3'], ['replied', 'They replied'], ['call', 'Call'], ['proposal', 'Proposal'], ['won', 'Partner']];
-const IB_STAGES = { call_booked: 'Call booked', no_show: 'No-show', call_held: 'Call held', proposal_sent: 'Proposal sent', won: 'Partner', not_now: 'Not now', not_fit: 'Not a fit', lost: 'Closed out', spam: 'Spam (remove)' };
+const IB_FLOW = [['reply', 'First reply'], ['touch2', 'Follow-up'], ['touch3', 'Touch 3'], ['replied', 'They replied'], ['call', 'Call'], ['proposal', 'Proposal'], ['align', 'Alignment call'], ['contract', 'Contract'], ['won', 'Partner']];
+const IB_STAGES = { call_booked: 'Call booked', no_show: 'No-show', call_held: 'Call held', proposal_sent: 'Proposal sent', contract_sent: 'Contract sent', won: 'Partner', not_now: 'Not now', not_fit: 'Not a fit', lost: 'Closed out', spam: 'Spam (remove)' };
 function ibFlow(p) {
   const msgs = [...(p.email?.recent || [])].sort((a, b) => String(a.sent_at).localeCompare(String(b.sent_at)));
   const firstIn = msgs.find(m => m.direction !== 'Sent');
@@ -4735,9 +4735,13 @@ function ibFlow(p) {
   const n = Math.min(sends.length, 3), last = sends[sends.length - 1];
   // The partner opportunity (or a proposal) attached to an email you sent moves the lead to Proposal sent by itself,
   // unless a later stage (partner, not now, not a fit…) was set by hand
-  const propAt = parseDate(p.email?.proposal_at);
-  const autoProp = !!propAt && ['', 'call_booked', 'no_show', 'call_held'].includes(p.reply_stage || '');
-  const st = autoProp ? 'proposal_sent' : (p.reply_stage || ''), stAt = autoProp ? p.email.proposal_at : p.reply_stage_at;
+  // Same for the contract: a contract or agreement attached to an email you sent moves the lead to Contract sent
+  const propAt = parseDate(p.email?.proposal_at), contAt = parseDate(p.email?.contract_at);
+  const early = ['', 'call_booked', 'no_show', 'call_held'];
+  const autoCont = !!contAt && [...early, 'proposal_sent'].includes(p.reply_stage || '');
+  const autoProp = !autoCont && !!propAt && early.includes(p.reply_stage || '');
+  const st = autoCont ? 'contract_sent' : autoProp ? 'proposal_sent' : (p.reply_stage || '');
+  const stAt = autoCont ? p.email.contract_at : autoProp ? p.email.proposal_at : p.reply_stage_at;
   const done = new Set(), skip = new Set();
   // Older lead: the first reply went out weeks after the form, and they haven't answered. Re-engage lane.
   if (!firstIn && !st && sends.length && parseDate(p.inbound_at) && dayDiff(parseDate(sends[0].sent_at), parseDate(p.inbound_at)) > RE_LATE_DAYS) {
@@ -4753,7 +4757,7 @@ function ibFlow(p) {
   }
   if (n >= 1) done.add('reply'); if (n >= 2) done.add('touch2'); if (n >= 3) done.add('touch3');
   if (firstIn) { done.add('replied'); if (n < 2) skip.add('touch2'); if (n < 3) skip.add('touch3'); }
-  if (['call_held', 'proposal_sent', 'won'].includes(st)) done.add('call');
+  if (['call_held', 'proposal_sent', 'contract_sent', 'won'].includes(st)) done.add('call');
   let callAt = parseDate(p.call_at), st2 = st;
   // A booking confirmation in the email log ("Appointment booked: … @ Tue Dec 15, 2026 11am") newer than the saved call
   // means a call is (re)booked, even if the stage wasn't updated by hand
@@ -4770,7 +4774,13 @@ function ibFlow(p) {
   const afterCall = callAt ? msgs.filter(m => parseDate(m.sent_at) > callAt) : [];
   const sentAfter = afterCall.filter(m => m.direction === 'Sent'), replyAfter = afterCall.filter(m => m.direction !== 'Sent');
   const ago = d => { const k = dayDiff(new Date(), d); return k <= 0 ? 'today' : k === 1 ? '1 day ago' : `${k} days ago`; };
-  if (['proposal_sent', 'won'].includes(st)) done.add('proposal');
+  if (['proposal_sent', 'contract_sent', 'won'].includes(st)) done.add('proposal');
+  // Alignment call: the call on your calendar after the proposal went out (walk through the proposal, then the contract)
+  const propDay = st === 'proposal_sent' ? parseDate(stAt) : null;
+  const alignCalls = propDay ? cal.filter(d => d > propDay) : [];
+  const alignNext = alignCalls.find(d => d > nowD), alignLast = alignCalls.filter(d => d <= nowD).pop();
+  if (alignLast && !alignNext) done.add('align');
+  if (['contract_sent', 'won'].includes(st)) { done.add('align'); done.add('contract'); }
   if (st === 'won') done.add('won');
   const bday = (d, k) => addBizDays(parseDate(d), k);
   let text, next = '', due = null, tone = 'st-na', nextId = '';
@@ -4783,7 +4793,10 @@ function ibFlow(p) {
   else if (st === 'not_fit') { text = 'Not a fit'; }
   else if (st === 'spam') { text = 'Spam'; tone = 'st-bad'; }
   else if (st === 'lost') { text = 'Closed out'; }
-  else if (st === 'proposal_sent') { text = `Proposal sent ${shortDay(parseDate(stAt))}`; next = 'Follow up on the proposal'; due = bday(stAt, 3); nextId = 'won'; }
+  else if (st === 'contract_sent') { text = `Contract sent ${shortDay(parseDate(stAt))}`; next = 'Follow up on the signed contract'; due = bday(stAt, 3); nextId = 'won'; }
+  else if (st === 'proposal_sent' && alignNext) { text = `Proposal sent ${shortDay(propDay)} · alignment call ${shortDay(alignNext)}, ${callTime(alignNext)}`; tone = 'st-ok'; next = 'Hold the alignment call'; due = alignNext; nextId = 'align'; }
+  else if (st === 'proposal_sent' && alignLast) { text = `Alignment call held ${shortDay(alignLast)} · ${ago(alignLast)}`; next = 'Send the contract'; due = addBizDays(alignLast, 1); nextId = 'contract'; }
+  else if (st === 'proposal_sent') { text = `Proposal sent ${shortDay(parseDate(stAt))}`; next = 'Follow up and book the alignment call'; due = bday(stAt, 3); nextId = 'align'; }
   else if (st === 'call_held') { const d = callAt || parseDate(p.reply_stage_at); text = `Call held ${shortDay(d)} · ${ago(d)}`; next = 'Recap + proposal'; due = addBizDays(d, 1); nextId = 'proposal'; }
   else if (st2 === 'no_show') {
     const d = callAt || parseDate(p.reply_stage_at), base = `No-show ${shortDay(d)}${callAt ? ', ' + callWhen : ''}`;

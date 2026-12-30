@@ -7,6 +7,7 @@
 import { TABS, STATUS, OUTREACH_STAGES, OUTREACH_CLOSED, EMAIL_LOG_SHEET_ID } from './_lib/schema.js';
 
 // Attachment names that count as the proposal ("2026-12 Medaltus + QualityStar Partnership Opportunity.pdf")
+const CONTRACT_FILE = /contract|agreement/i;
 const PROPOSAL_FILE = /partner(ship)?\s+opportunity|proposal|partner\s+brief|growth\s+plan/i;
 import { pixelUrl } from './email-open.js';
 import { readTab } from './_lib/sheets.js';
@@ -119,6 +120,10 @@ export default async function handler(req, res) {
         x.proposal_at = e.sent_at;
         x.proposal_file = String(e.attachments).split(' | ').find(f => PROPOSAL_FILE.test(f)) || '';
         x.proposal_url = e.gmail_url || '';
+      }
+      if (e.direction === 'Sent' && CONTRACT_FILE.test(String(e.attachments || ''))) {
+        x.contract_at = e.sent_at;
+        x.contract_file = String(e.attachments).split(' | ').find(f => CONTRACT_FILE.test(f)) || '';
       }
       x.recent.push({ direction: e.direction, sent_at: e.sent_at, from: e.from, to: e.to, subject: e.subject,
         preview: String(e.preview || '').slice(0, 300), hours_to_reply: e.hours_to_reply || '', gmail_url: e.gmail_url, attachments: e.attachments || '' });
