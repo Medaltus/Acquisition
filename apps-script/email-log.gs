@@ -32,18 +32,22 @@
  * matches a lead the same way as email, or when the name in a booking-page title ("30 min with Jaclyn (Kassandra Ollivierre)")
  * or a guest's name matches a lead's contact name (people often book from a personal Gmail).
  *
+ * Attachment names are logged too, so a partner opportunity (or proposal) attached to an email to a lead moves that lead to
+ * "Proposal sent" on the dashboard by itself.
+ *
  * Setup, once (and again after pasting a new version):
  *   1. script.google.com > New project > paste this file over the default code > Save.
  *   2. Choose installTrigger in the function menu > Run > allow access to Gmail, Calendar and Sheets.
  *   3. Choose backfill > Run, to log the last 60 days.
+ *   4. (Once, after updating to the version with attachments) choose fillAttachments > Run.
  */
 const SCANNER_SHEET_ID = '1E-8rKqGNJO6qkUnYj4TxFMRQEqPzR-3Mj9zs2IJwXFk';   // Brand Scanner: read only
 const LOG_SHEET_ID = '1XY5fAKDoTyIe-9ZCg2n4CnncZGzJmySnF9THx7vpRSw';       // Jaclyn Email Log
 const TABS = {
   Sent: { name: 'Sent', headers: ['message_id', 'thread_id', 'brand_id', 'brand_name', 'sent_at', 'from', 'to', 'cc',
-    'subject', 'preview', 'gmail_url', 'logged_by', 'logged_at'] },
+    'subject', 'preview', 'gmail_url', 'logged_by', 'logged_at', 'attachments'] },
   Replies: { name: 'Replies', headers: ['message_id', 'thread_id', 'brand_id', 'brand_name', 'received_at', 'from', 'to', 'cc',
-    'subject', 'preview', 'replying_to', 'hours_to_reply', 'gmail_url', 'logged_by', 'logged_at'] },
+    'subject', 'preview', 'replying_to', 'hours_to_reply', 'gmail_url', 'logged_by', 'logged_at', 'attachments'] },
   Calls: { name: 'Calls', headers: ['event_id', 'brand_id', 'brand_name', 'start', 'end', 'title', 'guests', 'matched_by',
     'calendar_of', 'logged_at'] },
 };
@@ -153,11 +157,12 @@ function run_(query, maxThreads) {
           const url = 'https://mail.google.com/mail/u/0/#all/' + threadId;
           const base = [id, threadId, brand.id, brand.name, m.getDate().toISOString(), from.join(', '), to.join(', '), cc.join(', '),
             m.getSubject(), preview_(m.getPlainBody())];
-          if (ours) sentRows.push(base.concat([url, me, now]));
+          const files = attachmentNames_(m);
+          if (ours) sentRows.push(base.concat([url, me, now, files]));
           else replyRows.push(base.concat([
             prevOurs ? prevOurs.getSubject() + ' (' + prevOurs.getDate().toISOString().slice(0, 10) + ')' : '',
             prevOurs ? Math.round((m.getDate() - prevOurs.getDate()) / 36e5 * 10) / 10 : '',
-            url, me, now]));
+            url, me, now, files]));
         });
       });
       if (threads.length < 100) break;
@@ -168,6 +173,35 @@ function run_(query, maxThreads) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/** File names attached to a message ("2026-12 Medaltus + QualityStar Partnership Opportunity.pdf | ..."), inline images left out.
+ *  The dashboard reads these: a partner opportunity or proposal attached to an email you send marks the lead "Proposal sent". */
+function attachmentNames_(m) {
+  try { return m.getAttachments({ includeInlineImages: false }).map(a => a.getName()).join(' | ').slice(0, 500); }
+  catch (e) { return ''; }
+}
+
+/** Run once after pasting this version: fills in the attachments column for emails logged before it existed (last 60 days). */
+function fillAttachments() {
+  const book = SpreadsheetApp.openById(LOG_SHEET_ID);
+  [TABS.Sent, TABS.Replies].forEach(def => {
+    const sh = tab_(book, def);
+    if (sh.getLastRow() < 2) return;
+    const h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+    const idCol = h.indexOf('message_id'), atCol = h.indexOf('attachments'), dateCol = h.indexOf(def === TABS.Sent ? 'sent_at' : 'received_at');
+    const v = sh.getRange(2, 1, sh.getLastRow() - 1, h.length).getValues();
+    const since = Date.now() - 60 * 864e5;
+    let n = 0;
+    v.forEach((r, i) => {
+      if (String(r[atCol]) || new Date(r[dateCol]).getTime() < since) return;
+      let m = null; try { m = GmailApp.getMessageById(String(r[idCol])); } catch (e) {}
+      if (!m) return;
+      const names = attachmentNames_(m);
+      if (names) { sh.getRange(i + 2, atCol + 1).setValue(names); n++; }
+    });
+    console.log(def.name + ': filled attachments on ' + n + ' emails');
+  });
 }
 
 /** The message's own words: quoted earlier emails and signatures' reply chains cut off. */
@@ -193,6 +227,11 @@ function tab_(book, def) {
     sh.setFrozenRows(1);
     // Only the columns we use: a sheet counts every cell toward its 10 million cell limit, empty or not
     if (sh.getMaxColumns() > def.headers.length) sh.deleteColumns(def.headers.length + 1, sh.getMaxColumns() - def.headers.length);
+  } else if (sh.getLastColumn() < def.headers.length) {
+    // A column added in a newer version of this script (e.g. attachments): add its header to the existing tab
+    const have = sh.getLastColumn();
+    if (sh.getMaxColumns() < def.headers.length) sh.insertColumnsAfter(sh.getMaxColumns(), def.headers.length - sh.getMaxColumns());
+    sh.getRange(1, have + 1, 1, def.headers.length - have).setValues([def.headers.slice(have)]).setFontWeight('bold');
   }
   return sh;
 }

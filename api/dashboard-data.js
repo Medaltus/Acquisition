@@ -5,6 +5,9 @@
  * Auth: x-dashboard-key header must equal DASHBOARD_PASSWORD.
  */
 import { TABS, STATUS, OUTREACH_STAGES, OUTREACH_CLOSED, EMAIL_LOG_SHEET_ID } from './_lib/schema.js';
+
+// Attachment names that count as the proposal ("2026-12 Medaltus + QualityStar Partnership Opportunity.pdf")
+const PROPOSAL_FILE = /partner(ship)?\s+opportunity|proposal|partner\s+brief|growth\s+plan/i;
 import { pixelUrl } from './email-open.js';
 import { readTab } from './_lib/sheets.js';
 import { isDashboardAuthorized } from './_lib/util.js';
@@ -111,8 +114,14 @@ export default async function handler(req, res) {
       const x = (emailsBy[e.brand_id] ||= { sent: 0, received: 0, last_sent_at: '', last_reply_at: '', last_direction: '', recent: [] });
       if (e.direction === 'Sent') { x.sent++; x.last_sent_at = e.sent_at; } else { x.received++; x.last_reply_at = e.sent_at; }
       x.last_direction = e.direction;
+      // A partner opportunity / proposal attached to an email we sent: the dashboard marks the lead "Proposal sent" from it
+      if (e.direction === 'Sent' && PROPOSAL_FILE.test(String(e.attachments || ''))) {
+        x.proposal_at = e.sent_at;
+        x.proposal_file = String(e.attachments).split(' | ').find(f => PROPOSAL_FILE.test(f)) || '';
+        x.proposal_url = e.gmail_url || '';
+      }
       x.recent.push({ direction: e.direction, sent_at: e.sent_at, from: e.from, to: e.to, subject: e.subject,
-        preview: String(e.preview || '').slice(0, 300), hours_to_reply: e.hours_to_reply || '', gmail_url: e.gmail_url });
+        preview: String(e.preview || '').slice(0, 300), hours_to_reply: e.hours_to_reply || '', gmail_url: e.gmail_url, attachments: e.attachments || '' });
       if (x.recent.length > 8) x.recent.shift();
     }
     // Form submissions the scanner couldn't turn into a brand (personal email, no brand name), last 30 days.
