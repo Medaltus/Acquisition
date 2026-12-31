@@ -6958,11 +6958,11 @@ function azVelocity(p) {
     ${v.how === 'title' ? '<div class="rs-note">Nothing listed under their brand name; these listings have their name in the title and may be resellers’.</div>' : ''}
     <div class="rs-tot" style="margin:4px 0 12px"><div>Units, last 30 days<b>${n0(sum('units_30d'))}</b>${selling} of ${L.length} listings selling</div>
       <div>Revenue, last 30 days<b>${money(sum('revenue_30d'))}</b>estimated</div>
-      <div>Units, last 12 months<b>${n0(sum('units_12m'))}</b>about ${n0(sum('units_12m') / 12)} a month</div>
+      <div>Units, last 12 months<b>${n0(sum('units_12m'))}</b>${L.some(r => !r.units_12m && r.units_30d) ? 'newer listings have no 12-month data yet' : `about ${n0(sum('units_12m') / 12)} a month`}</div>
       <div>Buy Box seller${sellers.length === 1 ? '' : 's'}<b style="font-size:15px">${esc(sellers.slice(0, 3).join(', ') || '—')}</b>${sellers.length > 3 ? `+${sellers.length - 3} more` : ''}</div></div>
     <div class="table-wrap"><table class="sc-tbl"><thead><tr><th>Listing</th><th>Price</th><th>Units / 30 days</th><th>Revenue / 30 days</th><th>Units / 12 mo</th><th>Reviews</th><th>Buy Box</th></tr></thead><tbody>
     ${L.map(r => `<tr><td><a href="https://www.amazon.com/dp/${esc(r.asin)}" target="_blank" rel="noopener">${esc(r.title.slice(0, 80))}</a><div class="small muted mono">${esc(r.asin)}${r.brand && r.brand !== p.brand_name ? ` · ${esc(r.brand)}` : ''}</div></td>
-      <td>${r.price ? money(r.price) : '—'}</td><td>${n0(r.units_30d)}</td><td>${money(r.revenue_30d)}</td><td>${n0(r.units_12m)}</td>
+      <td>${r.price ? money(r.price) : '—'}</td><td>${n0(r.units_30d)}</td><td>${money(r.revenue_30d)}</td><td>${r.units_12m ? n0(r.units_12m) : r.units_30d ? '<span class="small muted">New: no 12-month data</span>' : '0'}</td>
       <td>${n0(r.reviews)}${r.rating ? ` · ${r.rating}★` : ''}</td><td>${esc(r.seller || '—')}${r.sellers > 1 ? `<div class="small muted">${r.sellers} sellers</div>` : ''}</td></tr>`).join('')}
     </tbody></table></div></div>`;
 }
