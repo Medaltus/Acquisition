@@ -86,6 +86,9 @@
     },
     "api/research.js": {
       "maxDuration": 300
+    },
+    "api/amazon-velocity.js": {
+      "maxDuration": 60
     }
   },
   "crons": [

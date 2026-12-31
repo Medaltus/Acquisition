@@ -6894,7 +6894,7 @@ function renderBrand() {
   let body;
   if (BP.tab === 'audit') body = bpAudit(p);
   else if (BP.tab === 'rs') body = rsView(p);
-  else if (BP.tab === 'pr') body = `<div class="bp-card"><h3>Products on their website <span class="r"><label class="toggle"><input type="checkbox" ${UI.missingOnly[p.brand_id] ? 'checked' : ''} onchange="UI.missingOnly['${id}']=this.checked;renderProductTable('${id}')"> Only missing on Amazon</label></span></h3><div class="products-box table-wrap" id="prod-${id}"><div class="loading" style="padding:24px">Loading products…</div></div></div>`;
+  else if (BP.tab === 'pr') body = `${azVelocity(p)}<div class="bp-card"><h3>Products on their website <span class="r"><label class="toggle"><input type="checkbox" ${UI.missingOnly[p.brand_id] ? 'checked' : ''} onchange="UI.missingOnly['${id}']=this.checked;renderProductTable('${id}')"> Only missing on Amazon</label></span></h3><div class="products-box table-wrap" id="prod-${id}"><div class="loading" style="padding:24px">Loading products…</div></div></div>`;
   else if (BP.tab === 'ct') body = `<div class="bp-card">${contactsBlock(p)}</div>`;
   else if (BP.tab === 'em') body = `<div class="bp-card"><h3>Emails <span class="r">${p.email ? `${p.email.sent} sent · ${p.email.received} received` : ''}</span></h3>${bpMails(p)}</div>`;
   else if (BP.tab === 'notes') body = `<div class="bp-card" style="max-width:760px"><h3>Notes</h3>${bpNotes(p)}</div>${bpFiles(p)}`;
@@ -6939,6 +6939,44 @@ function deckBtn(p) {
   if (p.deck_url) return `<a class="btn btn-navy btn-sm" href="${esc(p.deck_url)}" target="_blank" rel="noopener" title="Built ${esc(fmtDate(p.deck_at))}">Open call deck</a><button class="btn-link small" onclick="buildDeck('${id}', true)">Rebuild</button>`;
   return `<button class="btn btn-navy btn-sm" onclick="buildDeck('${id}')">Build call deck</button>`;
 }
+/* ───────────── Amazon sales velocity (Products tab) ─────────────
+   Their listings on Amazon with estimated units and revenue, from Helium 10 (api/amazon-velocity.js). Refreshed by hand. */
+function azVelocity(p) {
+  const id = esc(p.brand_id); let v = null;
+  try { v = JSON.parse(p.amazon_velocity || 'null'); } catch { v = null; }
+  const busy = UI.velBusy === p.brand_id;
+  const btn = `<button class="btn btn-ghost btn-sm" ${busy ? 'disabled' : ''} onclick="azVelRefresh('${id}')">${busy ? 'Checking Amazon…' : v ? 'Refresh' : 'Check Amazon sales'}</button>`;
+  const head = `<h3>Amazon sales velocity <span class="r">${v ? `Helium 10 estimates · ${esc(fmtWhen(p.amazon_velocity_at))} ` : ''}${btn}</span></h3>`;
+  if (!v) return `<div class="bp-card">${head}<div class="small muted">Not checked yet. Pulls their live Amazon listings with estimated units and revenue (one Helium 10 search).</div></div>`;
+  const L = v.listings || [];
+  if (!L.length) return `<div class="bp-card">${head}<div class="small muted">No Amazon listings found under ${esc(p.brand_name)}${p.amazon_brand_name ? ` or ${esc(p.amazon_brand_name)}` : ''}.</div></div>`;
+  const sum = k => L.reduce((a, r) => a + (Number(r[k]) || 0), 0);
+  const money = n => '$' + Math.round(n).toLocaleString('en-US'), n0 = n => Math.round(n).toLocaleString('en-US');
+  const selling = L.filter(r => r.units_30d > 0).length;
+  const sellers = [...new Set(L.map(r => r.seller).filter(Boolean))];
+  return `<div class="bp-card">${head}
+    ${v.how === 'title' ? '<div class="rs-note">Nothing listed under their brand name; these listings have their name in the title and may be resellers’.</div>' : ''}
+    <div class="rs-tot" style="margin:4px 0 12px"><div>Units, last 30 days<b>${n0(sum('units_30d'))}</b>${selling} of ${L.length} listings selling</div>
+      <div>Revenue, last 30 days<b>${money(sum('revenue_30d'))}</b>estimated</div>
+      <div>Units, last 12 months<b>${n0(sum('units_12m'))}</b>about ${n0(sum('units_12m') / 12)} a month</div>
+      <div>Buy Box seller${sellers.length === 1 ? '' : 's'}<b style="font-size:15px">${esc(sellers.slice(0, 3).join(', ') || '—')}</b>${sellers.length > 3 ? `+${sellers.length - 3} more` : ''}</div></div>
+    <div class="table-wrap"><table class="sc-tbl"><thead><tr><th>Listing</th><th>Price</th><th>Units / 30 days</th><th>Revenue / 30 days</th><th>Units / 12 mo</th><th>Reviews</th><th>Buy Box</th></tr></thead><tbody>
+    ${L.map(r => `<tr><td><a href="https://www.amazon.com/dp/${esc(r.asin)}" target="_blank" rel="noopener">${esc(r.title.slice(0, 80))}</a><div class="small muted mono">${esc(r.asin)}${r.brand && r.brand !== p.brand_name ? ` · ${esc(r.brand)}` : ''}</div></td>
+      <td>${r.price ? money(r.price) : '—'}</td><td>${n0(r.units_30d)}</td><td>${money(r.revenue_30d)}</td><td>${n0(r.units_12m)}</td>
+      <td>${n0(r.reviews)}${r.rating ? ` · ${r.rating}★` : ''}</td><td>${esc(r.seller || '—')}${r.sellers > 1 ? `<div class="small muted">${r.sellers} sellers</div>` : ''}</td></tr>`).join('')}
+    </tbody></table></div></div>`;
+}
+async function azVelRefresh(id) {
+  const p = DATA.prospects.find(x => x.brand_id === id); if (!p || UI.velBusy) return;
+  UI.velBusy = id; renderBrand();
+  try {
+    const r = await api('/api/amazon-velocity', { method: 'POST', body: JSON.stringify({ brand_id: id }) });
+    p.amazon_velocity = JSON.stringify({ how: r.how, listings: r.listings }); p.amazon_velocity_at = r.at;
+    toast(r.listings.length ? `${r.listings.length} Amazon listings checked` : 'No Amazon listings found');
+  } catch (e) { toast(`Amazon check failed: ${e.message}`, true); }
+  UI.velBusy = ''; renderBrand();
+}
+
 async function buildDeck(id, rebuild) {
   const p = DATA.prospects.find(x => x.brand_id === id); if (!p || UI.deckBusy) return;
   if (rebuild && !confirm(`Build a new call deck for ${p.brand_name}? The old one stays in Canva; the button will open the new one.`)) return;
