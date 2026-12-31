@@ -15,7 +15,7 @@
  * { type: 'flow', brand_id, action: 'save', data: { ...outbound flow choices } }
  * { type: 'flow', brand_id, action: 'outcome', outcome: 'yes' | 'notnow' | 'notint' | '' }
  * { type: 'flow', brand_id, action: 'mark', step: 'li1' | 'li2', done: true | false }   (LinkedIn steps, done by hand)
- * { type: 'note', action: 'add', brand_id, brand_name, kind: 'note' | 'call' | 'decision', text }
+ * { type: 'note', action: 'add', brand_id, brand_name, kind: 'note' | 'call' | 'outline' | 'decision', text }
  * { type: 'note', action: 'edit', note_id, text }
  * { type: 'note', action: 'delete', note_id }
  * { type: 'dnc', action: 'add' | 'remove', values: [email or domain], brand_id?, brand_name?, reason? }
@@ -292,7 +292,7 @@ export default async function handler(req, res) {
       if (body.action === 'add') {
         const text = String(body.text || '').trim().slice(0, 20000);
         if (!text) return res.status(400).json({ error: 'The note is empty' });
-        const kind = ['note', 'call', 'decision'].includes(body.kind) ? body.kind : 'note';
+        const kind = ['note', 'call', 'outline', 'decision'].includes(body.kind) ? body.kind : 'note';
         const note = { note_id: `N${Date.now().toString(36)}`, brand_id: String(body.brand_id || ''), brand_name: String(body.brand_name || ''),
           kind, text, created_at: nowIso() };
         await appendRows(TABS.NOTES, notes.headers, [note]);
