@@ -11,7 +11,9 @@
  *     - only listings in the same exact form and the brand's price range (a quick AI pass drops other forms,
  *       packs, bundles, dupes and holiday-only items)
  *     - category leaders: the top sellers over the last 12 months, one listing per brand
- *     - current competitors: launch-level listings (under 300 reviews), one per brand, leaders' brands left out
+ *     - current competitors: launch-level listings (under 300 reviews, or 3x the brand's own reviews if more), one per
+ *       brand, leaders' brands left out, picked by the BSR closest to the brand's own listing (its ASIN, if given)
+ *       or to the middle of the launch-level pack
  *     - benchmark: median monthly units of ALL launch-level listings (12-month sales / 12, so December
  *       doesn't inflate it)
  *     - keywords: Top 20 (highest search volume), Opportunity (lowest competition with 300+ searches) and
@@ -107,6 +109,13 @@ const slim = r => ({
   units_mo: Math.round((Number(r.child_year_sales) || 0) / 12), units_30d: Number(r.child_monthly_sales) || 0, rank: Number(r.sales_rank) || null,
 });
 
+/** Nearest BSR first (compared on a log scale, so 2,000 vs 4,000 counts the same as 20,000 vs 40,000); unranked last. */
+function byCloseness(rows, target) {
+  if (!target) return rows;
+  const d = r => (r.rank ? Math.abs(Math.log(r.rank) - Math.log(target)) : Infinity);
+  return [...rows].sort((a, b) => d(a) - d(b) || b.units_mo - a.units_mo);
+}
+
 /** Picks up to n listings, one per brand, skipping brands in `skip`. */
 function distinct(rows, n, skip = new Set()) {
   const out = [], used = new Set(skip);
@@ -173,8 +182,20 @@ export async function researchType(brand, type, depth = 3) {
 
   const leaders = distinct(matched, n);
   const leaderBrands = new Set(leaders.map(r => brandKey(r.brand)));
-  const launch = matched.filter(r => r.reviews < LAUNCH_REVIEWS && !leaderBrands.has(brandKey(r.brand)));
-  const comps = distinct(launch, n);
+  // Their own listing, when they gave its ASIN: its BSR is the target, and its reviews if they didn't type them in
+  let ourRank = null, ourReviews = Number(type.reviews) || 0;
+  if (type.asin) {
+    const mine = productsOf(await callTool('search_products', { marketplace: 'US', limit: 5, fields: FIELDS, filters: { identifiers: [type.asin] } }))[0];
+    if (mine) { ourRank = Number(mine.sales_rank) || null; if (type.reviews === '' || type.reviews == null) ourReviews = Number(mine.review_count) || 0; }
+    else notes.push(`Helium 10 has no data for ${type.asin}, so the target BSR comes from the launch-level listings.`);
+  }
+  // Launch level = a fair comparison for where they are today: under 300 reviews, or up to 3x their own reviews
+  const band = Math.max(LAUNCH_REVIEWS, ourReviews * 3);
+  const launch = matched.filter(r => r.reviews < band && !leaderBrands.has(brandKey(r.brand)));
+  // Current competitors: the launch-level listings whose BSR is closest to theirs (or, with no listing, to the
+  // middle of the launch-level pack), one per brand
+  const target = ourRank || Math.round(median(launch.map(r => r.rank).filter(Boolean))) || null;
+  const comps = distinct(byCloseness(launch, target), n);
   const bench = Math.round(median(launch.map(r => r.units_mo)));
   if (launch.length < 3) notes.push(`Only ${launch.length} launch-level listing${launch.length === 1 ? '' : 's'} found, so the benchmark is thin. Consider setting it by hand.`);
 
@@ -193,6 +214,7 @@ export async function researchType(brand, type, depth = 3) {
   notes.push(`Checked ${all.length} listings (${matched.length} same form) and ${kwRows.length} keywords.`);
   return {
     picks: { depth: n, leaders, comps, bench, bench_auto: bench, launch_n: launch.length, pool_n: matched.length,
+      target_rank: target, target_from: ourRank ? 'theirs' : 'median', our_reviews: ourReviews, band,
       pool: matched.slice(0, 60), ran_at: new Date().toISOString(), notes },
     keywords: kw,
   };
@@ -207,11 +229,11 @@ export function dropPick(picks, list, asin) {
   if (list === 'leaders') {
     out.leaders = distinct(pool, n, new Set());
     const lb = new Set(out.leaders.map(r => brandKey(r.brand)));
-    out.comps = distinct(pool.filter(r => r.reviews < LAUNCH_REVIEWS), n, lb);
+    out.comps = distinct(byCloseness(pool.filter(r => r.reviews < (picks.band || LAUNCH_REVIEWS)), picks.target_rank), n, lb);
   } else {
     const keep = (picks.comps || []).filter(r => r.asin !== asin);
     const skip = new Set([...(picks.leaders || []), ...keep].map(r => brandKey(r.brand)));
-    out.comps = [...keep, ...distinct(pool.filter(r => r.reviews < LAUNCH_REVIEWS), n - keep.length, skip)];
+    out.comps = [...keep, ...distinct(byCloseness(pool.filter(r => r.reviews < (picks.band || LAUNCH_REVIEWS)), picks.target_rank), n - keep.length, skip)];
   }
   return out;
 }

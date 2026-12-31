@@ -6724,7 +6724,7 @@ function rsField(id, tid) {
   const g = k => $(`rs-${k}-${tid}`)?.value ?? '';
   const skus = [...document.querySelectorAll(`#rs-skus-${tid} tr[data-t]`)].filter(tr => tr.querySelector('input[type=checkbox]').checked)
     .map(tr => ({ title: tr.dataset.t, price: Number(tr.querySelector('input[type=number]').value) || 0 }));
-  return { name: g('name'), form: g('form'), phrase: g('phrase'), exclude: g('exclude'), category: g('category'), lo: g('lo'), hi: g('hi'), skus };
+  return { name: g('name'), form: g('form'), phrase: g('phrase'), exclude: g('exclude'), category: g('category'), lo: g('lo'), hi: g('hi'), reviews: g('reviews'), asin: g('asin'), skus };
 }
 function rsSave(id, tid) { return rsCall(id, { action: 'save_type', type_id: tid, type: rsField(id, tid) }, 'save-' + tid, 'Saved'); }
 async function rsRun(id, tid) {
@@ -6752,9 +6752,9 @@ async function rsWorkbook(id) {
 }
 function rsPickTable(id, t, list, rows) {
   if (!rows?.length) return '<div class="small muted">None found.</div>';
-  return `<div class="table-wrap"><table class="sc-tbl"><thead><tr><th>Brand</th><th>Product</th><th>Price</th><th>Reviews</th><th>Units sold / mo</th><th></th></tr></thead><tbody>${rows.map(r => `<tr>
+  return `<div class="table-wrap"><table class="sc-tbl"><thead><tr><th>Brand</th><th>Product</th><th>Price</th><th>Reviews</th><th>BSR</th><th>Units sold / mo</th><th></th></tr></thead><tbody>${rows.map(r => `<tr>
     <td>${esc(r.brand)}</td><td><a href="https://www.amazon.com/dp/${esc(r.asin)}" target="_blank" rel="noopener">${esc(String(r.title).slice(0, 90))}</a><div class="small muted mono">${esc(r.asin)}</div></td>
-    <td>${rsMoney(r.price)}</td><td>${rsNum(r.reviews)}</td><td>${rsNum(r.units_mo)}</td>
+    <td>${rsMoney(r.price)}</td><td>${rsNum(r.reviews)}</td><td>${r.rank ? '#' + rsNum(r.rank) : '—'}</td><td>${rsNum(r.units_mo)}</td>
     <td><button class="btn-link small" title="Swap for the next listing in line" onclick="rsDrop('${esc(id)}','${esc(t.id)}','${list}','${esc(r.asin)}')">Swap</button></td></tr>`).join('')}</tbody></table></div>`;
 }
 function rsTypeCard(id, t) {
@@ -6772,6 +6772,8 @@ function rsTypeCard(id, t) {
       <label class="w2">Amazon department<input class="input" id="rs-category-${tid}" value="${esc(ty.category || '')}"></label>
       <label class="w2">Title must include<input class="input" id="rs-phrase-${tid}" value="${esc(ty.phrase || '')}" placeholder="e.g. magnesium oxide"></label>
       <label class="w2">Leave out titles with<input class="input" id="rs-exclude-${tid}" value="${esc(ty.exclude || '')}" placeholder="other forms, comma separated"></label>
+      <label>Their reviews<input class="input" id="rs-reviews-${tid}" type="number" min="0" value="${esc(ty.reviews ?? '')}" placeholder="0 if new" title="Reviews on their main Amazon listing for this type. Competitors are picked under 300 reviews, or up to 3x this"></label>
+      <label class="w2">Their Amazon ASIN (optional)<input class="input" id="rs-asin-${tid}" value="${esc(ty.asin || '')}" placeholder="e.g. B0GRC36QZS" title="Its BSR becomes the target for the closest competitors"></label>
       <label>Price from<input class="input" id="rs-lo-${tid}" type="number" value="${esc(ty.lo || '')}"></label>
       <label>Price to<input class="input" id="rs-hi-${tid}" type="number" value="${esc(ty.hi || '')}"></label>
     </div>
@@ -6786,9 +6788,9 @@ function rsTypeCard(id, t) {
     </div>
     ${pk ? `
       ${(pk.notes || []).map(n => `<div class="rs-note">${esc(n)}</div>`).join('')}
-      <div class="small muted" style="margin-top:10px">${rsNum(pk.pool_n)} same-form listings in $${esc(ty.lo)}–$${esc(ty.hi)} · ${rsNum(pk.launch_n)} at launch level (under 300 reviews)</div>
+      <div class="small muted" style="margin-top:10px">${rsNum(pk.pool_n)} same-form listings in $${esc(ty.lo)}–$${esc(ty.hi)} · ${rsNum(pk.launch_n)} at launch level (under ${rsNum(pk.band || 300)} reviews${pk.band > 300 ? `, 3x their ${rsNum(pk.our_reviews)}` : ''})</div>
       <div class="rs-sec">Category leaders · top sellers, one per brand</div>${rsPickTable(id, t, 'leaders', pk.leaders)}
-      <div class="rs-sec">Current competitors · launch level, one per brand</div>${rsPickTable(id, t, 'comps', pk.comps)}
+      <div class="rs-sec">Current competitors · closest BSR${pk.target_rank ? ` to #${rsNum(pk.target_rank)} (${pk.target_from === 'theirs' ? 'their listing' : 'middle of the launch-level pack'})` : ''}, under ${rsNum(pk.band || 300)} reviews, one per brand</div>${rsPickTable(id, t, 'comps', pk.comps)}
       <div class="rs-sec">Benchmark</div>
       <div class="rs-bar"><span class="small">Median units sold / mo at launch level:</span>
         <input class="input" style="width:90px" type="number" value="${esc(pk.bench)}" onchange="rsBench('${bid}','${tid}',this.value)">

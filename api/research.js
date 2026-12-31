@@ -79,6 +79,8 @@ export default async function handler(req, res) {
         const prev = P(row.type) || {}, t = b.type || {};
         const type = { ...prev, ...['name', 'form', 'phrase', 'exclude', 'category'].reduce((o, k) => (t[k] !== undefined ? { ...o, [k]: String(t[k]).trim() } : o), {}),
           ...(t.lo !== undefined ? { lo: Number(t.lo) || 0 } : {}), ...(t.hi !== undefined ? { hi: Number(t.hi) || 0 } : {}),
+          ...(t.reviews !== undefined ? { reviews: String(t.reviews).trim() === '' ? '' : Math.max(0, Math.round(Number(t.reviews) || 0)) } : {}),
+          ...(t.asin !== undefined ? { asin: (String(t.asin).toUpperCase().match(/\b[A-Z0-9]{10}\b/) || [''])[0] } : {}),
           ...(Array.isArray(t.skus) ? { skus: t.skus.map(s => ({ title: String(s.title || '').trim(), price: Number(s.price) || 0 })).filter(s => s.title) } : {}), id: row.type_id };
         const picks = P(row.picks);
         await save(row, { type: J(type), ...(picks ? { projection: J(projectType(type, picks)) } : {}) });
