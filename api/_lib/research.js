@@ -132,7 +132,9 @@ async function relevantKeywords(type, brand, rows, otherBrands) {
   const own = brandKey(brand.brand_name);
   const brandWords = [...otherBrands].filter(b => b.length >= 4);
   // the phrase has to name the product (e.g. "candle" for candles), which drops holidays, misspellings and gift-guide noise
-  const core = String(type.phrase || '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 4).map(w => w.replace(/(es|s)$/, ''));
+  const GENERIC = new Set(['with', 'from', 'that', 'this', 'pre', 'moistened', 'daily', 'women', 'face', 'skin', 'care', 'formula', 'product', 'products']);
+  const core = [...new Set(`${type.phrase || ''} ${type.form || ''}`.toLowerCase().split(/[^a-z0-9]+/)
+    .filter(w => w.length >= 4 && !GENERIC.has(w)).map(w => w.replace(/(es|s)$/, '')))];
   let pool = rows.filter(k => (Number(k.search_volume) || 0) >= 150)
     .filter(k => !core.length || core.some(w => String(k.phrase || '').toLowerCase().includes(w)))
     .filter(k => { const p = String(k.phrase || '').toLowerCase(); const flat = p.replace(/[^a-z0-9]/g, ''); return !brandWords.some(b => flat.includes(b)) && !(own && flat.includes(own)); })
@@ -145,7 +147,7 @@ Amazon search phrases (index | phrase):
 ${pool.map((k, i) => `${i} | ${k.phrase}`).join('\n')}
 
 List the phrases to DROP: other brand or product names, other forms or product types, scents, flavors, sizes or
-ingredients the brand clearly doesn't carry, packs, sets, samplers or minis unless the brand sells those, claims that need proof (clinically proven, organic, vegan, non-toxic unless
+ingredients the brand clearly doesn't carry, packs, sets, samplers or minis unless the brand sells those, misspellings and typos ("rye patches", "under ege"), claims that need proof (clinically proven, organic, vegan, non-toxic unless
 shown in their titles), and medical or disease claims. Keep general category, gift and occasion phrases that fit.
 JSON only: {"drop":[indexes]}`;
   const r = parseJson(await askClaude({ system: 'You are an Amazon keyword analyst. Answer with JSON only.', prompt, maxTokens: 3000, model: SMART() }));
