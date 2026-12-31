@@ -9,6 +9,8 @@
  * POST { action:'save_type', brand_id, type_id, type }      edits a type (name, form, phrase, exclude, category, lo, hi, skus)
  * POST { action:'add_type', brand_id }                      adds an empty type to fill in by hand
  * POST { action:'delete_type', brand_id, type_id }
+ * POST { action:'add_product', brand_id, type_id, url } or { …, title, price }   adds a website product to a type by its page link
+ *   (Shopify product pages are read for name and price; works for products hidden from the store's product list), or by hand
  * POST { action:'run', brand_id, type_id, depth: 3|10 }     competitors, leaders, benchmark, keywords (3 Helium 10 calls)
  * POST { action:'drop', brand_id, type_id, list:'comps'|'leaders', asin }  swaps in the next listing in line
  * POST { action:'bench', brand_id, type_id, bench }         sets the benchmark by hand (blank = back to the research value)
@@ -78,6 +80,32 @@ export default async function handler(req, res) {
         const type = { ...prev, ...['name', 'form', 'phrase', 'exclude', 'category'].reduce((o, k) => (t[k] !== undefined ? { ...o, [k]: String(t[k]).trim() } : o), {}),
           ...(t.lo !== undefined ? { lo: Number(t.lo) || 0 } : {}), ...(t.hi !== undefined ? { hi: Number(t.hi) || 0 } : {}),
           ...(Array.isArray(t.skus) ? { skus: t.skus.map(s => ({ title: String(s.title || '').trim(), price: Number(s.price) || 0 })).filter(s => s.title) } : {}), id: row.type_id };
+        const picks = P(row.picks);
+        await save(row, { type: J(type), ...(picks ? { projection: J(projectType(type, picks)) } : {}) });
+        return out();
+      }
+      case 'add_product': {
+        if (!row) return res.status(404).json({ error: 'Product type not found' });
+        const type = P(row.type) || {};
+        let add = [];
+        const url = String(b.url || '').trim();
+        if (url) {
+          if (!/^https?:\/\//i.test(url)) return res.status(400).json({ error: 'Paste the full product page link' });
+          const clean = url.split(/[?#]/)[0].replace(/\/$/, '');
+          const r = await fetch(`${clean}.json`, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MedaltusBot/1.0)', Accept: 'application/json' } }).catch(() => null);
+          const prod = r && r.ok ? (await r.json().catch(() => null))?.product : null;
+          if (!prod) return res.status(422).json({ error: 'Could not read that page. Add the product by name and price instead.' });
+          const vs = (prod.variants || []).filter(v => Number(v.price) > 0);
+          add = (vs.length ? vs : [{ title: '', price: 0 }]).map(v => ({
+            title: [prod.title, v.title && !/default/i.test(v.title) ? v.title : ''].filter(Boolean).join(' · '), price: Number(v.price) || 0 }));
+        } else if (String(b.title || '').trim()) {
+          add = [{ title: String(b.title).trim().slice(0, 160), price: Number(b.price) || 0 }];
+        } else return res.status(400).json({ error: 'Paste a product link, or a name and price' });
+        const have = new Set((type.skus || []).map(x => x.title.toLowerCase()));
+        type.skus = [...(type.skus || []), ...add.filter(x => !have.has(x.title.toLowerCase()))];
+        const prices = type.skus.map(x => x.price).filter(x => x > 0);
+        if (!type.lo && prices.length) type.lo = Math.floor(Math.min(...prices) * 0.75);
+        if (!type.hi && prices.length) type.hi = Math.ceil(Math.max(...prices) * 1.25);
         const picks = P(row.picks);
         await save(row, { type: J(type), ...(picks ? { projection: J(projectType(type, picks)) } : {}) });
         return out();

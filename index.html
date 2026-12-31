@@ -6735,6 +6735,14 @@ async function rsRunAll(id) {
   for (const t of (RS[id].types || []).filter(t => t.status !== 'Done')) await rsCall(id, { action: 'run', type_id: t.id, depth: RS[id].depth }, 'run-' + t.id);
   toast('All product types researched.');
 }
+async function rsAddProduct(id, tid) {
+  const v = ($(`rs-add-${tid}`)?.value || '').trim();
+  if (!v) return toast('Paste a product link, or type a name and price', true);
+  await rsSave(id, tid);
+  const m = v.match(/^(.*?)[,\s]+\$?(\d+(?:\.\d{1,2})?)$/);
+  const body = /^https?:\/\//i.test(v) ? { url: v } : m ? { title: m[1].trim(), price: Number(m[2]) } : { title: v, price: 0 };
+  await rsCall(id, { action: 'add_product', type_id: tid, ...body }, 'add-' + tid, 'Product added. Run research again to include it.');
+}
 function rsDrop(id, tid, list, asin) { rsCall(id, { action: 'drop', type_id: tid, list, asin }, 'drop-' + tid); }
 function rsBench(id, tid, v) { rsCall(id, { action: 'bench', type_id: tid, bench: v }, 'bench-' + tid, 'Benchmark updated'); }
 function rsDel(id, tid, name) { if (confirm(`Remove “${name}” from the research?`)) rsCall(id, { action: 'delete_type', type_id: tid }, 'del-' + tid); }
@@ -6769,6 +6777,8 @@ function rsTypeCard(id, t) {
     </div>
     <div class="rs-sec" style="margin-top:0">Their products in this type · website prices (uncheck to leave one out)</div>
     <div class="rs-skus" id="rs-skus-${tid}"><table style="width:100%;border-collapse:collapse"><tbody>${skus || '<tr><td class="small muted">No products in this type.</td></tr>'}</tbody></table></div>
+    <div class="rs-bar" style="margin-bottom:10px"><input class="input" id="rs-add-${tid}" style="flex:1;min-width:260px" placeholder="Add a product: paste its page link from their site (or type a name, price)">
+      <button class="btn btn-ghost btn-sm" ${busy ? 'disabled' : ''} onclick="rsAddProduct('${bid}','${tid}')">${st.busy['add-' + t.id] ? 'Adding…' : 'Add product'}</button></div>
     <div class="rs-bar">
       <button class="btn btn-navy btn-sm" ${busy ? 'disabled' : ''} onclick="rsRun('${bid}','${tid}')">${st.busy['run-' + t.id] ? 'Researching… about a minute' : t.status === 'Done' ? 'Run again' : 'Run research'}</button>
       <button class="btn btn-ghost btn-sm" ${busy ? 'disabled' : ''} onclick="rsSave('${bid}','${tid}')">Save changes</button>
