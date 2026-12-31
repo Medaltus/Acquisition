@@ -7,6 +7,8 @@
 import { TABS, STATUS, OUTREACH_STAGES, OUTREACH_CLOSED, EMAIL_LOG_SHEET_ID } from './_lib/schema.js';
 
 // Attachment names that count as the proposal ("2026-12 Medaltus + QualityStar Partnership Opportunity.pdf")
+// Our team's addresses: anyone at medaltus.com, plus teammates who write from another company's address
+const OUR_FROM = /@medaltus\.com\b|jcarter@ozleebrands\.com/i;
 const CONTRACT_FILE = /contract|agreement/i;
 const PROPOSAL_FILE = /partner(ship)?\s+opportunity|proposal|partner\s+brief|growth\s+plan/i;
 import { pixelUrl } from './email-open.js';
@@ -98,7 +100,8 @@ export default async function handler(req, res) {
     const emailsBy = {};
     const emails = [
       ...sentMail.rows.map(e => ({ ...e, direction: 'Sent' })),
-      ...replyMail.rows.map(e => ({ ...e, direction: 'Received', sent_at: e.received_at })),
+      // A teammate writing from another company's address was logged as a reply by older versions of the email log: count it as ours
+      ...replyMail.rows.map(e => ({ ...e, direction: OUR_FROM.test(String(e.from || '')) ? 'Sent' : 'Received', sent_at: e.received_at })),
     ];
     // A send that was resent within a day with the same subject to a different address (a mistyped address that bounced)
     // is dropped, so only the email that arrived shows and counts.

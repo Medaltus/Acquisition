@@ -53,6 +53,9 @@ const TABS = {
 };
 const CALL_DAYS_BACK = 60, CALL_DAYS_AHEAD = 90;
 const OUR_DOMAINS = ['medaltus.com'];
+// Team members who also email leads from another company's address (Josh Carter, CRO, writes from ozleebrands.com)
+const OUR_ADDRESSES = ['jcarter@ozleebrands.com'];
+function isOurs_(a) { a = String(a || '').toLowerCase(); return OUR_DOMAINS.includes(domain_(a)) || OUR_ADDRESSES.includes(a); }
 const FREE_MAIL = ['gmail.com', 'googlemail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'live.com', 'icloud.com',
   'me.com', 'aol.com', 'msn.com', 'proton.me', 'protonmail.com'];
 const SEARCH = '-in:spam -in:trash -category:promotions -category:social -category:forums';
@@ -81,7 +84,7 @@ function logCalls() {
     CalendarApp.getDefaultCalendar().getEvents(from, to).forEach(ev => {
       if (ev.isAllDayEvent()) return;
       const guests = ev.getGuestList().map(g => ({ email: String(g.getEmail() || '').toLowerCase(), name: String(g.getName() || '') }))
-        .filter(g => g.email && !OUR_DOMAINS.includes(domain_(g.email)));
+        .filter(g => g.email && !isOurs_(g.email));
       const title = ev.getTitle();
       let brand = null, how = '';
       for (const g of guests) {
@@ -130,10 +133,10 @@ function run_(query, maxThreads) {
         // so a reply from a personal address (or one we've never saved) in that thread is still logged.
         const info = msgs.filter(m => !m.isDraft()).map(m => {
           const from = addresses_(m.getFrom()), to = addresses_(m.getTo()), cc = addresses_(m.getCc());
-          const ours = from.some(a => OUR_DOMAINS.includes(domain_(a)));
+          const ours = from.some(a => isOurs_(a));
           const bounce = !ours && from.some(a => /^(mailer-daemon|postmaster)@/.test(a));
           // A bounce notice names the address that failed in its text, not its headers
-          const outside = (bounce ? addresses_(m.getPlainBody().slice(0, 3000)) : from.concat(to, cc)).filter(a => !OUR_DOMAINS.includes(domain_(a)) && !/^(mailer-daemon|postmaster)@/.test(a));
+          const outside = (bounce ? addresses_(m.getPlainBody().slice(0, 3000)) : from.concat(to, cc)).filter(a => !isOurs_(a) && !/^(mailer-daemon|postmaster)@/.test(a));
           let brand = outside.map(a => brands.byEmail[a] || (!FREE_MAIL.includes(domain_(a)) && brands.byDomain[domain_(a)])).find(Boolean) || null;
           if (!brand && outside.length) {
             // Someone outside writing from a personal address: match the name on the email to a lead's contact,
@@ -283,7 +286,7 @@ function displayNames_(s) {
   const out = [];
   String(s || '').replace(/"?([^"<>,]+?)"?\s*<([^>]+)>/g, (all, name, addr) => {
     const n = norm_(name);
-    if (n.includes(' ') && !OUR_DOMAINS.includes(domain_(String(addr).toLowerCase()))) out.push(n);
+    if (n.includes(' ') && !isOurs_(addr)) out.push(n);
     return all;
   });
   return out;
