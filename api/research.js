@@ -51,15 +51,27 @@ export default async function handler(req, res) {
     const brand = (await readTab(TABS.BRANDS)).rows.find(r => r.brand_id === id);
     if (!brand) return res.status(404).json({ error: 'Brand not found' });
     const row = mine().find(r => r.type_id === String(b.type_id || ''));
-    const save = async (r, data) => { await updateRows(TAB, tab.headers, [{ row: r._row, data: { ...data, updated_at: nowIso() } }]); Object.assign(r, data); };
+    // Find the row again right before writing: a run takes a minute, and rows can move in the meantime
+    // (another type added or removed), so a row number read at the start could point at a different type by then
+    const save = async (r, data) => {
+      const fresh = (await readTab(TAB)).rows.find(x => x.brand_id === id && x.type_id === r.type_id);
+      if (!fresh) throw new Error('This product type was removed while it was running. Nothing was saved.');
+      await updateRows(TAB, tab.headers, [{ row: fresh._row, data: { ...data, updated_at: nowIso() } }]);
+      Object.assign(r, data);
+    };
 
     switch (b.action) {
       case 'plan': {
         const products = (await readTab(TABS.PRODUCTS)).rows.filter(p => p.brand_id === id);
-        const types = await planTypes(brand, products);
-        await deleteRows(TAB, mine().map(r => r._row));
+        // Types already researched are kept (with their research); only types not run yet are replaced
+        const keep = mine().filter(r => r.status === 'Done');
+        const keepNames = new Set(keep.map(r => String(P(r.type)?.name || '').toLowerCase()));
+        let n = Math.max(0, ...keep.map(r => Number(String(r.type_id).slice(1)) || 0));
+        const types = (await planTypes(brand, products)).filter(t => !keepNames.has(t.name.toLowerCase())).map(t => ({ ...t, id: `t${++n}` }));
+        await deleteRows(TAB, mine().filter(r => r.status !== 'Done').map(r => r._row));
         await appendRows(TAB, tab.headers, types.map(t => ({ brand_id: id, type_id: t.id, status: 'Planned', updated_at: nowIso(), type: J(t), picks: '', keywords: '', projection: '' })));
-        return res.status(200).json({ types: types.map(t => ({ id: t.id, status: 'Planned', type: t, picks: null, keywords: null, projection: [] })) });
+        tab.rows = (await readTab(TAB)).rows;
+        return out();
       }
       case 'add_type': {
         const n = Math.max(0, ...mine().map(r => Number(String(r.type_id).slice(1)) || 0)) + 1;

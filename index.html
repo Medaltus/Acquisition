@@ -6717,7 +6717,7 @@ async function rsCall(id, body, busyKey, okMsg) {
 }
 function rsPlan(id) {
   const has = (RS[id]?.types || []).length;
-  if (has && !confirm('Find product types again? It replaces the current types and any research already run.')) return;
+  if (has && !confirm('Find product types again? Types you have not run yet are replaced; researched types stay.')) return;
   rsCall(id, { action: 'plan' }, 'plan', r => `${(r.types || []).length} product types found. Check each one, then run it.`);
 }
 function rsField(id, tid) {
